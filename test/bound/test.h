@@ -87,7 +87,7 @@ T_API void _t_assert_err(int run_err, int expect_err, __T_ASSERT_ARG) {
 #define t_assert_err(run_err, expect_err) _t_assert_err(run_err, expect_err, __T_ASSERT_MACRO)
 
 
-static const size_t t_sizet_max = ~ul_static_cast(size_t, 0);
+static const size_t t_sizet_max = ~ul_cast(size_t, 0);
 
 static size_t alloc_mem = 0;
 T_API void* _t_alloc_func(void* opaque, void* ptr, size_t on, size_t nn) {
@@ -152,14 +152,14 @@ T_API void t_shutdown(void) {
 
 
 T_API ulbi_t* t_bi_fill(ulbi_t* bi, size_t num) {
-  char* mem = ul_reinterpret_cast(char*, malloc(num));
+  char* mem = ul_reptr(char*, malloc(num));
   memset(mem, 0xFF, num);
   t_assert_err(ulbi_set_bytes_unsigned_le(alloc, bi, mem, num), 0);
   free(mem);
   return bi;
 }
 T_API ulbi_t* t_bi_max(ulbi_t* bi) {
-  return t_bi_fill(bi, ul_static_cast(size_t, BI_LEN_LIMIT));
+  return t_bi_fill(bi, ul_cast(size_t, BI_LEN_LIMIT));
 }
 
 

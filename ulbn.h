@@ -153,30 +153,30 @@ ulbn - Big Number Library
 #endif /* ul_unlikely */
 
 /**
- * @def ul_static_cast
+ * @def ul_cast
  * @brief Converts between types using a combination of implicit and user-defined conversions
  * (same as C++ `static_cast`).
  */
-#ifndef ul_static_cast
+#ifndef ul_cast
   #ifdef __cplusplus
-    #define ul_static_cast(T, val) (static_cast<T>(val))
+    #define ul_cast(T, val) (static_cast<T>(val))
   #else
-    #define ul_static_cast(T, val) ((T)(val))
+    #define ul_cast(T, val) ((T)(val))
   #endif
-#endif /* ul_static_cast */
+#endif /* ul_cast */
 
 /**
- * @def ul_reinterpret_cast
+ * @def ul_reptr
  * @brief Converts between types by reinterpreting the underlying bit pattern
  * (same as C++ `reinterpret_cast`).
  */
-#ifndef ul_reinterpret_cast
+#ifndef ul_reptr
   #ifdef __cplusplus
-    #define ul_reinterpret_cast(T, val) (reinterpret_cast<T>(val))
+    #define ul_reptr(T, val) (reinterpret_cast<T>(val))
   #else
-    #define ul_reinterpret_cast(T, val) ((T)(val))
+    #define ul_reptr(T, val) ((T)(val))
   #endif
-#endif /* ul_reinterpret_cast */
+#endif /* ul_reptr */
 
 /**
  * @def ul_has_builtin
@@ -214,12 +214,12 @@ ulbn - Big Number Library
   #define ul_static_assert(cond, msg) _Static_assert(cond, msg)
 #elif defined(__cplusplus)
   namespace __ul_static_assert {
-    template<bool x> struct __UL_STATIC_CAST_FAILURE;
-    template<> struct __UL_STATIC_CAST_FAILURE<true> { enum { value = 1 }; };
+    template<bool x> struct __UL_STATIC_ASSERT_FAILURE;
+    template<> struct __UL_STATIC_ASSERT_FAILURE<true> { enum { value = 1 }; };
   }
   #define ul_static_assert(cond, msg)                                                        \
     enum { UL_JOIN(___UL_STATIC_ASSERT_, __LINE__) =                                         \
-      sizeof(::__ul_static_assert::__UL_STATIC_CAST_FAILURE<static_cast<bool>(cond)>::value) \
+      sizeof(::__ul_static_assert::__UL_STATIC_ASSERT_FAILURE<static_cast<bool>(cond)>::value) \
     }
 #else
   #define ul_static_assert(cond, msg) \
@@ -456,8 +456,8 @@ extern "C" {
 #define _ulbn_max_(a, b) ((a) > (b) ? (a) : (b))
 #define _ulbn_min_(a, b) ((a) < (b) ? (a) : (b))
 
-#define ulbn_cast_int(v) ul_static_cast(int, (v))
-#define ulbn_cast_uint(v) ul_static_cast(unsigned, (v))
+#define ulbn_cast_int(v) ul_cast(int, (v))
+#define ulbn_cast_uint(v) ul_cast(unsigned, (v))
 
 
 #if 0
@@ -483,8 +483,8 @@ typedef signed long ulbn_slimb_t;
   #define ULBN_SLIMB_MIN LONG_MIN
 #endif
 
-#define ulbn_cast_limb(v) ul_static_cast(ulbn_limb_t, (v))
-#define ulbn_cast_slimb(v) ul_static_cast(ulbn_slimb_t, (v))
+#define ulbn_cast_limb(v) ul_cast(ulbn_limb_t, (v))
+#define ulbn_cast_slimb(v) ul_cast(ulbn_slimb_t, (v))
 #define ulbn_from_pos_slimb(v) ulbn_cast_limb(v)
 #define ulbn_from_neg_slimb(v) ulbn_cast_limb(ulbn_cast_limb(-((v) + 1)) + 1u)
 
@@ -520,8 +520,8 @@ typedef signed long ulbn_slimb_t;
   #endif
 #endif
 
-#define ulbn_cast_dlimb(v) ul_static_cast(ulbn_dlimb_t, (v))
-#define ulbn_cast_sdlimb(v) ul_static_cast(ulbn_sdlimb_t, (v))
+#define ulbn_cast_dlimb(v) ul_cast(ulbn_dlimb_t, (v))
+#define ulbn_cast_sdlimb(v) ul_cast(ulbn_sdlimb_t, (v))
 
 
 #if !defined(ULBN_USIZE_MAX) || !defined(ULBN_SSIZE_MAX) || !defined(ULBN_SSIZE_MIN)
@@ -532,8 +532,8 @@ typedef unsigned ulbn_usize_t;
   #define ULBN_SSIZE_MIN INT_MIN
 #endif
 
-#define ulbn_cast_usize(n) ul_static_cast(ulbn_usize_t, (n))
-#define ulbn_cast_ssize(n) ul_static_cast(ulbn_ssize_t, (n))
+#define ulbn_cast_usize(n) ul_cast(ulbn_usize_t, (n))
+#define ulbn_cast_ssize(n) ul_cast(ulbn_ssize_t, (n))
 
 #define ULBN_USIZE_SIGNBIT ulbn_cast_usize((ULBN_USIZE_MAX >> 1u) + 1u)
 #define ULBN_USIZE_MASK ulbn_cast_usize(ULBN_USIZE_MAX >> 1)
@@ -577,8 +577,8 @@ typedef ulbn_ssize_t ulbn_sbits_t;
   #endif
 #endif
 
-#define ulbn_cast_bits(n) ul_static_cast(ulbn_bits_t, (n))
-#define ulbn_cast_sbits(n) ul_static_cast(ulbn_sbits_t, (n))
+#define ulbn_cast_bits(n) ul_cast(ulbn_bits_t, (n))
+#define ulbn_cast_sbits(n) ul_cast(ulbn_sbits_t, (n))
 #define ulbn_from_pos_sbits(v) ulbn_cast_bits(v)
 #define ulbn_from_neg_sbits(v) ulbn_cast_bits(ulbn_cast_bits(-((v) + 1)) + 1u)
 
@@ -609,8 +609,8 @@ typedef signed long ulbn_slong_t;
   #endif
 #endif
 
-#define ulbn_cast_ulong(n) ul_static_cast(ulbn_ulong_t, (n))
-#define ulbn_cast_slong(n) ul_static_cast(ulbn_slong_t, (n))
+#define ulbn_cast_ulong(n) ul_cast(ulbn_ulong_t, (n))
+#define ulbn_cast_slong(n) ul_cast(ulbn_slong_t, (n))
 #define ulbn_from_pos_slong(v) ulbn_cast_ulong(v)
 #define ulbn_from_neg_slong(v) ulbn_cast_ulong(ulbn_cast_ulong(-((v) + 1)) + 1u)
 

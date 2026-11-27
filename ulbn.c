@@ -236,8 +236,8 @@ static ul_constexpr const ulbn_limb_t ULBN_LOWMASK = _ULBN_LOWMASK;
  * Definations about `ulbn_usize_t` and `ulbn_bits_t` *
  ******************************************************/
 
-#define _ULBN_SIZET_MAX ul_static_cast(size_t, ~ul_static_cast(size_t, 0))
-#define _ULBN_ALLOC_LIMIT ul_static_cast(size_t, _ULBN_SIZET_MAX / sizeof(ulbn_limb_t))
+#define _ULBN_SIZET_MAX ul_cast(size_t, ~ul_cast(size_t, 0))
+#define _ULBN_ALLOC_LIMIT ul_cast(size_t, _ULBN_SIZET_MAX / sizeof(ulbn_limb_t))
 /* The limitation of `ulbn_usize_t`, mainly to avoid overflow caused by the multiplication of `ulbn_usize_t` */
 #define _ULBN_USIZE_LIMIT ulbn_cast_usize(_ulbn_min_(_ULBN_SIZET_MAX / ULBN_LIMB_BITS, ULBN_USIZE_MAX))
 
@@ -380,10 +380,8 @@ ULBN_PRIVATE void _ulbn_auto_startup(void) {
 
 #define ulbn_doalloc(alloc, p, on, nn) (alloc)->alloc_func((alloc)->alloc_opaque, (p), (on), (nn))
 
-#define ulbn_doallocT(T, alloc, p, onum, nnum)                                                                         \
-  ul_reinterpret_cast(                                                                                                 \
-    T*, ulbn_doalloc((alloc), (p), ul_static_cast(size_t, onum) * sizeof(T), ul_static_cast(size_t, nnum) * sizeof(T)) \
-  )
+#define ulbn_doallocT(T, alloc, p, onum, nnum) \
+  ul_reptr(T*, ulbn_doalloc((alloc), (p), ul_cast(size_t, onum) * sizeof(T), ul_cast(size_t, nnum) * sizeof(T)))
 #define ulbn_allocT(T, alloc, num) ulbn_doallocT(T, alloc, ul_nullptr, 0, num)
 #define ulbn_reallocT(T, alloc, p, onum, nnum) ulbn_doallocT(T, alloc, p, onum, nnum)
 #define ulbn_deallocT(T, alloc, p, num) ((void)ulbn_doallocT(T, alloc, p, num, 0))
@@ -863,13 +861,13 @@ ULBN_INTERNAL ulbn_usize_t ulbn_fnorm(const ulbn_limb_t* p, ulbn_usize_t n) {
 
 /* Fill p[0:n] with 0 */
 ULBN_INTERNAL void ulbn_fill0(ulbn_limb_t* p, ulbn_usize_t n) {
-  ulbn_assert(ul_static_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
-  memset(p, 0, ul_static_cast(size_t, n) * sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  memset(p, 0, ul_cast(size_t, n) * sizeof(ulbn_limb_t));
 }
 /* Fill p[0:n] with ~0 */
 ULBN_INTERNAL void ulbn_fill1(ulbn_limb_t* p, ulbn_usize_t n) {
-  ulbn_assert(ul_static_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
-  memset(p, 0xFF, ul_static_cast(size_t, n) * sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  memset(p, 0xFF, ul_cast(size_t, n) * sizeof(ulbn_limb_t));
 }
 
 /* Check if p[0:n] is 0 */
@@ -880,26 +878,26 @@ ULBN_INTERNAL int ulbn_is0(const ulbn_limb_t* p, ulbn_usize_t n) {
 /* Copy src[0:n] to dst[0:n], ensuring src[] and dest[] do not overlap */
 ULBN_INTERNAL void ulbn_copy(ulbn_limb_t* ul_restrict dst, const ulbn_limb_t* ul_restrict src, ulbn_usize_t n) {
   ulbn_assert_overlap(dst, n, src, n);
-  ulbn_assert(ul_static_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
-  memcpy(dst, src, ul_static_cast(size_t, n) * sizeof(*dst));
+  ulbn_assert(ul_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  memcpy(dst, src, ul_cast(size_t, n) * sizeof(*dst));
 }
 /* Copy src[0:n] to dst[0:n], ensuring dest is after src */
 ULBN_INTERNAL void ulbn_fcopy(ulbn_limb_t* dst, const ulbn_limb_t* src, ulbn_usize_t n) {
   ulbn_assert_forward_overlap(dst, n, src, n);
-  ulbn_assert(ul_static_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
-  memcpy(dst, src, ul_static_cast(size_t, n) * sizeof(*dst));
+  ulbn_assert(ul_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  memcpy(dst, src, ul_cast(size_t, n) * sizeof(*dst));
 }
 /* Copy src[0:n] to dst[0:n], ensuring dest is before src */
 ULBN_INTERNAL void ulbn_rcopy(ulbn_limb_t* dst, const ulbn_limb_t* src, ulbn_usize_t n) {
   ulbn_assert_backward_overlap(dst, n, src, n);
-  ulbn_assert(ul_static_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
-  memmove(dst, src, ul_static_cast(size_t, n) * sizeof(*dst));
+  ulbn_assert(ul_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  memmove(dst, src, ul_cast(size_t, n) * sizeof(*dst));
 }
 #if 0
 /* Copy src[0:n] to dst[0:n], not ensuring anything */
 ULBN_INTERNAL void ulbn_mcopy(ulbn_limb_t* dst, const ulbn_limb_t* src, ulbn_usize_t n) {
-  ulbn_assert(ul_static_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
-  memmove(dst, src, ul_static_cast(size_t, n) * sizeof(*dst));
+  ulbn_assert(ul_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  memmove(dst, src, ul_cast(size_t, n) * sizeof(*dst));
 }
 #endif
 #define ulbn_maycopy(dst, src, n) ((dst) != (src) ? ulbn_copy((dst), (src), (n)) : (void)0)
@@ -1027,7 +1025,7 @@ ULBN_INTERNAL int ulbn_cmpshl(const ulbn_limb_t* ap, ulbn_usize_t an, const ulbn
   ulbn_limb_t a0;
   ulbn_usize_t i;
 
-  ulbn_assert(0 < b && ul_static_cast(size_t, b) < ULBN_LIMB_BITS);
+  ulbn_assert(0 < b && ul_cast(size_t, b) < ULBN_LIMB_BITS);
 
   if(an < bn) return -1;
   if(an - bn > 1) return 1;
@@ -3375,7 +3373,7 @@ ULBN_PRIVATE void ulbnfft_factorize(ulbn_rand_t* rng, ulbnfft_factors_t* ptr, ul
       fprintf(stderr, "ulbn: factorize overflow\n");
       abort();
     }
-    ptr->factors = ul_reinterpret_cast(ulbn_limb_t*, realloc(ptr->factors, ptr->cap * sizeof(ulbn_limb_t)));
+    ptr->factors = ul_reptr(ulbn_limb_t*, realloc(ptr->factors, ptr->cap * sizeof(ulbn_limb_t)));
     if(ul_unlikely(ptr->factors == ul_nullptr)) {
       fprintf(stderr, "ulbn: factorize out of memory\n");
       abort();
@@ -3755,7 +3753,7 @@ ULBN_PRIVATE void ulbnfft_ntt_to_limb(
   for(i = 0; i < n; ++i) {
     for(j = 0; j < nmods; ++j) {
       const ulbn_limb_t m = mods_table[j];
-      y[j] = src[i + (ul_static_cast(size_t, j) << fft_len_log2)];
+      y[j] = src[i + (ul_cast(size_t, j) << fft_len_log2)];
       if(y[j] >= m) y[j] -= m;
     }
 
@@ -3838,7 +3836,7 @@ ULBN_PRIVATE int _ulbn_mul_fft(
   fft_len = ulbn_cast_usize(ulbn_cast_usize(1) << fft_len_log2);
   if(ul_unlikely(fft_len > _ULBN_SIZET_MAX / nmods)) return ULBN_ERR_EXCEED_RANGE;
 
-  fft = ulbn_allocT(ulbn_limb_t, alloc, fft_len * ul_static_cast(size_t, nmods) * sizeof(ulbn_limb_t));
+  fft = ulbn_allocT(ulbn_limb_t, alloc, fft_len * ul_cast(size_t, nmods) * sizeof(ulbn_limb_t));
   ULBN_DO_IF_ALLOC_FAILED(fft, goto cleanup_fft;);
   buf1 = ulbn_allocT(ulbn_limb_t, alloc, fft_len * sizeof(ulbn_limb_t));
   ULBN_DO_IF_ALLOC_FAILED(buf1, goto cleanup_buf1;);
@@ -3877,7 +3875,7 @@ cleanup_buf_temp:
 cleanup_buf2:
   ulbn_deallocT(ulbn_limb_t, alloc, buf1, fft_len * sizeof(ulbn_limb_t));
 cleanup_buf1:
-  ulbn_deallocT(ulbn_limb_t, alloc, fft, fft_len * ul_static_cast(size_t, nmods) * sizeof(ulbn_limb_t));
+  ulbn_deallocT(ulbn_limb_t, alloc, fft, fft_len * ul_cast(size_t, nmods) * sizeof(ulbn_limb_t));
 cleanup_fft:
   return err;
 }
@@ -3903,7 +3901,7 @@ ULBN_INTERNAL void ulbn_divmod_inv1(
   ulbn_assert_forward_overlap(rp, an, ap, an);
 
   ulbn_assert(d != 0);
-  ulbn_assert(shift >= 0 && ul_static_cast(size_t, shift) < ULBN_LIMB_BITS);
+  ulbn_assert(shift >= 0 && ul_cast(size_t, shift) < ULBN_LIMB_BITS);
   /* `rshift` may be equal to the number of bits in `ulbn_limb_t`, so subtract
    * by 1 to avoid UB */
   rshift = ulbn_cast_int(ULBN_LIMB_BITS) - shift - 1;
@@ -4380,21 +4378,20 @@ ULBN_PRIVATE void _ulbn_startup_setstr(void) {
   memset(_ulbn_setstr_table, 0xFF, sizeof(_ulbn_setstr_table));
   for(i = 0; i < 10; ++i) {
     ulbn_assert(ulbn_cast_uint(_ulbn_lower_table[i]) <= 0xFF);
-    _ulbn_setstr_table[ul_static_cast(unsigned char, _ulbn_lower_table[i])] = ul_static_cast(unsigned char, i);
+    _ulbn_setstr_table[ul_cast(unsigned char, _ulbn_lower_table[i])] = ul_cast(unsigned char, i);
   }
   for(; i <= 36; ++i) {
     ulbn_assert(ulbn_cast_uint(_ulbn_lower_table[i]) <= 0xFF && ulbn_cast_uint(_ulbn_upper_table[i]) <= 0xFF);
-    _ulbn_setstr_table[ul_static_cast(unsigned char, _ulbn_lower_table[i])] = ul_static_cast(unsigned char, i);
-    _ulbn_setstr_table[ul_static_cast(unsigned char, _ulbn_upper_table[i])] = ul_static_cast(unsigned char, i);
+    _ulbn_setstr_table[ul_cast(unsigned char, _ulbn_lower_table[i])] = ul_cast(unsigned char, i);
+    _ulbn_setstr_table[ul_cast(unsigned char, _ulbn_upper_table[i])] = ul_cast(unsigned char, i);
   }
 }
 #endif
 #if CHAR_BIT <= 8
-  #define _ulbn_setstr_val(ch) (_ulbn_setstr_table[ul_static_cast(unsigned char, (ch))])
+  #define _ulbn_setstr_val(ch) (_ulbn_setstr_table[ul_cast(unsigned char, (ch))])
 #else
-  #define _ulbn_setstr_val(ch)                                     \
-    (zjs_likely(ul_static_cast(unsigned char, (ch)) > 0xFF) ? 0xFF \
-                                                            : _ulbn_setstr_table[ul_static_cast(unsigned char, (ch))])
+  #define _ulbn_setstr_val(ch) \
+    (zjs_likely(ul_cast(unsigned char, (ch)) > 0xFF) ? 0xFF : _ulbn_setstr_table[ul_cast(unsigned char, (ch))])
 #endif
 
 /* 0: invalid, 1: inf, 2: nan, 3: nan (with char_sequence) */
@@ -4644,12 +4641,12 @@ ULBN_INTERNAL int ulbn_conv2print_normal(
   }
   if(desire_len / base_pow >= tn) {
     desire_len -= base_pow * tn;
-    if(desire_len > ul_static_cast(size_t, buf_end - pbuf)) {
-      desire_len -= ul_static_cast(size_t, buf_end - pbuf);
+    if(desire_len > ul_cast(size_t, buf_end - pbuf)) {
+      desire_len -= ul_cast(size_t, buf_end - pbuf);
       if(ul_unlikely(_ulbn_write0(printer, opaque, desire_len))) goto cleanup;
     }
   }
-  if(ul_unlikely(printer(opaque, pbuf, ul_static_cast(size_t, buf_end - pbuf)))) goto cleanup;
+  if(ul_unlikely(printer(opaque, pbuf, ul_cast(size_t, buf_end - pbuf)))) goto cleanup;
 
   while(tn > 0) {
     t = tp[--tn];
@@ -4657,7 +4654,7 @@ ULBN_INTERNAL int ulbn_conv2print_normal(
       ulbn_baseconv_fastdiv(t, short_r, t, base, fastdiv_m, fastdiv_shift);
       *--pbuf = char_table[short_r];
     }
-    memset(buf, char_table[0], ul_static_cast(size_t, pbuf - buf));
+    memset(buf, char_table[0], ul_cast(size_t, pbuf - buf));
     if(ul_unlikely(printer(opaque, buf, base_pow))) goto cleanup;
   }
   err = 0;
@@ -4862,11 +4859,11 @@ ULBN_INTERNAL int ulbn_conv2print(
     ulbn_assert(err == 0);
     qn = ulbn_rnorm(qp, an - dn + 1);
     err = ulbn_conv2print(
-      alloc, desire_len > pow ? ul_static_cast(size_t, desire_len - pow) : 0, printer, opaque, qp, qn, char_table, base
+      alloc, desire_len > pow ? ul_cast(size_t, desire_len - pow) : 0, printer, opaque, qp, qn, char_table, base
     );
     ULBN_DO_IF_ALLOC_COND(err, goto done;);
     an = ulbn_rnorm(ap, dn);
-    desire_len = ul_static_cast(size_t, pow);
+    desire_len = ul_cast(size_t, pow);
   } while(an > ULBN_CONV2PRINT_NORMAL_THRESHOLD);
 do_normal:
   if(an != 0) {
@@ -4896,7 +4893,7 @@ ULBN_INTERNAL int ulbn_conv2print(
 
 
 ULBN_PRIVATE int _ulbn_fileprinter(void* file, const char* buf, size_t len) {
-  return fwrite(buf, 1, len, ul_reinterpret_cast(FILE*, file)) != len;
+  return fwrite(buf, 1, len, ul_reptr(FILE*, file)) != len;
 }
 
 typedef struct _ulbn_strprinter_t {
@@ -4907,13 +4904,13 @@ typedef struct _ulbn_strprinter_t {
   void* alloc_opaque;
 } _ulbn_strprinter_t;
 ULBN_PRIVATE int _ulbn_strprinter(void* opaque, const char* str, size_t len) {
-  _ulbn_strprinter_t* printer = ul_reinterpret_cast(_ulbn_strprinter_t*, opaque);
+  _ulbn_strprinter_t* printer = ul_reptr(_ulbn_strprinter_t*, opaque);
   if(ul_unlikely(printer->len > _ULBN_SIZET_MAX - len)) return -1;
   if(ul_unlikely(printer->len + len > printer->cap)) {
     size_t new_cap = printer->cap + (printer->cap >> 1);
     char* new_data;
     if(ul_unlikely(new_cap < printer->len + len)) new_cap = printer->len + len;
-    new_data = ul_reinterpret_cast(char*, printer->alloc(printer->alloc_opaque, printer->data, printer->cap, new_cap));
+    new_data = ul_reptr(char*, printer->alloc(printer->alloc_opaque, printer->data, printer->cap, new_cap));
     ULBN_RETURN_IF_ALLOC_FAILED(new_data, -1);
     printer->data = new_data;
     printer->cap = new_cap;
@@ -5223,9 +5220,9 @@ ULBN_PUBLIC void ulbn_rand_init2(ulbn_rand_t* rng, ulbn_rand_uint_t seed) {
 }
 ULBN_PUBLIC ulbn_rand_uint_t ulbn_rand_init(ulbn_rand_t* rng) {
   ulbn_rand_uint_t seed;
-  seed = ul_static_cast(ulbn_rand_uint_t, ul_reinterpret_cast(size_t, &seed));
-  seed ^= ul_static_cast(ulbn_rand_uint_t, time(ul_nullptr) << 16);
-  seed ^= ul_static_cast(ulbn_rand_uint_t, clock());
+  seed = ul_cast(ulbn_rand_uint_t, ul_reptr(size_t, &seed));
+  seed ^= ul_cast(ulbn_rand_uint_t, time(ul_nullptr) << 16);
+  seed ^= ul_cast(ulbn_rand_uint_t, clock());
   ulbn_rand_init2(rng, seed);
   return seed;
 }
@@ -5280,13 +5277,13 @@ ULBN_INTERNAL void ulbn_rand_multi(ulbn_rand_t* rng, ulbn_limb_t* p, ulbn_usize_
 }
 
 ULBN_PUBLIC void ulbn_rand_fill(ulbn_rand_t* rng, void* dst, size_t n) {
-  unsigned char* p = ul_reinterpret_cast(unsigned char*, dst);
+  unsigned char* p = ul_reptr(unsigned char*, dst);
   ulbn_usize_t i;
   for(i = 0; i < n; ++i)
   #if ULBN_LIMB_MAX == UCHAR_MAX
-    p[i] = ul_static_cast(unsigned char, ulbn_rand0(rng));
+    p[i] = ul_cast(unsigned char, ulbn_rand0(rng));
   #else
-    p[i] = ul_static_cast(unsigned char, ulbn_randx(rng, CHAR_BIT));
+    p[i] = ul_cast(unsigned char, ulbn_randx(rng, CHAR_BIT));
   #endif
 }
 #endif /* ULBN_CONF_USE_RAND */
@@ -5357,7 +5354,7 @@ ULBN_INTERNAL void ulbn_set_bytes_be(ulbn_limb_t* dp, ulbn_usize_t dn, const uns
 
 ULBN_INTERNAL void ulbn_to_bytes_le(unsigned char* dst, size_t size, const ulbn_limb_t* limb, ulbn_usize_t len) {
 #if ULBN_LIMB_MAX == UCHAR_MAX || (defined(UL_ENDIAN_LITTLE) && !defined(UL_ENDIAN_BIG))
-  ulbn_assert(ul_static_cast(size_t, len) <= _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, len) <= _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
   if(size <= len * sizeof(ulbn_limb_t)) {
     memcpy(dst, limb, size);
   } else {
@@ -5368,13 +5365,13 @@ ULBN_INTERNAL void ulbn_to_bytes_le(unsigned char* dst, size_t size, const ulbn_
   ulbn_limb_t l;
   size_t t;
 
-  ulbn_assert(ul_static_cast(size_t, len) <= _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, len) <= _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
   while(len-- != 0) {
     l = *limb++;
     t = _ulbn_min_(sizeof(ulbn_limb_t), size);
     size -= t;
     while(t-- != 0) {
-      *dst++ = ul_static_cast(unsigned char, l);
+      *dst++ = ul_cast(unsigned char, l);
       l >>= CHAR_BIT;
     }
     if(size == 0) return;
@@ -5386,17 +5383,17 @@ ULBN_INTERNAL void ulbn_to_bytes_be(unsigned char* dst, size_t size, const ulbn_
   size_t t;
   ulbn_limb_t l;
 
-  ulbn_assert(ul_static_cast(size_t, len) <= _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, len) <= _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
   dst += size;
   while(len-- != 0) {
     l = *limb++;
     t = _ulbn_min_(sizeof(ulbn_limb_t), size);
     size -= t;
 #if ULBN_LIMB_MAX == UCHAR_MAX
-    *--dst = ul_static_cast(unsigned char, l);
+    *--dst = ul_cast(unsigned char, l);
 #else
     while(t-- != 0) {
-      *--dst = ul_static_cast(unsigned char, l);
+      *--dst = ul_cast(unsigned char, l);
       l >>= CHAR_BIT;
     }
 #endif
@@ -5410,7 +5407,7 @@ ULBN_INTERNAL void ulbn_to_bytes_neg_le(unsigned char* dst, size_t size, const u
   ulbn_limb_t l;
   size_t t = 0;
 
-  ulbn_assert(ul_static_cast(size_t, len) <= _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, len) <= _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
   while(*limb == 0) {
     t += sizeof(ulbn_limb_t);
     --len;
@@ -5428,10 +5425,10 @@ ULBN_INTERNAL void ulbn_to_bytes_neg_le(unsigned char* dst, size_t size, const u
   t = _ulbn_min_(size, sizeof(ulbn_limb_t));
   size -= t;
 #if ULBN_LIMB_MAX == UCHAR_MAX
-  *dst++ = ul_static_cast(unsigned char, l);
+  *dst++ = ul_cast(unsigned char, l);
 #else
   while(t-- != 0) {
-    *dst++ = ul_static_cast(unsigned char, l);
+    *dst++ = ul_cast(unsigned char, l);
     l >>= CHAR_BIT;
   }
 #endif
@@ -5442,10 +5439,10 @@ ULBN_INTERNAL void ulbn_to_bytes_neg_le(unsigned char* dst, size_t size, const u
     t = _ulbn_min_(sizeof(ulbn_limb_t), size);
     size -= t;
 #if ULBN_LIMB_MAX == UCHAR_MAX
-    *dst++ = ul_static_cast(unsigned char, l);
+    *dst++ = ul_cast(unsigned char, l);
 #else
     while(t-- != 0) {
-      *dst++ = ul_static_cast(unsigned char, l);
+      *dst++ = ul_cast(unsigned char, l);
       l >>= CHAR_BIT;
     }
 #endif
@@ -5460,7 +5457,7 @@ ULBN_INTERNAL void ulbn_to_bytes_neg_be(unsigned char* dst, size_t size, const u
 
   dst += size;
 
-  ulbn_assert(ul_static_cast(size_t, len) <= _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, len) <= _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
   while(*limb == 0) {
     t += sizeof(ulbn_limb_t);
     --len;
@@ -5478,10 +5475,10 @@ ULBN_INTERNAL void ulbn_to_bytes_neg_be(unsigned char* dst, size_t size, const u
   t = _ulbn_min_(size, sizeof(ulbn_limb_t));
   size -= t;
 #if ULBN_LIMB_MAX == UCHAR_MAX
-  *--dst = ul_static_cast(unsigned char, l);
+  *--dst = ul_cast(unsigned char, l);
 #else
   while(t-- != 0) {
-    *--dst = ul_static_cast(unsigned char, l);
+    *--dst = ul_cast(unsigned char, l);
     l >>= CHAR_BIT;
   }
 #endif
@@ -5492,10 +5489,10 @@ ULBN_INTERNAL void ulbn_to_bytes_neg_be(unsigned char* dst, size_t size, const u
     t = _ulbn_min_(sizeof(ulbn_limb_t), size);
     size -= t;
 #if ULBN_LIMB_MAX == UCHAR_MAX
-    *--dst = ul_static_cast(unsigned char, l);
+    *--dst = ul_cast(unsigned char, l);
 #else
     while(t-- != 0) {
-      *--dst = ul_static_cast(unsigned char, l);
+      *--dst = ul_cast(unsigned char, l);
       l >>= CHAR_BIT;
     }
 #endif
@@ -6292,34 +6289,34 @@ ULBN_PRIVATE int _ulbi_set_bytes_be(
 }
 
 ULBN_PUBLIC int ulbi_set_bytes_unsigned_le(const ulbn_alloc_t* alloc, ulbi_t* dst, const void* bytes, size_t len) {
-  return _ulbi_set_bytes_le(alloc, dst, ul_reinterpret_cast(const unsigned char*, bytes), len, 0);
+  return _ulbi_set_bytes_le(alloc, dst, ul_reptr(const unsigned char*, bytes), len, 0);
 }
 ULBN_PUBLIC int ulbi_set_bytes_unsigned_be(const ulbn_alloc_t* alloc, ulbi_t* dst, const void* bytes, size_t len) {
-  return _ulbi_set_bytes_be(alloc, dst, ul_reinterpret_cast(const unsigned char*, bytes), len, 0);
+  return _ulbi_set_bytes_be(alloc, dst, ul_reptr(const unsigned char*, bytes), len, 0);
 }
 ULBN_PUBLIC int ulbi_set_bytes_signed_le(const ulbn_alloc_t* alloc, ulbi_t* dst, const void* bytes, size_t len) {
-  static ul_constexpr const unsigned char NEG_MASK = ul_static_cast(unsigned char, 1u << (CHAR_BIT - 1));
-  const unsigned char* p = ul_reinterpret_cast(const unsigned char*, bytes);
+  static ul_constexpr const unsigned char NEG_MASK = ul_cast(unsigned char, 1u << (CHAR_BIT - 1));
+  const unsigned char* p = ul_reptr(const unsigned char*, bytes);
   if(ul_unlikely(len == 0)) return ((void)_ulbi_set_zero(dst), 0);
   return _ulbi_set_bytes_le(alloc, dst, p, len, p[len - 1] & NEG_MASK ? ULBN_LIMB_MAX : 0);
 }
 ULBN_PUBLIC int ulbi_set_bytes_signed_be(const ulbn_alloc_t* alloc, ulbi_t* dst, const void* bytes, size_t len) {
-  static ul_constexpr const unsigned char NEG_MASK = ul_static_cast(unsigned char, 1u << (CHAR_BIT - 1));
-  const unsigned char* p = ul_reinterpret_cast(const unsigned char*, bytes);
+  static ul_constexpr const unsigned char NEG_MASK = ul_cast(unsigned char, 1u << (CHAR_BIT - 1));
+  const unsigned char* p = ul_reptr(const unsigned char*, bytes);
   if(ul_unlikely(len == 0)) return ((void)_ulbi_set_zero(dst), 0);
   return _ulbi_set_bytes_be(alloc, dst, p, len, p[0] & NEG_MASK ? ULBN_LIMB_MAX : 0);
 }
 ULBN_PUBLIC int ulbi_set_bytes_unsigned(
   const ulbn_alloc_t* alloc, ulbi_t* dst, const void* bytes, size_t len, int is_big_endian
 ) {
-  return is_big_endian ? _ulbi_set_bytes_be(alloc, dst, ul_reinterpret_cast(const unsigned char*, bytes), len, 0)
-                       : _ulbi_set_bytes_le(alloc, dst, ul_reinterpret_cast(const unsigned char*, bytes), len, 0);
+  return is_big_endian ? _ulbi_set_bytes_be(alloc, dst, ul_reptr(const unsigned char*, bytes), len, 0)
+                       : _ulbi_set_bytes_le(alloc, dst, ul_reptr(const unsigned char*, bytes), len, 0);
 }
 ULBN_PUBLIC int ulbi_set_bytes_signed(
   const ulbn_alloc_t* alloc, ulbi_t* dst, const void* bytes, size_t len, int is_big_endian
 ) {
-  static ul_constexpr const unsigned char NEG_MASK = ul_static_cast(unsigned char, 1u << (CHAR_BIT - 1));
-  const unsigned char* p = ul_reinterpret_cast(const unsigned char*, bytes);
+  static ul_constexpr const unsigned char NEG_MASK = ul_cast(unsigned char, 1u << (CHAR_BIT - 1));
+  const unsigned char* p = ul_reptr(const unsigned char*, bytes);
   if(ul_unlikely(len == 0)) return ((void)_ulbi_set_zero(dst), 0);
   return is_big_endian ? _ulbi_set_bytes_be(alloc, dst, p, len, p[0] & NEG_MASK ? ULBN_LIMB_MAX : 0)
                        : _ulbi_set_bytes_le(alloc, dst, p, len, p[len - 1] & NEG_MASK ? ULBN_LIMB_MAX : 0);
@@ -7829,8 +7826,8 @@ handle_integer:
   }
 #endif
   err = _ulbi_setstr_parse(
-    alloc, dst, ul_reinterpret_cast(const unsigned char*, parse_ptr), ul_static_cast(size_t, str - parse_ptr),
-    ulbn_cast_limb(base), parse_sep != 0
+    alloc, dst, ul_reptr(const unsigned char*, parse_ptr), ul_cast(size_t, str - parse_ptr), ulbn_cast_limb(base),
+    parse_sep != 0
   );
   ULBN_DO_IF_PUBLIC_COND(err < 0, goto done;);
   if(len == 0) goto handle_decimal;
@@ -7849,7 +7846,7 @@ handle_integer:
       ++str;
       ++parse_pow;
     }
-    parse_len = ul_static_cast(size_t, str - parse_ptr);
+    parse_len = ul_cast(size_t, str - parse_ptr);
     for(; parse_len != 0; --parse_len)
       if(parse_ptr[parse_len - 1] == '0') {
         --parse_pow;
@@ -7900,7 +7897,7 @@ handle_integer:
         goto done;
       }
       expo *= 10;
-      expo += ul_static_cast(unsigned char, _ulbn_setstr_val(*p));
+      expo += ul_cast(unsigned char, _ulbn_setstr_val(*p));
       ++p;
     }
     str = p;
@@ -7924,7 +7921,7 @@ handle_decimal:
 
   if(ul_unlikely(expo_base != ulbn_cast_uint(base))) {
     err = _ulbi_setstr_parse(
-      alloc, &dec, ul_reinterpret_cast(const unsigned char*, parse_ptr), parse_len, ulbn_cast_limb(base), parse_sep != 0
+      alloc, &dec, ul_reptr(const unsigned char*, parse_ptr), parse_len, ulbn_cast_limb(base), parse_sep != 0
     );
     ULBN_DO_IF_PUBLIC_COND(err < 0, goto cleanup_dec;);
     err = _ulbi_setstr_mul_base_exp(alloc, &dec, expo_base, expo);
@@ -7945,7 +7942,7 @@ handle_decimal:
       err_dec = ULBN_ERR_INEXACT;
     }
   err = _ulbi_setstr_parse(
-    alloc, &dec, ul_reinterpret_cast(const unsigned char*, parse_ptr), parse_len, ulbn_cast_limb(base), parse_sep != 0
+    alloc, &dec, ul_reptr(const unsigned char*, parse_ptr), parse_len, ulbn_cast_limb(base), parse_sep != 0
   );
   ULBN_DO_IF_PUBLIC_COND(err < 0, goto cleanup_dec;);
   if(parse_pow < expo) {
@@ -8624,8 +8621,8 @@ ULBN_PRIVATE int _ulbn_feqf(float a, float b) {
   return a >= b && a <= b;
 }
 ULBN_PUBLIC int ulbi_set_float(const ulbn_alloc_t* alloc, ulbi_t* dst, float x) {
-  static ul_constexpr const float B = ul_static_cast(float, _ULBN_LIMB_SIGNBIT) * 2.0F;
-  static ul_constexpr const float Bi = 1.0F / (ul_static_cast(float, _ULBN_LIMB_SIGNBIT) * 2.0F);
+  static ul_constexpr const float B = ul_cast(float, _ULBN_LIMB_SIGNBIT) * 2.0F;
+  static ul_constexpr const float Bi = 1.0F / (ul_cast(float, _ULBN_LIMB_SIGNBIT) * 2.0F);
   ulbn_usize_t rn;
   ulbn_limb_t* rp;
   float xl;
@@ -8652,7 +8649,7 @@ ULBN_PUBLIC int ulbi_set_float(const ulbn_alloc_t* alloc, ulbi_t* dst, float x) 
   #ifdef HUGE_VALF /* we guess that `floorf` exists when `HUGE_VALF` exists */
     xl = floorf(x);
   #else
-    xl = ul_static_cast(float, floor(x));
+    xl = ul_cast(float, floor(x));
   #endif
     x -= xl;
     rp[--rn] = ulbn_cast_limb(xl);
@@ -8661,15 +8658,15 @@ ULBN_PUBLIC int ulbi_set_float(const ulbn_alloc_t* alloc, ulbi_t* dst, float x) 
   return x <= 0.0F ? 0 : ULBN_ERR_INEXACT;
 }
 ULBN_PUBLIC float ulbi_to_float(const ulbi_t* src) {
-  static ul_constexpr const float B = ul_static_cast(float, _ULBN_LIMB_SIGNBIT) * 2.0F;
+  static ul_constexpr const float B = ul_cast(float, _ULBN_LIMB_SIGNBIT) * 2.0F;
   const ulbn_usize_t n = _ulbi_abs_size(src->len);
   const ulbn_limb_t* p = _ulbi_limbs(src);
   float r;
   ulbn_usize_t i = n;
 
   if(n == 0) return 0.0F;
-  r = ul_static_cast(float, p[--i]);
-  while(i > 0) r = r * B + ul_static_cast(float, p[--i]);
+  r = ul_cast(float, p[--i]);
+  while(i > 0) r = r * B + ul_cast(float, p[--i]);
   return src->len >= 0 ? r : -r;
 }
 ULBN_PUBLIC int ulbi_fit_float(const ulbi_t* src) {
@@ -8685,8 +8682,8 @@ ULBN_PRIVATE int _ulbn_feq(double a, double b) {
   return a >= b && a <= b;
 }
 ULBN_PUBLIC int ulbi_set_double(const ulbn_alloc_t* alloc, ulbi_t* dst, double x) {
-  static ul_constexpr const double B = ul_static_cast(double, _ULBN_LIMB_SIGNBIT) * 2.0;
-  static ul_constexpr const double Bi = 1.0 / (ul_static_cast(double, _ULBN_LIMB_SIGNBIT) * 2.0);
+  static ul_constexpr const double B = ul_cast(double, _ULBN_LIMB_SIGNBIT) * 2.0;
+  static ul_constexpr const double Bi = 1.0 / (ul_cast(double, _ULBN_LIMB_SIGNBIT) * 2.0);
   ulbn_usize_t rn;
   ulbn_limb_t* rp;
   double xl;
@@ -8718,15 +8715,15 @@ ULBN_PUBLIC int ulbi_set_double(const ulbn_alloc_t* alloc, ulbi_t* dst, double x
   return x <= 0 ? 0 : ULBN_ERR_INEXACT;
 }
 ULBN_PUBLIC double ulbi_to_double(const ulbi_t* src) {
-  static ul_constexpr const double B = ul_static_cast(double, _ULBN_LIMB_SIGNBIT) * 2.0;
+  static ul_constexpr const double B = ul_cast(double, _ULBN_LIMB_SIGNBIT) * 2.0;
   const ulbn_usize_t n = _ulbi_abs_size(src->len);
   const ulbn_limb_t* p = _ulbi_limbs(src);
   double r;
   ulbn_usize_t i = n;
 
   if(n == 0) return 0.0;
-  r = ul_static_cast(double, p[--i]);
-  while(i > 0) r = r * B + ul_static_cast(double, p[--i]);
+  r = ul_cast(double, p[--i]);
+  while(i > 0) r = r * B + ul_cast(double, p[--i]);
   return src->len >= 0 ? r : -r;
 }
 ULBN_PUBLIC int ulbi_fit_double(const ulbi_t* src) {
@@ -8742,8 +8739,8 @@ ULBN_PRIVATE int _ulbn_feql(long double a, long double b) {
   return a >= b && a <= b;
 }
 ULBN_PUBLIC int ulbi_set_long_double(const ulbn_alloc_t* alloc, ulbi_t* dst, long double x) {
-  static ul_constexpr const long double B = ul_static_cast(long double, _ULBN_LIMB_SIGNBIT) * 2.0L;
-  static ul_constexpr const long double Bi = 1.0L / (ul_static_cast(long double, _ULBN_LIMB_SIGNBIT) * 2.0L);
+  static ul_constexpr const long double B = ul_cast(long double, _ULBN_LIMB_SIGNBIT) * 2.0L;
+  static ul_constexpr const long double Bi = 1.0L / (ul_cast(long double, _ULBN_LIMB_SIGNBIT) * 2.0L);
   ulbn_usize_t rn;
   ulbn_limb_t* rp;
   long double xl;
@@ -8775,15 +8772,15 @@ ULBN_PUBLIC int ulbi_set_long_double(const ulbn_alloc_t* alloc, ulbi_t* dst, lon
   return x <= 0.0L ? 0 : ULBN_ERR_INEXACT;
 }
 ULBN_PUBLIC long double ulbi_to_long_double(const ulbi_t* src) {
-  static ul_constexpr const long double B = ul_static_cast(long double, _ULBN_LIMB_SIGNBIT) * 2.0L;
+  static ul_constexpr const long double B = ul_cast(long double, _ULBN_LIMB_SIGNBIT) * 2.0L;
   const ulbn_usize_t n = _ulbi_abs_size(src->len);
   const ulbn_limb_t* p = _ulbi_limbs(src);
   long double r;
   ulbn_usize_t i = n;
 
   if(n == 0) return 0.0L;
-  r = ul_static_cast(long double, p[--i]);
-  while(i > 0) r = r * B + ul_static_cast(long double, p[--i]);
+  r = ul_cast(long double, p[--i]);
+  while(i > 0) r = r * B + ul_cast(long double, p[--i]);
   return src->len >= 0 ? r : -r;
 }
 ULBN_PUBLIC int ulbi_fit_long_double(const ulbi_t* src) {
@@ -8802,22 +8799,22 @@ ULBN_PUBLIC void ulbi_to_bytes_signed(const ulbi_t* ao, void* dst, size_t size, 
   const ulbn_usize_t an = _ulbi_abs_size(ao->len);
 
   if(ao->len >= 0) {
-    if(!is_big_endian) ulbn_to_bytes_le(ul_reinterpret_cast(unsigned char*, dst), size, ap, an);
-    else ulbn_to_bytes_be(ul_reinterpret_cast(unsigned char*, dst), size, ap, an);
+    if(!is_big_endian) ulbn_to_bytes_le(ul_reptr(unsigned char*, dst), size, ap, an);
+    else ulbn_to_bytes_be(ul_reptr(unsigned char*, dst), size, ap, an);
   } else {
-    if(!is_big_endian) ulbn_to_bytes_neg_le(ul_reinterpret_cast(unsigned char*, dst), size, ap, an);
-    else ulbn_to_bytes_neg_be(ul_reinterpret_cast(unsigned char*, dst), size, ap, an);
+    if(!is_big_endian) ulbn_to_bytes_neg_le(ul_reptr(unsigned char*, dst), size, ap, an);
+    else ulbn_to_bytes_neg_be(ul_reptr(unsigned char*, dst), size, ap, an);
   }
 }
 ULBN_PUBLIC void ulbi_to_bytes_signed_le(const ulbi_t* ao, void* dst, size_t size) {
   const ulbn_limb_t* ap = _ulbi_limbs(ao);
-  if(ao->len >= 0) ulbn_to_bytes_le(ul_reinterpret_cast(unsigned char*, dst), size, ap, ulbn_cast_usize(ao->len));
-  else ulbn_to_bytes_neg_le(ul_reinterpret_cast(unsigned char*, dst), size, ap, ulbn_cast_usize(-ao->len));
+  if(ao->len >= 0) ulbn_to_bytes_le(ul_reptr(unsigned char*, dst), size, ap, ulbn_cast_usize(ao->len));
+  else ulbn_to_bytes_neg_le(ul_reptr(unsigned char*, dst), size, ap, ulbn_cast_usize(-ao->len));
 }
 ULBN_PUBLIC void ulbi_to_bytes_signed_be(const ulbi_t* ao, void* dst, size_t size) {
   const ulbn_limb_t* ap = _ulbi_limbs(ao);
-  if(ao->len >= 0) ulbn_to_bytes_be(ul_reinterpret_cast(unsigned char*, dst), size, ap, ulbn_cast_usize(ao->len));
-  else ulbn_to_bytes_neg_be(ul_reinterpret_cast(unsigned char*, dst), size, ap, ulbn_cast_usize(-ao->len));
+  if(ao->len >= 0) ulbn_to_bytes_be(ul_reptr(unsigned char*, dst), size, ap, ulbn_cast_usize(ao->len));
+  else ulbn_to_bytes_neg_be(ul_reptr(unsigned char*, dst), size, ap, ulbn_cast_usize(-ao->len));
 }
 
 /****************************
@@ -8873,7 +8870,7 @@ ULBN_PUBLIC char* ulbi_to_string_alloc(
   }
   printer.alloc = alloc_func;
   printer.alloc_opaque = alloc_opaque;
-  printer.data = ul_reinterpret_cast(char*, alloc_func(alloc_opaque, ul_nullptr, 0, an + 1));
+  printer.data = ul_reptr(char*, alloc_func(alloc_opaque, ul_nullptr, 0, an + 1));
   ULBN_RETURN_IF_ALLOC_FAILED(printer.data, ul_nullptr);
   printer.len = 0;
   printer.cap = an + 1;
