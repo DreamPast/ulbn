@@ -92,6 +92,13 @@ set(CLANG_CLOSE_WARNINGS
     -Wno-padded
     -Wno-weak-vtables
     -Wno-unused-macros
+    -Wno-global-constructors
+
+    -Wno-lifetime-safety-intra-tu-suggestions
+    -Wno-lifetime-safety-cross-tu-suggestions
+    -Wno-lifetime-safety-invalidation
+    -Wno-unique-object-duplication
+    -Wno-nrvo
 
     -Wno-long-long
     -Wno-c++98-compat
