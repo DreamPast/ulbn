@@ -33,21 +33,21 @@ using ul::bn::operator""_bi;
 #include <numeric>
 #include <algorithm>
 
-[[noreturn]] void _T_assert(const char* msg, const char* file, int line) {
+[[noreturn]] void T_assert_(const char* msg, const char* file, int line) {
   std::cerr << "Assertion failed: " << msg << " at " << file << ":" << line << std::endl;
   throw std::runtime_error("Assertion failed");
 }
-#define T_assert(cond) ((void)(!!(cond) || (_T_assert(#cond, __FILE__, __LINE__), 0)))
+#define T_assert(cond) ((void)(!!(cond) || (T_assert_(#cond, __FILE__, __LINE__), 0)))
 
 template<class Lhs, class Rhs>
-[[noreturn]] void _T_assert_eq(Lhs lhs, Rhs rhs, const char* file, int line) {
+[[noreturn]] void T_assert_eq_(Lhs lhs, Rhs rhs, const char* file, int line) {
   std::cerr << "Assertion failed: " << lhs << " == " << rhs << " at " << file << ":" << line << std::endl;
   throw std::runtime_error("Assertion failed");
 }
-#define T_assert_eq(lhs, rhs) ((void)(!!((lhs) == (rhs)) || (_T_assert_eq(lhs, rhs, __FILE__, __LINE__), 0)))
+#define T_assert_eq(lhs, rhs) ((void)(!!((lhs) == (rhs)) || (T_assert_eq_(lhs, rhs, __FILE__, __LINE__), 0)))
 
 template<class Func>
-int _getExceptionCode(Func&& func) {
+int getExceptionCode(Func&& func) {
   try {
     func();
     return 0;
@@ -55,7 +55,7 @@ int _getExceptionCode(Func&& func) {
     return e.getError();
   }
 }
-#define T_assert_exception(func, expect) T_assert_eq(_getExceptionCode(func), (expect))
+#define T_assert_exception(func, expect) T_assert_eq(getExceptionCode(func), (expect))
 
 template<class To, class From>
 bool fitType(From from) {
@@ -78,13 +78,13 @@ bool fitType(From from) {
 }
 
 template<class LT1, class LT2, class RT1, class RT2>
-void _T_assert_pair_eq(const std::pair<LT1, LT2>& l, RT1&& rt1, RT2&& rt2, const char* file, int line) {
+void T_assert_pair_eq_(const std::pair<LT1, LT2>& l, RT1&& rt1, RT2&& rt2, const char* file, int line) {
   if(l.first != rt1)
-    _T_assert_eq(l.first, rt1, file, line);
+    T_assert_eq_(l.first, rt1, file, line);
   if(l.second != rt2)
-    _T_assert_eq(l.second, rt2, file, line);
+    T_assert_eq_(l.second, rt2, file, line);
 }
-#define T_assert_pair_eq(lhs, rt1, rt2) _T_assert_pair_eq(lhs, rt1, rt2, __FILE__, __LINE__)
+#define T_assert_pair_eq(lhs, rt1, rt2) T_assert_pair_eq_(lhs, rt1, rt2, __FILE__, __LINE__)
 
 inline constexpr const int LIMIT = 1024;
 inline constexpr const int64_t TEST_BIG = 1000000ll;

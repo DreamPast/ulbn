@@ -164,12 +164,12 @@ ulbn - Big Number Library
 
 /* check if `x` is 64-bit integer */
 #if defined(ULONG_MAX) && (ULONG_MAX >> 63) == 1
-  #define _ULBN_IS_64BIT(x) ((x) == 0xFFFFFFFFFFFFFFFFul)
+  #define ULBN__IS_64BIT(x) ((x) == 0xFFFFFFFFFFFFFFFFul)
 #elif defined(ULLONG_MAX) && (ULLONG_MAX >> 63) == 1
-  #define _ULBN_IS_64BIT(x) ((x) == 0xFFFFFFFFFFFFFFFFull)
+  #define ULBN__IS_64BIT(x) ((x) == 0xFFFFFFFFFFFFFFFFull)
 #else
-  #define _ULBN_IS_64BIT(x) (0)
-#endif /* _ULBN_IS_64BIT */
+  #define ULBN__IS_64BIT(x) (0)
+#endif /* ULBN__IS_64BIT */
 
 /************************
  * Macros about overlap *
@@ -193,39 +193,39 @@ ulbn - Big Number Library
 ul_static_assert((sizeof(ulbn_limb_t) & 1) == 0, "`CHAR_BIT` or `sizeof(ulbn_limb_t)` should be even");
 #endif
 
-#define _ULBN_LIMB_HALF_BITS (ULBN_LIMB_BITS >> 1)
+#define ULBN__LIMB_HALF_BITS (ULBN_LIMB_BITS >> 1)
 #define ULBN_LIMB_SHL(val, shift) ulbn_cast_limb(ulbn_cast_limb(val) << (shift))
 #define ULBN_LIMB_MASK(val, shift) ulbn_cast_limb(ULBN_LIMB_SHL((val), (shift)) - 1u)
-#define _ULBN_LIMB_SIGNBIT (ULBN_LIMB_SHL(1, ULBN_LIMB_BITS - 1))
-#define _ULBN_LOWMASK ULBN_LIMB_MASK(1, _ULBN_LIMB_HALF_BITS)
+#define ULBN__LIMB_SIGNBIT (ULBN_LIMB_SHL(1, ULBN_LIMB_BITS - 1))
+#define ULBN__LOWMASK ULBN_LIMB_MASK(1, ULBN__LIMB_HALF_BITS)
 #define ULBN_LOWPART(x) ulbn_cast_limb((x) & ULBN_LOWMASK)
 #define ULBN_HIGHPART(x) ulbn_cast_limb((x) >> ULBN_LIMB_HALF_BITS)
 
-static ul_constexpr const size_t ULBN_LIMB_HALF_BITS = _ULBN_LIMB_HALF_BITS;
-static ul_constexpr const ulbn_limb_t ULBN_LIMB_SIGNBIT = _ULBN_LIMB_SIGNBIT;
-static ul_constexpr const ulbn_limb_t ULBN_LOWMASK = _ULBN_LOWMASK;
+static ul_constexpr const size_t ULBN_LIMB_HALF_BITS = ULBN__LIMB_HALF_BITS;
+static ul_constexpr const ulbn_limb_t ULBN_LIMB_SIGNBIT = ULBN__LIMB_SIGNBIT;
+static ul_constexpr const ulbn_limb_t ULBN_LOWMASK = ULBN__LOWMASK;
 
 #if ULBN_LIMB_MAX < UCHAR_MAX
-  #define _ULBN_LIMB_1X_CHAR
+  #define ULBN__LIMB_1X_CHAR
 #endif
 #if ULBN_LIMB_MAX / UCHAR_MAX / UCHAR_MAX <= 1 || ULBN_LIMB_MAX / UCHAR_MAX <= UCHAR_MAX + 2
-  #define _ULBN_LIMB_2X_CHAR
+  #define ULBN__LIMB_2X_CHAR
 #endif
-#define _ULBN_DIV_4LIMB(x) ((x) / UCHAR_MAX / UCHAR_MAX / UCHAR_MAX / UCHAR_MAX)
-#if _ULBN_DIV_4LIMB(ULBN_LIMB_MAX) <= 1 \
+#define ULBN__DIV_4LIMB(x) ((x) / UCHAR_MAX / UCHAR_MAX / UCHAR_MAX / UCHAR_MAX)
+#if ULBN__DIV_4LIMB(ULBN_LIMB_MAX) <= 1 \
   || ULBN_LIMB_MAX / UCHAR_MAX <= UCHAR_MAX * UCHAR_MAX * UCHAR_MAX + 4 * UCHAR_MAX * UCHAR_MAX + 6 * UCHAR_MAX + 4
   #define ULBN_LIMB_4X_CHAR
 #endif
-#define _ULBN_MUL_4LIMB(x) ((x) * UCHAR_MAX * UCHAR_MAX * UCHAR_MAX * UCHAR_MAX)
-#if _ULBN_DIV_4LIMB(_ULBN_DIV_4LIMB(ULBN_LIMB_MAX)) <= 1                                                           \
-  || ULBN_LIMB_MAX / UCHAR_MAX <= _ULBN_MUL_4LIMB(UCHAR_MAX * UCHAR_MAX * UCHAR_MAX)                               \
-                                    + 8 * _ULBN_MUL_4LIMB(UCHAR_MAX * UCHAR_MAX) + 28 * _ULBN_MUL_4LIMB(UCHAR_MAX) \
-                                    + 56 * _ULBN_MUL_4LIMB(1) + 70 * UCHAR_MAX * UCHAR_MAX * UCHAR_MAX             \
+#define ULBN__MUL_4LIMB(x) ((x) * UCHAR_MAX * UCHAR_MAX * UCHAR_MAX * UCHAR_MAX)
+#if ULBN__DIV_4LIMB(ULBN__DIV_4LIMB(ULBN_LIMB_MAX)) <= 1                                                           \
+  || ULBN_LIMB_MAX / UCHAR_MAX <= ULBN__MUL_4LIMB(UCHAR_MAX * UCHAR_MAX * UCHAR_MAX)                               \
+                                    + 8 * ULBN__MUL_4LIMB(UCHAR_MAX * UCHAR_MAX) + 28 * ULBN__MUL_4LIMB(UCHAR_MAX) \
+                                    + 56 * ULBN__MUL_4LIMB(1) + 70 * UCHAR_MAX * UCHAR_MAX * UCHAR_MAX             \
                                     + 56 * UCHAR_MAX * UCHAR_MAX + 28 * UCHAR_MAX + 8
   #define ULBN_LIMB_8X_CHAR
 #endif
-#undef _ULBN_DIV_4LIMB
-#undef _ULBN_MUL_4LIMB
+#undef ULBN__DIV_4LIMB
+#undef ULBN__MUL_4LIMB
 
 #ifdef ULBN_LIMB_4X_CHAR
 #endif
@@ -236,22 +236,22 @@ static ul_constexpr const ulbn_limb_t ULBN_LOWMASK = _ULBN_LOWMASK;
  * Definations about `ulbn_usize_t` and `ulbn_bits_t` *
  ******************************************************/
 
-#define _ULBN_SIZET_MAX ul_cast(size_t, ~ul_cast(size_t, 0))
-#define _ULBN_ALLOC_LIMIT ul_cast(size_t, _ULBN_SIZET_MAX / sizeof(ulbn_limb_t))
+#define ULBN__SIZET_MAX ul_cast(size_t, ~ul_cast(size_t, 0))
+#define ULBN__ALLOC_LIMIT ul_cast(size_t, ULBN__SIZET_MAX / sizeof(ulbn_limb_t))
 /* The limitation of `ulbn_usize_t`, mainly to avoid overflow caused by the multiplication of `ulbn_usize_t` */
-#define _ULBN_USIZE_LIMIT ulbn_cast_usize(_ulbn_min_(_ULBN_SIZET_MAX / ULBN_LIMB_BITS, ULBN_USIZE_MAX))
+#define ULBN__USIZE_LIMIT ulbn_cast_usize(ulbn__min_(ULBN__SIZET_MAX / ULBN_LIMB_BITS, ULBN_USIZE_MAX))
 
-static ul_constexpr const size_t ULBN_ALLOC_LIMIT = _ULBN_ALLOC_LIMIT;
-static ul_constexpr const ulbn_usize_t ULBN_USIZE_LIMIT = _ULBN_USIZE_LIMIT;
-static ul_constexpr const ulbn_usize_t ULBN_SHORT_LIMB_SIZE = _ULBN_SHORT_LIMB_SIZE;
+static ul_constexpr const size_t ULBN_ALLOC_LIMIT = ULBN__ALLOC_LIMIT;
+static ul_constexpr const ulbn_usize_t ULBN_USIZE_LIMIT = ULBN__USIZE_LIMIT;
+static ul_constexpr const ulbn_usize_t ULBN_SHORT_LIMB_SIZE = ULBN__SHORT_LIMB_SIZE;
 
 
 #ifndef ULBN_CHECK_USIZE_OVERFLOW
   /* If `ulbn_usize_t` is able to hold bits of `ulbi_t`, we don't need to check if `ulbn_usize_t` exceeds the limit */
   #if defined(SIZE_MAX)
-    #if defined(_ULBN_LIMB_1X_CHAR) && ULBN_USIZE_MAX <= SIZE_MAX / CHAR_BIT
+    #if defined(ULBN__LIMB_1X_CHAR) && ULBN_USIZE_MAX <= SIZE_MAX / CHAR_BIT
       #define ULBN_CHECK_USIZE_OVERFLOW 0
-    #elif defined(_ULBN_LIMB_2X_CHAR) && ULBN_USIZE_MAX <= SIZE_MAX / 2 / CHAR_BIT
+    #elif defined(ULBN__LIMB_2X_CHAR) && ULBN_USIZE_MAX <= SIZE_MAX / 2 / CHAR_BIT
       #define ULBN_CHECK_USIZE_OVERFLOW 0
     #elif defined(ULBN_LIMB_4X_CHAR) && ULBN_USIZE_MAX <= SIZE_MAX / 4 / CHAR_BIT
       #define ULBN_CHECK_USIZE_OVERFLOW 0
@@ -302,50 +302,50 @@ extern "C" {
  * <ulbn> Startup *
  ******************/
 
-#if ULBN_LIMB_MAX == 0xFFFFFFFFu || _ULBN_IS_64BIT(ULBN_LIMB_MAX)
-  #define _ULBN_PREDEFINED 1
+#if ULBN_LIMB_MAX == 0xFFFFFFFFu || ULBN__IS_64BIT(ULBN_LIMB_MAX)
+  #define ULBN__PREDEFINED 1
 #else
-  #define _ULBN_PREDEFINED 0
+  #define ULBN__PREDEFINED 0
 #endif
 #if 'A' == 65 && 'a' == 97 && '0' == 48
-  #define _ULBN_ASCII 1
+  #define ULBN__ASCII 1
 #else
-  #define _ULBN_ASCII 0
+  #define ULBN__ASCII 0
 #endif
 
-#if ULBN_CONF_FFT && !_ULBN_PREDEFINED
-ULBN_PRIVATE void _ulbn_startup_fft(void);
+#if ULBN_CONF_FFT && !ULBN__PREDEFINED
+ULBN_PRIVATE void ulbn__startup_fft(void);
 #endif
-#if !_ULBN_ASCII
-ULBN_PRIVATE void _ulbn_startup_setstr(void);
+#if !ULBN__ASCII
+ULBN_PRIVATE void ulbn__startup_setstr(void);
 #endif
-#if !_ULBN_PREDEFINED
-ULBN_PRIVATE void _ulbn_startup_baseconv(void);
-ULBN_PRIVATE void _ulbn_startup_shortdiv(void);
+#if !ULBN__PREDEFINED
+ULBN_PRIVATE void ulbn__startup_baseconv(void);
+ULBN_PRIVATE void ulbn__startup_shortdiv(void);
 #endif
 
-#if _ULBN_PREDEFINED && _ULBN_ASCII
+#if ULBN__PREDEFINED && ULBN__ASCII
 ULBN_PUBLIC void ulbn_startup(void) {
   /* do nothing */
 }
   #define ulbn_check_startup() ((void)0)
 #else
-static int _ulbn_startup_state = 0;
+static int ulbn__startup_state = 0;
 ULBN_PUBLIC void ulbn_startup(void) {
-  if(_ulbn_startup_state != 0) return;
+  if(ulbn__startup_state != 0) return;
 
-  #if ULBN_CONF_FFT && !_ULBN_PREDEFINED
-  _ulbn_startup_fft();
+  #if ULBN_CONF_FFT && !ULBN__PREDEFINED
+  ulbn__startup_fft();
   #endif
-  #if !_ULBN_ASCII
-  _ulbn_startup_setstr();
+  #if !ULBN__ASCII
+  ulbn__startup_setstr();
   #endif
-  #if !_ULBN_PREDEFINED
-  _ulbn_startup_baseconv();
-  _ulbn_startup_shortdiv();
+  #if !ULBN__PREDEFINED
+  ulbn__startup_baseconv();
+  ulbn__startup_shortdiv();
   #endif
 
-  _ulbn_startup_state = 1;
+  ulbn__startup_state = 1;
 }
 
   #if !defined(ulbn_check_startup) && defined(__has_attribute) && !defined(UL_PEDANTIC)
@@ -358,7 +358,7 @@ ULBN_PRIVATE __attribute__((constructor)) void ulbn_auto_startup(void) {
   #endif
 
   #if !defined(ulbn_check_startup) && defined(__cplusplus)
-ULBN_PRIVATE void _ulbn_auto_startup(void) {
+ULBN_PRIVATE void ulbn__auto_startup(void) {
   struct AutoStartup {
     AutoStartup() {
       ulbn_startup();
@@ -366,11 +366,11 @@ ULBN_PRIVATE void _ulbn_auto_startup(void) {
   };
   static AutoStartup auto_startup;
 }
-    #define ulbn_check_startup() _ulbn_auto_startup()
+    #define ulbn_check_startup() ulbn__auto_startup()
   #endif
 
   #ifndef ulbn_check_startup
-    #define ulbn_check_startup() ulbn_assert(_ulbn_startup_state != 0)
+    #define ulbn_check_startup() ulbn_assert(ulbn__startup_state != 0)
   #endif
 #endif
 
@@ -386,7 +386,7 @@ ULBN_PRIVATE void _ulbn_auto_startup(void) {
 #define ulbn_reallocT(T, alloc, p, onum, nnum) ulbn_doallocT(T, alloc, p, onum, nnum)
 #define ulbn_deallocT(T, alloc, p, num) ((void)ulbn_doallocT(T, alloc, p, num, 0))
 
-ULBN_PRIVATE void* _ulbn_default_alloc(void* opaque, void* ptr, size_t on, size_t nn) {
+ULBN_PRIVATE void* ulbn__default_alloc(void* opaque, void* ptr, size_t on, size_t nn) {
   (void)opaque;
   (void)on;
   if(nn == 0) {
@@ -396,7 +396,7 @@ ULBN_PRIVATE void* _ulbn_default_alloc(void* opaque, void* ptr, size_t on, size_
   return realloc(ptr, nn);
 }
 ULBN_PUBLIC const ulbn_alloc_t* ulbn_default_alloc(void) {
-  static const ulbn_alloc_t alloc = { &_ulbn_default_alloc, ul_nullptr };
+  static const ulbn_alloc_t alloc = { &ulbn__default_alloc, ul_nullptr };
   return &alloc;
 }
 
@@ -422,7 +422,7 @@ ULBN_PUBLIC ulbn_usize_t ulbn_usize_limit(void) {
  * <ulbn> Operations for short `ulbn_limb_t` *
  *********************************************/
 
-ULBN_PRIVATE int _ulbn_clz_(ulbn_limb_t x) {
+ULBN_PRIVATE int ulbn__clz_(ulbn_limb_t x) {
 #if ul_has_builtin(__builtin_clz) && ULBN_LIMB_MAX <= UINT_MAX
   return ulbn_condexpr(x != 0, __builtin_clz(x) - ulbn_cast_int(sizeof(int) * CHAR_BIT - ULBN_LIMB_BITS));
 #elif ul_has_builtin(__builtin_clz) && ULBN_LIMB_MAX == UINT_MAX
@@ -452,7 +452,7 @@ ULBN_PRIVATE int _ulbn_clz_(ulbn_limb_t x) {
   return r;
 #endif
 }
-ULBN_PRIVATE int _ulbn_ctz_(ulbn_limb_t x) {
+ULBN_PRIVATE int ulbn__ctz_(ulbn_limb_t x) {
 #if ul_has_builtin(__builtin_ctz) && ULBN_LIMB_MAX <= UINT_MAX
   return ulbn_condexpr(x != 0, __builtin_ctz(x));
 #elif ul_has_builtin(__builtin_ctzl) && ULBN_LIMB_MAX <= ULONG_MAX
@@ -475,7 +475,7 @@ ULBN_PRIVATE int _ulbn_ctz_(ulbn_limb_t x) {
   return r;
 #endif
 }
-ULBN_PRIVATE int _ulbn_popcount_(ulbn_limb_t x) {
+ULBN_PRIVATE int ulbn__popcount_(ulbn_limb_t x) {
 #if ul_has_builtin(__builtin_popcount) && ULBN_LIMB_MAX <= UINT_MAX
   return __builtin_popcount(x);
 #elif ul_has_builtin(__builtin_popcountl) && ULBN_LIMB_MAX <= ULONG_MAX
@@ -493,7 +493,7 @@ ULBN_PRIVATE int _ulbn_popcount_(ulbn_limb_t x) {
 }
 
 #if ULBN_ULONG_MAX > ULBN_LIMB_MAX
-ULBN_PRIVATE int _ulbn_clz_ulong(ulbn_ulong_t x) {
+ULBN_PRIVATE int ulbn__clz_ulong(ulbn_ulong_t x) {
   #if ul_has_builtin(__builtin_clz) && ULBN_ULONG_MAX <= UINT_MAX
   return ulbn_condexpr(x != 0, __builtin_clz(x) - ulbn_cast_int((sizeof(int) - sizeof(ulbn_ulong_t)) * CHAR_BIT));
   #elif ul_has_builtin(__builtin_clz) && ULBN_ULONG_MAX == UINT_MAX
@@ -526,159 +526,159 @@ ULBN_PRIVATE int _ulbn_clz_ulong(ulbn_ulong_t x) {
 }
 #endif
 
-#define _ulbn_swap_(T, a, b)  \
+#define ulbn__swap_(T, a, b)  \
   do {                        \
-    T const __swap_tmp = (a); \
+    T const swap__temp__ = (a); \
     (a) = (b);                \
-    (b) = __swap_tmp;         \
+    (b) = swap__temp__;         \
   } while(0)
 
-#define _ulbn_neg_(v) ulbn_cast_limb(ulbn_cast_limb(0u) - (v))
+#define ulbn__neg_(v) ulbn_cast_limb(ulbn_cast_limb(0u) - (v))
 
 #ifdef ulbn_dlimb_t
-  #define _ulbn_dlimb_(h, l) ulbn_cast_dlimb(ulbn_cast_dlimb((h)) << ULBN_LIMB_BITS | (l))
+  #define ulbn__dlimb_(h, l) ulbn_cast_dlimb(ulbn_cast_dlimb((h)) << ULBN_LIMB_BITS | (l))
 
-  #define _ulbn_add_(s1, s0, a1, a0, b1, b0)                                                         \
+  #define ulbn__add_(s1, s0, a1, a0, b1, b0)                                                         \
     do {                                                                                             \
-      const ulbn_dlimb_t __s = ulbn_cast_dlimb(_ulbn_dlimb_((a1), (a0)) + _ulbn_dlimb_((b1), (b0))); \
-      (s1) = ulbn_cast_limb((__s) >> ULBN_LIMB_BITS);                                                \
-      (s0) = ulbn_cast_limb((__s));                                                                  \
+      const ulbn_dlimb_t s__ = ulbn_cast_dlimb(ulbn__dlimb_((a1), (a0)) + ulbn__dlimb_((b1), (b0))); \
+      (s1) = ulbn_cast_limb((s__) >> ULBN_LIMB_BITS);                                                \
+      (s0) = ulbn_cast_limb((s__));                                                                  \
     } while(0)
-  #define _ulbn_sub_(d1, d0, a1, a0, b1, b0)                                                         \
+  #define ulbn__sub_(d1, d0, a1, a0, b1, b0)                                                         \
     do {                                                                                             \
-      const ulbn_dlimb_t __d = ulbn_cast_dlimb(_ulbn_dlimb_((a1), (a0)) - _ulbn_dlimb_((b1), (b0))); \
-      (d1) = ulbn_cast_limb((__d) >> ULBN_LIMB_BITS);                                                \
-      (d0) = ulbn_cast_limb((__d));                                                                  \
+      const ulbn_dlimb_t d__ = ulbn_cast_dlimb(ulbn__dlimb_((a1), (a0)) - ulbn__dlimb_((b1), (b0))); \
+      (d1) = ulbn_cast_limb((d__) >> ULBN_LIMB_BITS);                                                \
+      (d0) = ulbn_cast_limb((d__));                                                                  \
     } while(0)
-  #define _ulbn_umul_(p1, p0, u, v)                                         \
+  #define ulbn__umul_(p1, p0, u, v)                                         \
     do {                                                                    \
-      const ulbn_dlimb_t __p = ulbn_cast_dlimb(ulbn_cast_dlimb((u)) * (v)); \
-      (p1) = ulbn_cast_limb((__p) >> ULBN_LIMB_BITS);                       \
-      (p0) = ulbn_cast_limb((__p));                                         \
+      const ulbn_dlimb_t p__ = ulbn_cast_dlimb(ulbn_cast_dlimb((u)) * (v)); \
+      (p1) = ulbn_cast_limb((p__) >> ULBN_LIMB_BITS);                       \
+      (p0) = ulbn_cast_limb((p__));                                         \
     } while(0)
-  #define _ulbn_udiv_(q, r, n1, n0, d)                   \
+  #define ulbn__udiv_(q, r, n1, n0, d)                   \
     do {                                                 \
-      const ulbn_dlimb_t __n = _ulbn_dlimb_((n1), (n0)); \
-      (r) = ulbn_cast_limb(__n % (d));                   \
-      (q) = ulbn_cast_limb(__n / (d));                   \
+      const ulbn_dlimb_t n__ = ulbn__dlimb_((n1), (n0)); \
+      (r) = ulbn_cast_limb(n__ % (d));                   \
+      (q) = ulbn_cast_limb(n__ / (d));                   \
     } while(0)
 #endif
 
-#ifndef _ulbn_add_
-  #define _ulbn_add_(s1, s0, a1, a0, b1, b0)               \
+#ifndef ulbn__add_
+  #define ulbn__add_(s1, s0, a1, a0, b1, b0)               \
     do {                                                   \
-      const ulbn_limb_t __s = ulbn_cast_limb((a0) + (b0)); \
-      (s1) = ulbn_cast_limb((a1) + (b1) + (__s < (a0)));   \
-      (s0) = __s;                                          \
+      const ulbn_limb_t s__ = ulbn_cast_limb((a0) + (b0)); \
+      (s1) = ulbn_cast_limb((a1) + (b1) + (s__ < (a0)));   \
+      (s0) = s__;                                          \
     } while(0)
 #endif
-#ifndef _ulbn_sub_
-  #define _ulbn_sub_(d1, d0, a1, a0, b1, b0)               \
+#ifndef ulbn__sub_
+  #define ulbn__sub_(d1, d0, a1, a0, b1, b0)               \
     do {                                                   \
-      const ulbn_limb_t __d = ulbn_cast_limb((a0) - (b0)); \
+      const ulbn_limb_t d__ = ulbn_cast_limb((a0) - (b0)); \
       (d1) = ulbn_cast_limb((a1) - (b1) - ((a0) < (b0)));  \
-      (d0) = __d;                                          \
+      (d0) = d__;                                          \
     } while(0)
 #endif
 
-#if !defined(_ulbn_umul_) && !defined(UL_PEDANTIC) && defined(_MSC_VER) && _ULBN_IS_64BIT(ULBN_LIMB_MAX)
+#if !defined(ulbn__umul_) && !defined(UL_PEDANTIC) && defined(_MSC_VER) && ULBN__IS_64BIT(ULBN_LIMB_MAX)
   #include <intrin.h>
   #if defined(__x86_64__) || defined(_M_X64) /* x86_64 */
     #if _MSC_VER >= 1900
       #pragma intrinsic(_mul128)
-      #define _ulbn_umul_(p1, p0, u, v) (p0) = _umul128((u), (v), &(p1))
+      #define ulbn__umul_(p1, p0, u, v) (p0) = _umul128((u), (v), &(p1))
     #endif
   #elif defined(__arm64) || defined(__arm64__) || defined(__aarch64__) || defined(_M_ARM64) /* arm64 */
     #if _MSC_VER >= 1900
       #pragma intrinsic(__umulh)
-      #define _ulbn_umul_(p1, p0, u, v) ((void)((p0) = (u) * (v)), (p1) = __umulh((u), (v)))
+      #define ulbn__umul_(p1, p0, u, v) ((void)((p0) = (u) * (v)), (p1) = __umulh((u), (v)))
     #endif
   #endif
 #endif
 
-#if !defined(_ulbn_udiv_) && !defined(UL_PEDANTIC) && defined(_MSC_VER) && _ULBN_IS_64BIT(ULBN_LIMB_MAX)
+#if !defined(ulbn__udiv_) && !defined(UL_PEDANTIC) && defined(_MSC_VER) && ULBN__IS_64BIT(ULBN_LIMB_MAX)
   #include <intrin.h>
   #if _MSC_VER >= 1929 && !defined(__clang__) && (defined(__x86_64__) || defined(_M_X64)) /* x86_64 */
     #pragma intrinsic(_udiv128)
-    #define _ulbn_udiv_(q, r, n1, n0, d) ((q) = _udiv128((n1), (n0), (d), &(r)))
+    #define ulbn__udiv_(q, r, n1, n0, d) ((q) = _udiv128((n1), (n0), (d), &(r)))
   #endif
 #endif
 
-#ifndef _ulbn_umul_
-  #define _ulbn_umul_(p1, p0, u, v)                                              \
+#ifndef ulbn__umul_
+  #define ulbn__umul_(p1, p0, u, v)                                              \
     do {                                                                         \
-      const ulbn_limb_t __ul = ULBN_LOWPART(u);                                  \
-      const ulbn_limb_t __uh = ULBN_HIGHPART(u);                                 \
-      const ulbn_limb_t __vl = ULBN_LOWPART(v);                                  \
-      const ulbn_limb_t __vh = ULBN_HIGHPART(v);                                 \
-      const ulbn_limb_t __x0 = ulbn_cast_limb(__ul * __vl);                      \
-      ulbn_limb_t __x1 = ulbn_cast_limb(__ul * __vh);                            \
-      const ulbn_limb_t __x2 = ulbn_cast_limb(__uh * __vl);                      \
-      ulbn_limb_t __x3 = ulbn_cast_limb(__uh * __vh);                            \
-      __x1 += ULBN_HIGHPART(__x0);                                               \
-      __x1 += __x2;                                                              \
-      if(__x1 < __x2) __x3 += ULBN_LIMB_SHL(1, ULBN_LIMB_HALF_BITS);             \
-      (p0) = ulbn_cast_limb((__x1 << ULBN_LIMB_HALF_BITS) | ULBN_LOWPART(__x0)); \
-      (p1) = __x3 + ULBN_HIGHPART(__x1);                                         \
+      const ulbn_limb_t ul__ = ULBN_LOWPART(u);                                  \
+      const ulbn_limb_t uh__ = ULBN_HIGHPART(u);                                 \
+      const ulbn_limb_t vl__ = ULBN_LOWPART(v);                                  \
+      const ulbn_limb_t vh__ = ULBN_HIGHPART(v);                                 \
+      const ulbn_limb_t x0__ = ulbn_cast_limb(ul__ * vl__);                      \
+      ulbn_limb_t x1__ = ulbn_cast_limb(ul__ * vh__);                            \
+      const ulbn_limb_t x2__ = ulbn_cast_limb(uh__ * vl__);                      \
+      ulbn_limb_t x3__ = ulbn_cast_limb(uh__ * vh__);                            \
+      x1__ += ULBN_HIGHPART(x0__);                                               \
+      x1__ += x2__;                                                              \
+      if(x1__ < x2__) x3__ += ULBN_LIMB_SHL(1, ULBN_LIMB_HALF_BITS);             \
+      (p0) = ulbn_cast_limb((x1__ << ULBN_LIMB_HALF_BITS) | ULBN_LOWPART(x0__)); \
+      (p1) = x3__ + ULBN_HIGHPART(x1__);                                         \
     } while(0)
-#endif /* _ulbn_umul_ */
+#endif /* ulbn__umul_ */
 
-#ifndef _ulbn_udiv_norm_
-  #ifdef _ulbn_udiv_
-    #define _ulbn_udiv_norm_(q, r, n1, n0, d) _ulbn_udiv_((q), (r), (n1), (n0), (d))
+#ifndef ulbn__udiv_norm_
+  #ifdef ulbn__udiv_
+    #define ulbn__udiv_norm_(q, r, n1, n0, d) ulbn__udiv_((q), (r), (n1), (n0), (d))
   #else
-    #define _ulbn_udiv_norm_(q, r, n1, n0, d)                              \
+    #define ulbn__udiv_norm_(q, r, n1, n0, d)                              \
       do {                                                                 \
-        const ulbn_limb_t __dh = ULBN_HIGHPART(d);                         \
-        const ulbn_limb_t __dl = ULBN_LOWPART(d);                          \
-        ulbn_limb_t __qh, __ql, __r, __m;                                  \
+        const ulbn_limb_t dh__ = ULBN_HIGHPART(d);                         \
+        const ulbn_limb_t dl__ = ULBN_LOWPART(d);                          \
+        ulbn_limb_t qh__, ql__, r__, m__;                                  \
         ulbn_assert((n1) < (d));                                           \
         ulbn_assert((d) != 0);                                             \
                                                                            \
-        __qh = (n1) / __dh;                                                \
-        __r = (n1) - __qh * __dh;                                          \
-        __m = __qh * __dl;                                                 \
-        __r = ULBN_LIMB_SHL(__r, ULBN_LIMB_HALF_BITS) | ULBN_HIGHPART(n0); \
-        if(__r < __m) {                                                    \
-          --__qh, __r += (d);                                              \
-          if(__r >= (d) && __r < __m) --__qh, __r += (d);                  \
+        qh__ = (n1) / dh__;                                                \
+        r__ = (n1) - qh__ * dh__;                                          \
+        m__ = qh__ * dl__;                                                 \
+        r__ = ULBN_LIMB_SHL(r__, ULBN_LIMB_HALF_BITS) | ULBN_HIGHPART(n0); \
+        if(r__ < m__) {                                                    \
+          --qh__, r__ += (d);                                              \
+          if(r__ >= (d) && r__ < m__) --qh__, r__ += (d);                  \
         }                                                                  \
-        __r -= __m;                                                        \
+        r__ -= m__;                                                        \
                                                                            \
-        __ql = __r / __dh;                                                 \
-        __r = __r - __ql * __dh;                                           \
-        __m = __ql * __dl;                                                 \
-        __r = ULBN_LIMB_SHL(__r, ULBN_LIMB_HALF_BITS) | ULBN_LOWPART(n0);  \
-        if(__r < __m) {                                                    \
-          --__ql, __r += (d);                                              \
-          if(__r >= (d) && __r < __m) --__ql, __r += (d);                  \
+        ql__ = r__ / dh__;                                                 \
+        r__ = r__ - ql__ * dh__;                                           \
+        m__ = ql__ * dl__;                                                 \
+        r__ = ULBN_LIMB_SHL(r__, ULBN_LIMB_HALF_BITS) | ULBN_LOWPART(n0);  \
+        if(r__ < m__) {                                                    \
+          --ql__, r__ += (d);                                              \
+          if(r__ >= (d) && r__ < m__) --ql__, r__ += (d);                  \
         }                                                                  \
-        __r -= __m;                                                        \
+        r__ -= m__;                                                        \
                                                                            \
-        (r) = __r;                                                         \
-        (q) = ULBN_LIMB_SHL(__qh, ULBN_LIMB_HALF_BITS) | __ql;             \
+        (r) = r__;                                                         \
+        (q) = ULBN_LIMB_SHL(qh__, ULBN_LIMB_HALF_BITS) | ql__;             \
       } while(0)
   #endif
-#endif /* _ulbn_udiv_norm_ */
+#endif /* ulbn__udiv_norm_ */
 
-#ifndef _ulbn_udiv_
-  #define _ulbn_udiv_(q, r, n1, n0, d)                                                                            \
+#ifndef ulbn__udiv_
+  #define ulbn__udiv_(q, r, n1, n0, d)                                                                            \
     do {                                                                                                          \
       if((n1) == 0) {                                                                                             \
         (r) = (ulbn_cast_limb(n0) % (d));                                                                         \
         (q) = (ulbn_cast_limb(n0) / (d));                                                                         \
       } else {                                                                                                    \
-        const int _U_shift = _ulbn_clz_(ulbn_cast_limb(d));                                                       \
-        const ulbn_limb_t __U_n1 = (ulbn_cast_limb(n1) << _U_shift)                                               \
-                                   | (ulbn_cast_limb(n0) >> (ulbn_cast_int(ULBN_LIMB_BITS) - _U_shift - 1) >> 1); \
-        const ulbn_limb_t __U_n0 = ulbn_cast_limb(n0) << _U_shift;                                                \
-        const ulbn_limb_t __U_d = ulbn_cast_limb(d) << _U_shift;                                                  \
-        ulbn_limb_t __U_r;                                                                                        \
-        _ulbn_udiv_norm_((q), __U_r, __U_n1, __U_n0, __U_d);                                                      \
-        (r) = __U_r >> _U_shift;                                                                                  \
+        const int U__shift = ulbn__clz_(ulbn_cast_limb(d));                                                       \
+        const ulbn_limb_t U__n1 = (ulbn_cast_limb(n1) << U__shift)                                               \
+                                   | (ulbn_cast_limb(n0) >> (ulbn_cast_int(ULBN_LIMB_BITS) - U__shift - 1) >> 1); \
+        const ulbn_limb_t U__n0 = ulbn_cast_limb(n0) << U__shift;                                                \
+        const ulbn_limb_t U__d = ulbn_cast_limb(d) << U__shift;                                                  \
+        ulbn_limb_t U__r;                                                                                        \
+        ulbn__udiv_norm_((q), U__r, U__n1, U__n0, U__d);                                                      \
+        (r) = U__r >> U__shift;                                                                                  \
       }                                                                                                           \
     } while(0)
-#endif /* _ulbn_udiv_ */
+#endif /* ulbn__udiv_ */
 
 /* See [Improved division by invariant integers](https://gmplib.org/~tege/division-paper.pdf) */
 
@@ -692,9 +692,9 @@ ULBN_INTERNAL ulbn_limb_t ulbn_divinv1(ulbn_limb_t d1) {
 
   ulbn_assert((d1 & ULBN_LIMB_SIGNBIT) != 0); /* B/2 <= d1 < B */
 
-  n1 = _ulbn_neg_(d1 + 1u);
-  n0 = _ulbn_neg_(1);
-  _ulbn_udiv_norm_(di, di, n1, n0, d1);
+  n1 = ulbn__neg_(d1 + 1u);
+  n0 = ulbn__neg_(1);
+  ulbn__udiv_norm_(di, di, n1, n0, d1);
   return di;
 }
 /* Let B to be 2^{ULBN_LIMB_BITS}, di = (B^3-1)//(d1*B+d0) - B */
@@ -712,9 +712,9 @@ ULBN_INTERNAL ulbn_limb_t ulbn_divinv2(ulbn_limb_t d1, ulbn_limb_t d0) {
    * di = (B^2-1)//d1 - B
    * di = <B-1-d1, B-1>//d1
    */
-  n1 = _ulbn_neg_(d1 + 1u);
-  n0 = _ulbn_neg_(1);
-  _ulbn_udiv_norm_(di, di, n1, n0, d1);
+  n1 = ulbn__neg_(d1 + 1u);
+  n0 = ulbn__neg_(1);
+  ulbn__udiv_norm_(di, di, n1, n0, d1);
 
   /**
    * calc <B-1-d1, B-1-d0>//d1
@@ -732,7 +732,7 @@ ULBN_INTERNAL ulbn_limb_t ulbn_divinv2(ulbn_limb_t d1, ulbn_limb_t d0) {
     p -= d1;
   }
 
-  _ulbn_umul_(t1, t0, d0, di); /* <t1, t0> = <0, d0> * <0, di> */
+  ulbn__umul_(t1, t0, d0, di); /* <t1, t0> = <0, d0> * <0, di> */
   p += t1;
   if(p < t1) {
     --di;
@@ -743,83 +743,83 @@ ULBN_INTERNAL ulbn_limb_t ulbn_divinv2(ulbn_limb_t d1, ulbn_limb_t d0) {
   return di;
 }
 
-#define _ulbn_udiv_2by1_(q, r, a1, a0, d, di)                \
+#define ulbn__udiv_2by1_(q, r, a1, a0, d, di)                \
   do {                                                       \
-    ulbn_limb_t __q1, __q0, __r;                             \
-    _ulbn_umul_(__q1, __q0, (a1), (di));                     \
-    _ulbn_add_(__q1, __q0, __q1, __q0, (a1) + 1, (a0));      \
-    __r = ulbn_cast_limb((a0) - ulbn_cast_limb(__q1 * (d))); \
-    if(__r > __q0) {                                         \
-      --__q1;                                                \
-      __r += (d);                                            \
+    ulbn_limb_t q1__, q0__, r__;                             \
+    ulbn__umul_(q1__, q0__, (a1), (di));                     \
+    ulbn__add_(q1__, q0__, q1__, q0__, (a1) + 1, (a0));      \
+    r__ = ulbn_cast_limb((a0) - ulbn_cast_limb(q1__ * (d))); \
+    if(r__ > q0__) {                                         \
+      --q1__;                                                \
+      r__ += (d);                                            \
     }                                                        \
-    if(ul_unlikely(__r >= (d))) {                            \
-      ++__q1;                                                \
-      __r -= (d);                                            \
+    if(ul_unlikely(r__ >= (d))) {                            \
+      ++q1__;                                                \
+      r__ -= (d);                                            \
     }                                                        \
-    (r) = __r;                                               \
-    (q) = __q1;                                              \
+    (r) = r__;                                               \
+    (q) = q1__;                                              \
   } while(0)
 
 #if 0
   /* it seems that `ulbn_dlimb_t` cannot accelerate this */
-  #define _ulbn_udiv_3by2_(q, r1, r0, a2, a1, a0, d1, d0, di)                                       \
+  #define ulbn__udiv_3by2_(q, r1, r0, a2, a1, a0, d1, d0, di)                                       \
     do {                                                                                            \
-      ulbn_dlimb_t __q = ulbn_cast_dlimb(ulbn_cast_dlimb((a2)) * (di));                             \
-      ulbn_dlimb_t __r;                                                                             \
-      ulbn_dlimb_t __t;                                                                             \
-      const ulbn_dlimb_t __d = _ulbn_dlimb_((d1), (d0));                                            \
-      __q += _ulbn_dlimb_((a2), (a1));                                                              \
-      __t = ulbn_cast_dlimb(ulbn_cast_dlimb((d0)) * (__q >> ULBN_LIMB_BITS));                       \
-      __r = _ulbn_dlimb_((a1) - ulbn_cast_limb(__q >> ULBN_LIMB_BITS) * (d1), ulbn_cast_limb(__r)); \
-      __r -= __t + __d;                                                                             \
-      if(__r >= (ulbn_cast_dlimb(ulbn_cast_limb(__q)) << ULBN_LIMB_BITS)) {                         \
-        __q -= ulbn_cast_dlimb(ulbn_cast_dlimb(1) << ULBN_LIMB_BITS);                               \
-        __r += __d;                                                                                 \
+      ulbn_dlimb_t q__ = ulbn_cast_dlimb(ulbn_cast_dlimb((a2)) * (di));                             \
+      ulbn_dlimb_t r__;                                                                             \
+      ulbn_dlimb_t t__;                                                                             \
+      const ulbn_dlimb_t d__ = ulbn__dlimb_((d1), (d0));                                            \
+      q__ += ulbn__dlimb_((a2), (a1));                                                              \
+      t__ = ulbn_cast_dlimb(ulbn_cast_dlimb((d0)) * (q__ >> ULBN_LIMB_BITS));                       \
+      r__ = ulbn__dlimb_((a1) - ulbn_cast_limb(q__ >> ULBN_LIMB_BITS) * (d1), ulbn_cast_limb(r__)); \
+      r__ -= t__ + d__;                                                                             \
+      if(r__ >= (ulbn_cast_dlimb(ulbn_cast_limb(q__)) << ULBN_LIMB_BITS)) {                         \
+        q__ -= ulbn_cast_dlimb(ulbn_cast_dlimb(1) << ULBN_LIMB_BITS);                               \
+        r__ += d__;                                                                                 \
       }                                                                                             \
-      if(ul_unlikely(__r >= __d)) {                                                                 \
-        __q += ulbn_cast_dlimb(ulbn_cast_dlimb(1) << ULBN_LIMB_BITS);                               \
-        __r -= __d;                                                                                 \
+      if(ul_unlikely(r__ >= d__)) {                                                                 \
+        q__ += ulbn_cast_dlimb(ulbn_cast_dlimb(1) << ULBN_LIMB_BITS);                               \
+        r__ -= d__;                                                                                 \
       }                                                                                             \
-      (r1) = ulbn_cast_limb(__r);                                                                   \
-      (r0) = ulbn_cast_limb(__r >> ULBN_LIMB_BITS);                                                 \
-      (q) = ulbn_cast_limb(__q >> ULBN_LIMB_BITS);                                                  \
+      (r1) = ulbn_cast_limb(r__);                                                                   \
+      (r0) = ulbn_cast_limb(r__ >> ULBN_LIMB_BITS);                                                 \
+      (q) = ulbn_cast_limb(q__ >> ULBN_LIMB_BITS);                                                  \
     } while(0)
 #else
-  #define _ulbn_udiv_3by2_(q, r1, r0, a2, a1, a0, d1, d0, di) \
+  #define ulbn__udiv_3by2_(q, r1, r0, a2, a1, a0, d1, d0, di) \
     do {                                                      \
-      ulbn_limb_t __q1, __q0;                                 \
-      ulbn_limb_t __r1, __r0;                                 \
-      ulbn_limb_t __t1, __t0;                                 \
-      _ulbn_umul_(__q1, __q0, (a2), (di));                    \
-      _ulbn_add_(__q1, __q0, __q1, __q0, (a2), (a1));         \
-      __r1 = ulbn_cast_limb((a1) - __q1 * (d1));              \
-      _ulbn_umul_(__t1, __t0, (d0), __q1);                    \
-      _ulbn_sub_(__r1, __r0, __r1, (a0), __t1, __t0);         \
-      _ulbn_sub_(__r1, __r0, __r1, __r0, (d1), (d0));         \
-      ++__q1;                                                 \
-      if(__r1 >= __q0) {                                      \
-        --__q1;                                               \
-        _ulbn_add_(__r1, __r0, __r1, __r0, (d1), (d0));       \
+      ulbn_limb_t q1__, q0__;                                 \
+      ulbn_limb_t r1__, r0__;                                 \
+      ulbn_limb_t t1__, t0__;                                 \
+      ulbn__umul_(q1__, q0__, (a2), (di));                    \
+      ulbn__add_(q1__, q0__, q1__, q0__, (a2), (a1));         \
+      r1__ = ulbn_cast_limb((a1) - q1__ * (d1));              \
+      ulbn__umul_(t1__, t0__, (d0), q1__);                    \
+      ulbn__sub_(r1__, r0__, r1__, (a0), t1__, t0__);         \
+      ulbn__sub_(r1__, r0__, r1__, r0__, (d1), (d0));         \
+      ++q1__;                                                 \
+      if(r1__ >= q0__) {                                      \
+        --q1__;                                               \
+        ulbn__add_(r1__, r0__, r1__, r0__, (d1), (d0));       \
       }                                                       \
-      if(ul_unlikely(__r1 >= (d1)))                           \
-        if(ul_unlikely(__r1 > (d1) || __r0 >= (d0))) {        \
-          ++__q1;                                             \
-          _ulbn_sub_(__r1, __r0, __r1, __r0, (d1), (d0));     \
+      if(ul_unlikely(r1__ >= (d1)))                           \
+        if(ul_unlikely(r1__ > (d1) || r0__ >= (d0))) {        \
+          ++q1__;                                             \
+          ulbn__sub_(r1__, r0__, r1__, r0__, (d1), (d0));     \
         }                                                     \
-      (r1) = __r1;                                            \
-      (r0) = __r0;                                            \
-      (q) = __q1;                                             \
+      (r1) = r1__;                                            \
+      (r0) = r0__;                                            \
+      (q) = q1__;                                             \
     } while(0)
 #endif
 
-static const char _ulbn_lower_table[] = "0123456789abcdefghijklmnopqrstuvwxyz";
-static const char _ulbn_upper_table[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+static const char ulbn__lower_table[] = "0123456789abcdefghijklmnopqrstuvwxyz";
+static const char ulbn__upper_table[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 #if 0
 ul_unused ULBN_INTERNAL void ulbn_dumplimb(FILE* fp, ulbn_limb_t l) {
   size_t j = sizeof(l) * CHAR_BIT / 4;
-  while(j--) fputc(_ulbn_upper_table[(l >> (j << 2)) & 0xF], fp);
+  while(j--) fputc(ulbn__upper_table[(l >> (j << 2)) & 0xF], fp);
 }
 ul_unused ULBN_INTERNAL void ulbn_dump(FILE* fp, const ulbn_limb_t* p, ulbn_usize_t n) {
   ulbn_usize_t i;
@@ -861,12 +861,12 @@ ULBN_INTERNAL ulbn_usize_t ulbn_fnorm(const ulbn_limb_t* p, ulbn_usize_t n) {
 
 /* Fill p[0:n] with 0 */
 ULBN_INTERNAL void ulbn_fill0(ulbn_limb_t* p, ulbn_usize_t n) {
-  ulbn_assert(ul_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, n) < ULBN__SIZET_MAX / sizeof(ulbn_limb_t));
   memset(p, 0, ul_cast(size_t, n) * sizeof(ulbn_limb_t));
 }
 /* Fill p[0:n] with ~0 */
 ULBN_INTERNAL void ulbn_fill1(ulbn_limb_t* p, ulbn_usize_t n) {
-  ulbn_assert(ul_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, n) < ULBN__SIZET_MAX / sizeof(ulbn_limb_t));
   memset(p, 0xFF, ul_cast(size_t, n) * sizeof(ulbn_limb_t));
 }
 
@@ -878,25 +878,25 @@ ULBN_INTERNAL int ulbn_is0(const ulbn_limb_t* p, ulbn_usize_t n) {
 /* Copy src[0:n] to dst[0:n], ensuring src[] and dest[] do not overlap */
 ULBN_INTERNAL void ulbn_copy(ulbn_limb_t* ul_restrict dst, const ulbn_limb_t* ul_restrict src, ulbn_usize_t n) {
   ulbn_assert_overlap(dst, n, src, n);
-  ulbn_assert(ul_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, n) < ULBN__SIZET_MAX / sizeof(ulbn_limb_t));
   memcpy(dst, src, ul_cast(size_t, n) * sizeof(*dst));
 }
 /* Copy src[0:n] to dst[0:n], ensuring dest is after src */
 ULBN_INTERNAL void ulbn_fcopy(ulbn_limb_t* dst, const ulbn_limb_t* src, ulbn_usize_t n) {
   ulbn_assert_forward_overlap(dst, n, src, n);
-  ulbn_assert(ul_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, n) < ULBN__SIZET_MAX / sizeof(ulbn_limb_t));
   memcpy(dst, src, ul_cast(size_t, n) * sizeof(*dst));
 }
 /* Copy src[0:n] to dst[0:n], ensuring dest is before src */
 ULBN_INTERNAL void ulbn_rcopy(ulbn_limb_t* dst, const ulbn_limb_t* src, ulbn_usize_t n) {
   ulbn_assert_backward_overlap(dst, n, src, n);
-  ulbn_assert(ul_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, n) < ULBN__SIZET_MAX / sizeof(ulbn_limb_t));
   memmove(dst, src, ul_cast(size_t, n) * sizeof(*dst));
 }
 #if 0
 /* Copy src[0:n] to dst[0:n], not ensuring anything */
 ULBN_INTERNAL void ulbn_mcopy(ulbn_limb_t* dst, const ulbn_limb_t* src, ulbn_usize_t n) {
-  ulbn_assert(ul_cast(size_t, n) < _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, n) < ULBN__SIZET_MAX / sizeof(ulbn_limb_t));
   memmove(dst, src, ul_cast(size_t, n) * sizeof(*dst));
 }
 #endif
@@ -958,7 +958,7 @@ ULBN_INTERNAL ulbn_bits_t ulbn_ctz(const ulbn_limb_t* p, ulbn_usize_t n) {
   ulbn_assert(n == 0 || p[n - 1] != 0);
   if(ul_unlikely(n == 0)) return 0;
   for(i = 0; p[i] == 0; ++i) r += ULBN_LIMB_BITS;
-  return ulbn_cast_bits(r + ulbn_cast_uint(_ulbn_ctz_(p[i])));
+  return ulbn_cast_bits(r + ulbn_cast_uint(ulbn__ctz_(p[i])));
 }
 ULBN_INTERNAL ulbn_bits_t ulbn_cto(const ulbn_limb_t* p, ulbn_usize_t n) {
   ulbn_bits_t r = 0;
@@ -968,7 +968,7 @@ ULBN_INTERNAL ulbn_bits_t ulbn_cto(const ulbn_limb_t* p, ulbn_usize_t n) {
   ulbn_assert(n == 0 || p[n - 1] != 0);
   if(ul_unlikely(n == 0)) return 0;
   for(i = 0; p[i] == ULBN_LIMB_MAX; ++i) r += ULBN_LIMB_BITS;
-  return ulbn_cast_bits(r + ulbn_cast_uint(_ulbn_ctz_(ulbn_cast_limb(~p[i]))));
+  return ulbn_cast_bits(r + ulbn_cast_uint(ulbn__ctz_(ulbn_cast_limb(~p[i]))));
 }
 ULBN_INTERNAL ulbn_bits_t ulbn_popcount(const ulbn_limb_t* p, ulbn_usize_t n) {
   ulbn_bits_t r = 0;
@@ -976,12 +976,12 @@ ULBN_INTERNAL ulbn_bits_t ulbn_popcount(const ulbn_limb_t* p, ulbn_usize_t n) {
 
   ulbn_assert(ulbn_cast_bits(n) <= ULBN_BITS_MAX / CHAR_BIT);
   ulbn_assert(n == 0 || p[n - 1] != 0);
-  for(i = 0; i < n; ++i) r += ulbn_cast_bits(ulbn_cast_uint(_ulbn_popcount_(p[i])));
+  for(i = 0; i < n; ++i) r += ulbn_cast_bits(ulbn_cast_uint(ulbn__popcount_(p[i])));
   return r;
 }
 ULBN_INTERNAL ulbn_bits_t ulbn_bit_width(const ulbn_limb_t* p, ulbn_usize_t n) {
   ulbn_assert(n > 0 && ulbn_cast_bits(n) <= ULBN_BITS_MAX / CHAR_BIT);
-  return ulbn_cast_bits(ulbn_cast_bits(n) * ULBN_LIMB_BITS - ulbn_cast_uint(_ulbn_clz_(p[n - 1])));
+  return ulbn_cast_bits(ulbn_cast_bits(n) * ULBN_LIMB_BITS - ulbn_cast_uint(ulbn__clz_(p[n - 1])));
 }
 
 ULBN_INTERNAL ulbn_usize_t ulbn_set_ulong(ulbn_limb_t* p, ulbn_ulong_t v) {
@@ -1146,34 +1146,34 @@ ULBN_INTERNAL ulbn_limb_t ulbn_sub(
  * <ulbn> Shift addition, Shift substraction *
  *********************************************/
 
-#define _ULBN_TOOM_1_THRESHOLD 48
-#define _ULBN_TOOM_2_THRESHOLD 128
-#define _ULBN_TOOM_3_THRESHOLD 1024
+#define ULBN__TOOM_1_THRESHOLD 48
+#define ULBN__TOOM_2_THRESHOLD 128
+#define ULBN__TOOM_3_THRESHOLD 1024
 
-#if _ULBN_TOOM_1_THRESHOLD < 2
+#if ULBN__TOOM_1_THRESHOLD < 2
   #error "ulbn: toom-2 and toom-1.5 thresholds must be at least 2"
 #endif
-#if _ULBN_TOOM_2_THRESHOLD < 4
+#if ULBN__TOOM_2_THRESHOLD < 4
   #error "ulbn: toom-3 and toom-2.5 thresholds must be at least 4"
 #endif
-#if _ULBN_TOOM_3_THRESHOLD < 9
+#if ULBN__TOOM_3_THRESHOLD < 9
   #error "ulbn: toom-4 and toom-3.5 thresholds must be at least 9"
 #endif
 
-#if !(_ULBN_TOOM_1_THRESHOLD <= _ULBN_TOOM_2_THRESHOLD && _ULBN_TOOM_2_THRESHOLD <= _ULBN_TOOM_3_THRESHOLD)
+#if !(ULBN__TOOM_1_THRESHOLD <= ULBN__TOOM_2_THRESHOLD && ULBN__TOOM_2_THRESHOLD <= ULBN__TOOM_3_THRESHOLD)
   #error "ulbn: toom thresholds must be in increasing order"
 #endif
 
-#if _ULBN_TOOM_2_THRESHOLD < ULBN_USIZE_MAX
-  #define _ULBN_USE_TOOM_3 1
+#if ULBN__TOOM_2_THRESHOLD < ULBN_USIZE_MAX
+  #define ULBN__USE_TOOM_3 1
 #endif
-#if _ULBN_TOOM_3_THRESHOLD < ULBN_USIZE_MAX
-  #define _ULBN_USE_TOOM_4 1
+#if ULBN__TOOM_3_THRESHOLD < ULBN_USIZE_MAX
+  #define ULBN__USE_TOOM_4 1
 #else
-  #define _ULBN_USE_TOOM_4 0
+  #define ULBN__USE_TOOM_4 0
 #endif
 
-#if _ULBN_USE_TOOM_4
+#if ULBN__USE_TOOM_4
 /* rp[0:n] = ap[0:n] + (bp[0:n] << b), return overflow part (do not write to rp[n]), ensure 0 < b < {ULBN_LIMB_BITS} */
 ULBN_INTERNAL ulbn_limb_t ulbn_addshln(
   ulbn_limb_t* rp, const ulbn_limb_t* ap,      /* */
@@ -1252,7 +1252,7 @@ ULBN_INTERNAL ulbn_limb_t ulbn_subshl(
   cy = ulbn_subshln(rp, ap, bp, bn, b);
   return ulbn_sub1(rp + bn, ap + bn, an - bn, cy);
 }
-#endif /* _ULBN_USE_TOOM_4 */
+#endif /* ULBN__USE_TOOM_4 */
 
 /*************************
  * <ulbn> Multiplication *
@@ -1267,7 +1267,7 @@ ULBN_INTERNAL ulbn_limb_t ulbn_mul1(ulbn_limb_t* rp, const ulbn_limb_t* ap, ulbn
   ulbn_assert_forward_overlap(rp, an, ap, an);
 
   for(i = 0; i < an; ++i) {
-    _ulbn_umul_(ph, pl, ap[i], b);
+    ulbn__umul_(ph, pl, ap[i], b);
     cy = ulbn_cast_limb(ph + ((pl += cy) < cy));
     rp[i] = pl;
   }
@@ -1282,7 +1282,7 @@ ULBN_INTERNAL ulbn_limb_t ulbn_addmul1(ulbn_limb_t* rp, const ulbn_limb_t* ap, u
   ulbn_assert_forward_overlap(rp, an, ap, an);
 
   for(i = 0; i < an; ++i) {
-    _ulbn_umul_(ph, pl, ap[i], b);
+    ulbn__umul_(ph, pl, ap[i], b);
     cy = ulbn_cast_limb(ph + ((pl += cy) < cy));
     r = rp[i];
     cy = ulbn_cast_limb(cy + ((pl += r) < r));
@@ -1299,7 +1299,7 @@ ULBN_INTERNAL ulbn_limb_t ulbn_submul1(ulbn_limb_t* rp, const ulbn_limb_t* ap, u
   ulbn_assert_forward_overlap(rp, an, ap, an);
 
   for(i = 0; i < an; ++i) {
-    _ulbn_umul_(ph, pl, ap[i], b);
+    ulbn__umul_(ph, pl, ap[i], b);
     cy = ulbn_cast_limb(ph + ((pl += cy) < cy));
     r = rp[i];
     rp[i] = ulbn_cast_limb(r - pl);
@@ -1341,7 +1341,7 @@ ULBN_INTERNAL void ulbn_mul(
 );
 ULBN_INTERNAL void ulbn_shortdiv(ulbn_limb_t* qp, const ulbn_limb_t* ap, ulbn_usize_t an, ulbn_limb_t d);
 
-ULBN_PRIVATE int _ulbn_mul_toom_21(
+ULBN_PRIVATE int ulbn__mul_toom_21(
   const ulbn_alloc_t* alloc,                         /* */
   ulbn_limb_t* ul_restrict rp, const ulbn_usize_t m, /* */
   const ulbn_limb_t* ap, ulbn_usize_t an,            /* */
@@ -1376,7 +1376,7 @@ ULBN_PRIVATE int _ulbn_mul_toom_21(
   ulbn_deallocT(ulbn_limb_t, alloc, zp, an - m + bn);
   return 0;
 }
-ULBN_PRIVATE int _ulbn_mul_toom_22(
+ULBN_PRIVATE int ulbn__mul_toom_22(
   const ulbn_alloc_t* alloc,                         /* */
   ulbn_limb_t* ul_restrict rp, const ulbn_usize_t m, /* */
   const ulbn_limb_t* ap, ulbn_usize_t an,            /* */
@@ -1445,8 +1445,8 @@ cleanup_p1:
   return err;
 }
 
-#if _ULBN_USE_TOOM_3
-ULBN_PRIVATE int _ulbn_mul_toom_32(
+#if ULBN__USE_TOOM_3
+ULBN_PRIVATE int ulbn__mul_toom_32(
   const ulbn_alloc_t* alloc,                         /* */
   ulbn_limb_t* ul_restrict rp, const ulbn_usize_t m, /* */
   const ulbn_limb_t* ap, ulbn_usize_t an,            /* */
@@ -1581,7 +1581,7 @@ ULBN_PRIVATE int _ulbn_mul_toom_32(
 
   ulbn_copy(rp + m2, t1, m);
   ulbn_assert(ulbn_rnorm(t1, m2 + 1) <= m + abm);
-  ulbn_add(rinf, rinf, abm, t1 + m, _ulbn_min_(m + 1, abm));
+  ulbn_add(rinf, rinf, abm, t1 + m, ulbn__min_(m + 1, abm));
   ulbn_add(rp + m, rp + m, abm + m2, v1, m2 + 1);
   err = 0;
 
@@ -1593,7 +1593,7 @@ cleanup_vm1:
 cleanup_v1:
   return err;
 }
-ULBN_PRIVATE int _ulbn_mul_toom_33(
+ULBN_PRIVATE int ulbn__mul_toom_33(
   const ulbn_alloc_t* alloc,                         /* */
   ulbn_limb_t* ul_restrict rp, const ulbn_usize_t m, /* */
   const ulbn_limb_t* ap, ulbn_usize_t an,            /* */
@@ -1770,7 +1770,7 @@ ULBN_PRIVATE int _ulbn_mul_toom_33(
   ulbn_copy(rp + m2, t1, m2);
   ulbn_add1(rinf, rinf, abm, t1[m2]);
   ulbn_add(rp + m, rp + m, an + bn - m, vm1, m2 + 1);
-  ulbn_add(rinf - m, rinf - m, abm + m, v1, _ulbn_min_(m2 + 1, abm + m));
+  ulbn_add(rinf - m, rinf - m, abm + m, v1, ulbn__min_(m2 + 1, abm + m));
   err = 0;
 
   ulbn_deallocT(ulbn_limb_t, alloc, t2, m2 + 1);
@@ -1785,11 +1785,11 @@ cleanup_vm1:
 cleanup_v1:
   return err;
 }
-#endif /* _ULBN_USE_TOOM_3 */
+#endif /* ULBN__USE_TOOM_3 */
 
-#if _ULBN_USE_TOOM_4
+#if ULBN__USE_TOOM_4
 ULBN_INTERNAL ulbn_limb_t ulbn_neg(ulbn_limb_t* rp, const ulbn_limb_t* ap, ulbn_usize_t an, ulbn_limb_t cy);
-ULBN_PRIVATE int _ulbn_mul_toom_43(
+ULBN_PRIVATE int ulbn__mul_toom_43(
   const ulbn_alloc_t* alloc,                         /* */
   ulbn_limb_t* ul_restrict rp, const ulbn_usize_t m, /* */
   const ulbn_limb_t* ap, ulbn_usize_t an,            /* */
@@ -2027,7 +2027,7 @@ ULBN_PRIVATE int _ulbn_mul_toom_43(
   ulbn_fill0(rinf - m + 1, m - 1);
   ulbn_add(rp + m, rp + m, an + bn - m, t1, m2 + 1);
   ulbn_add(rp + m3, rp + m3, an + bn - m3, t2, m2 + 1);
-  ulbn_add(rinf - m, rinf - m, abm + m, v2, _ulbn_min_(m2 + 1, abm + m));
+  ulbn_add(rinf - m, rinf - m, abm + m, v2, ulbn__min_(m2 + 1, abm + m));
   err = 0;
 
   ulbn_deallocT(ulbn_limb_t, alloc, t3, m2 + 2);
@@ -2044,7 +2044,7 @@ cleanup_v2:
 cleanup_vm1:
   return err;
 }
-ULBN_PRIVATE int _ulbn_mul_toom_44(
+ULBN_PRIVATE int ulbn__mul_toom_44(
   const ulbn_alloc_t* alloc,                         /* */
   ulbn_limb_t* ul_restrict rp, const ulbn_usize_t m, /* */
   const ulbn_limb_t* ap, ulbn_usize_t an,            /* */
@@ -2068,9 +2068,9 @@ ULBN_PRIVATE int _ulbn_mul_toom_44(
      *************/
 
   #if ULBN_LIMB_MAX < 1458
-    #define _ULBN_FLEN 2
+    #define ULBN__FLEN 2
   #else
-    #define _ULBN_FLEN 1
+    #define ULBN__FLEN 1
   #endif
   const ulbn_usize_t m2 = m << 1, m3 = m2 + m, m4 = m2 + m2, am = an - m3, bm = bn - m3, abm = am + bm;
   const ulbn_limb_t *const a0 = ap, *const a1 = ap + m, *const a2 = ap + m2, *const a3 = ap + m3;
@@ -2248,64 +2248,64 @@ ULBN_PRIVATE int _ulbn_mul_toom_44(
 
   #if 0
   ulbn_dprint(stdout, "v0 = ", rp, m2);
-  ulbn_dprint(stdout, "v1 = ", v1, m2 + _ULBN_FLEN);
-  ulbn_dprint(stdout, "vm1 = ", vm1, m2 + _ULBN_FLEN);
-  ulbn_dprint(stdout, "v2 = ", v2, m2 + _ULBN_FLEN);
-  ulbn_dprint(stdout, "vm2 = ", vm2, m2 + _ULBN_FLEN);
-  ulbn_dprint(stdout, "vh = ", vh, m2 + _ULBN_FLEN);
+  ulbn_dprint(stdout, "v1 = ", v1, m2 + ULBN__FLEN);
+  ulbn_dprint(stdout, "vm1 = ", vm1, m2 + ULBN__FLEN);
+  ulbn_dprint(stdout, "v2 = ", v2, m2 + ULBN__FLEN);
+  ulbn_dprint(stdout, "vm2 = ", vm2, m2 + ULBN__FLEN);
+  ulbn_dprint(stdout, "vh = ", vh, m2 + ULBN__FLEN);
   ulbn_dprint(stdout, "vinf = ", rinf, abm);
   #endif
 
   /* vh = vh + v2 = (65, 34, 20, 16, 20, 34, 65)        ranging [0, 1458) */
-  ulbn_add(vh, vh, m2 + _ULBN_FLEN, v2, m2 + _ULBN_FLEN);
+  ulbn_add(vh, vh, m2 + ULBN__FLEN, v2, m2 + ULBN__FLEN);
   /* vm2 = (v2 - vm2) / 2 = (0, 32, 0, 8, 0, 2, 0)      ranging [0, 364) */
-  ulbn_sub(vm2, v2, m2 + _ULBN_FLEN, vm2, m2 + _ULBN_FLEN);
-  ulbn_shr(vm2, vm2, m2 + _ULBN_FLEN, 1);
+  ulbn_sub(vm2, v2, m2 + ULBN__FLEN, vm2, m2 + ULBN__FLEN);
+  ulbn_shr(vm2, vm2, m2 + ULBN__FLEN, 1);
   /* v2 = v2 - v0 = (64, 32, 16, 8, 4, 2, 0)            ranging [0, 728) */
-  ulbn_sub(v2, v2, m2 + _ULBN_FLEN, rp, m2);
+  ulbn_sub(v2, v2, m2 + ULBN__FLEN, rp, m2);
   /* v2 = (v2 - vm2 - vinf * 64) / 4 = (0, 0, 4, 0, 1, 0, 0)       ranging [0, 75) */
-  ulbn_sub(v2, v2, m2 + _ULBN_FLEN, vm2, m2 + _ULBN_FLEN);
-  ulbn_subshl(v2, v2, m2 + _ULBN_FLEN, rinf, abm, 6);
-  ulbn_shr(v2, v2, m2 + _ULBN_FLEN, 2);
+  ulbn_sub(v2, v2, m2 + ULBN__FLEN, vm2, m2 + ULBN__FLEN);
+  ulbn_subshl(v2, v2, m2 + ULBN__FLEN, rinf, abm, 6);
+  ulbn_shr(v2, v2, m2 + ULBN__FLEN, 2);
   /* vm1 = (v1 - vm1) / 2 = (0, 1, 0, 1, 0, 1, 0)       ranging [0, 32) */
-  ulbn_sub(vm1, v1, m2 + _ULBN_FLEN, vm1, m2 + _ULBN_FLEN);
-  ulbn_shr(vm1, vm1, m2 + _ULBN_FLEN, 1);
+  ulbn_sub(vm1, v1, m2 + ULBN__FLEN, vm1, m2 + ULBN__FLEN);
+  ulbn_shr(vm1, vm1, m2 + ULBN__FLEN, 1);
   /* v1 = v1 - vm1 = (1, 0, 1, 0, 1, 0, 1)              ranging [0, 32) */
-  ulbn_sub(v1, v1, m2 + _ULBN_FLEN, vm1, m2 + _ULBN_FLEN);
+  ulbn_sub(v1, v1, m2 + ULBN__FLEN, vm1, m2 + ULBN__FLEN);
 
   /* vh = vh - v1 * 65 = (0, 34, -45, 16, -45, 34, 0)   ranging (-1350, 728) */
-  ulbn_submul1(vh, v1, m2 + _ULBN_FLEN, 65);
+  ulbn_submul1(vh, v1, m2 + ULBN__FLEN, 65);
   /* v1 = v1 - vinf - v0 = (0, 0, 1, 0, 1, 0, 0)        ranging [0, 30) */
-  ulbn_sub(v1, v1, m2 + _ULBN_FLEN, rinf, am + bm);
-  ulbn_sub(v1, v1, m2 + _ULBN_FLEN, rp, m2);
+  ulbn_sub(v1, v1, m2 + ULBN__FLEN, rinf, am + bm);
+  ulbn_sub(v1, v1, m2 + ULBN__FLEN, rp, m2);
   /* vh = (vh + v1 * 45) / 2 = (0, 17, 0, 8, 0, 17, 0)  ranging [0, 364) */
-  ulbn_addmul1(vh, v1, m2 + _ULBN_FLEN, 45);
-  ulbn_shr(vh, vh, m2 + _ULBN_FLEN, 1);
+  ulbn_addmul1(vh, v1, m2 + ULBN__FLEN, 45);
+  ulbn_shr(vh, vh, m2 + ULBN__FLEN, 1);
   /* v2 = (v2 - v1) / 3 = (0, 0, 1, 0, 0, 0, 0)         ranging [0, 15) */
-  ulbn_sub(v2, v2, m2 + _ULBN_FLEN, v1, m2 + _ULBN_FLEN);
-  ulbn_shortdiv(v2, v2, m2 + _ULBN_FLEN, 3);
+  ulbn_sub(v2, v2, m2 + ULBN__FLEN, v1, m2 + ULBN__FLEN);
+  ulbn_shortdiv(v2, v2, m2 + ULBN__FLEN, 3);
   /* v1 = v1 - v2 = (0, 0, 0, 0, 1, 0, 0)               ranging [0, 15) */
-  ulbn_sub(v1, v1, m2 + _ULBN_FLEN, v2, m2 + _ULBN_FLEN);
+  ulbn_sub(v1, v1, m2 + ULBN__FLEN, v2, m2 + ULBN__FLEN);
 
   /* vm2 = vh - vm2 = (0, -15, 0, 0, 0, 15, 0)          ranging (-90, 90) */
-  ulbn_sub(vm2, vh, m2 + _ULBN_FLEN, vm2, m2 + _ULBN_FLEN);
+  ulbn_sub(vm2, vh, m2 + ULBN__FLEN, vm2, m2 + ULBN__FLEN);
   /* vh = (vh - vm1 * 8) / 9 = (0, 1, 0, 0, 0, 1, 0)    ranging [0, 12) */
-  ulbn_subshln(vh, vh, vm1, m2 + _ULBN_FLEN, 3);
-  ulbn_shortdiv(vh, vh, m2 + _ULBN_FLEN, 9);
+  ulbn_subshln(vh, vh, vm1, m2 + ULBN__FLEN, 3);
+  ulbn_shortdiv(vh, vh, m2 + ULBN__FLEN, 9);
   /* vm1 = vm1 - vh = (0, 0, 0, 1, 0, 0, 0)             ranging [0, 20) */
-  ulbn_sub(vm1, vm1, m2 + _ULBN_FLEN, vh, m2 + _ULBN_FLEN);
+  ulbn_sub(vm1, vm1, m2 + ULBN__FLEN, vh, m2 + ULBN__FLEN);
   /* vm2 = (vm2 / 15 + vh) / 2 = (0, 0, 0, 0, 0, 1, 0)  ranging [0, 6) */
-  if(vm2[m2 + _ULBN_FLEN - 1] & ULBN_LIMB_SIGNBIT) {
-    ulbn_neg(vm2, vm2, m2 + _ULBN_FLEN, 1);
-    ulbn_shortdiv(vm2, vm2, m2 + _ULBN_FLEN, 15);
-    ulbn_neg(vm2, vm2, m2 + _ULBN_FLEN, 1);
+  if(vm2[m2 + ULBN__FLEN - 1] & ULBN_LIMB_SIGNBIT) {
+    ulbn_neg(vm2, vm2, m2 + ULBN__FLEN, 1);
+    ulbn_shortdiv(vm2, vm2, m2 + ULBN__FLEN, 15);
+    ulbn_neg(vm2, vm2, m2 + ULBN__FLEN, 1);
   } else {
-    ulbn_shortdiv(vm2, vm2, m2 + _ULBN_FLEN, 15);
+    ulbn_shortdiv(vm2, vm2, m2 + ULBN__FLEN, 15);
   }
-  ulbn_add(vm2, vm2, m2 + _ULBN_FLEN, vh, m2 + _ULBN_FLEN);
-  ulbn_shr(vm2, vm2, m2 + _ULBN_FLEN, 1);
+  ulbn_add(vm2, vm2, m2 + ULBN__FLEN, vh, m2 + ULBN__FLEN);
+  ulbn_shr(vm2, vm2, m2 + ULBN__FLEN, 1);
   /* vh = vh - vm2 = (0, 1, 0, 0, 0, 0, 0)              ranging [0, 6) */
-  ulbn_sub(vh, vh, m2 + _ULBN_FLEN, vm2, m2 + _ULBN_FLEN);
+  ulbn_sub(vh, vh, m2 + ULBN__FLEN, vm2, m2 + ULBN__FLEN);
 
     /*****************
      * recomposition *
@@ -2313,19 +2313,19 @@ ULBN_PRIVATE int _ulbn_mul_toom_44(
 
   #if 0
   ulbn_dprint(stdout, "v0 = ", rp, m2);
-  ulbn_dprint(stdout, "vm2 = ", vm2, m2 + _ULBN_FLEN);
-  ulbn_dprint(stdout, "v1 = ", v1, m2 + _ULBN_FLEN);
-  ulbn_dprint(stdout, "vm1 = ", vm1, m2 + _ULBN_FLEN);
-  ulbn_dprint(stdout, "v2 = ", v2, m2 + _ULBN_FLEN);
-  ulbn_dprint(stdout, "vh = ", vh, m2 + _ULBN_FLEN);
+  ulbn_dprint(stdout, "vm2 = ", vm2, m2 + ULBN__FLEN);
+  ulbn_dprint(stdout, "v1 = ", v1, m2 + ULBN__FLEN);
+  ulbn_dprint(stdout, "vm1 = ", vm1, m2 + ULBN__FLEN);
+  ulbn_dprint(stdout, "v2 = ", v2, m2 + ULBN__FLEN);
+  ulbn_dprint(stdout, "vh = ", vh, m2 + ULBN__FLEN);
   ulbn_dprint(stdout, "vinf = ", rinf, abm);
   #endif
 
-  ulbn_fill0(rinf - m2 + _ULBN_FLEN, m2 - _ULBN_FLEN);
-  ulbn_add(rp + m, rp + m, an + bn - m, vm2, m2 + _ULBN_FLEN);
-  ulbn_add(rp + m3, rp + m3, an + bn - m3, vm1, m2 + _ULBN_FLEN);
-  ulbn_add(rp + m4, rp + m4, an + bn - m4, v2, m2 + _ULBN_FLEN);
-  ulbn_add(rinf - m, rinf - m, abm + m, vh, _ulbn_min_(m2 + _ULBN_FLEN, abm + m));
+  ulbn_fill0(rinf - m2 + ULBN__FLEN, m2 - ULBN__FLEN);
+  ulbn_add(rp + m, rp + m, an + bn - m, vm2, m2 + ULBN__FLEN);
+  ulbn_add(rp + m3, rp + m3, an + bn - m3, vm1, m2 + ULBN__FLEN);
+  ulbn_add(rp + m4, rp + m4, an + bn - m4, v2, m2 + ULBN__FLEN);
+  ulbn_add(rinf - m, rinf - m, abm + m, vh, ulbn__min_(m2 + ULBN__FLEN, abm + m));
   err = 0;
 
   ulbn_deallocT(ulbn_limb_t, alloc, t4, m2 + 2);
@@ -2345,17 +2345,17 @@ cleanup_vm1:
   ulbn_deallocT(ulbn_limb_t, alloc, v2, m2 + 2);
 cleanup_v2:
   return err;
-  #undef _ULBN_FLEN
+  #undef ULBN__FLEN
 }
-#endif /* _ULBN_USE_TOOM_4 */
+#endif /* ULBN__USE_TOOM_4 */
 
-#define _ULBN_FFT_THRESHOLD 2048
-#if _ULBN_FFT_THRESHOLD >= ULBN_USIZE_MAX
+#define ULBN__FFT_THRESHOLD 2048
+#if ULBN__FFT_THRESHOLD >= ULBN_USIZE_MAX
   #undef ULBN_CONF_FFT
   #define ULBN_CONF_FFT 0
 #endif
 #if ULBN_CONF_FFT
-ULBN_PRIVATE int _ulbn_mul_fft(
+ULBN_PRIVATE int ulbn__mul_fft(
   const ulbn_alloc_t* alloc, ulbn_limb_t* rp,                                    /* */
   const ulbn_limb_t* ap, ulbn_usize_t an, const ulbn_limb_t* bp, ulbn_usize_t bn /* */
 );
@@ -2370,9 +2370,9 @@ ULBN_INTERNAL void ulbn_mul(
 ) {
   ulbn_usize_t m, m2;
 #if ULBN_CONF_CHECK_ALLOCATION_FAILURE
-  #define _ULBN_DO_IF_MUL_FAILED(x, expr) ULBN_DO_IF_ALLOC_COND((x) < 0, expr)
+  #define ULBN__DO_IF_MUL_FAILED(x, expr) ULBN_DO_IF_ALLOC_COND((x) < 0, expr)
 #else
-  #define _ULBN_DO_IF_MUL_FAILED(x, expr) (x)
+  #define ULBN__DO_IF_MUL_FAILED(x, expr) (x)
 #endif
 
   ulbn_check_startup();
@@ -2380,16 +2380,16 @@ ULBN_INTERNAL void ulbn_mul(
 
 #if ULBN_CONF_FFT
   /* if `ulbn_limb_t` is small, it's hard to use a large FFT, so we can split it first */
-  if(ul_unlikely(an + bn > _ULBN_FFT_THRESHOLD)) {
-    if(_ulbn_mul_fft(alloc, rp, ap, an, bp, bn) >= 0) return;
+  if(ul_unlikely(an + bn > ULBN__FFT_THRESHOLD)) {
+    if(ulbn__mul_fft(alloc, rp, ap, an, bp, bn) >= 0) return;
   }
 #endif
 
   if(an < bn) {
-    _ulbn_swap_(const ulbn_limb_t*, ap, bp);
-    _ulbn_swap_(ulbn_usize_t, an, bn);
+    ulbn__swap_(const ulbn_limb_t*, ap, bp);
+    ulbn__swap_(ulbn_usize_t, an, bn);
   }
-  if(an <= _ULBN_TOOM_1_THRESHOLD) {
+  if(an <= ULBN__TOOM_1_THRESHOLD) {
   fallback_school:
     ulbn_mul_school(rp, ap, an, bp, bn);
     return;
@@ -2397,47 +2397,47 @@ ULBN_INTERNAL void ulbn_mul(
 
   m2 = m = (an + 1) >> 1;
   if(bn <= m) {
-    _ULBN_DO_IF_MUL_FAILED(_ulbn_mul_toom_21(alloc, rp, m2, ap, an, bp, bn), goto fallback_school;);
+    ULBN__DO_IF_MUL_FAILED(ulbn__mul_toom_21(alloc, rp, m2, ap, an, bp, bn), goto fallback_school;);
     return;
   }
 
-  if(an <= _ULBN_TOOM_2_THRESHOLD) {
+  if(an <= ULBN__TOOM_2_THRESHOLD) {
   fallback_toom2:
     /* if(bn > m) */
-    _ULBN_DO_IF_MUL_FAILED(_ulbn_mul_toom_22(alloc, rp, m2, ap, an, bp, bn), goto fallback_school;);
+    ULBN__DO_IF_MUL_FAILED(ulbn__mul_toom_22(alloc, rp, m2, ap, an, bp, bn), goto fallback_school;);
     return;
   }
 
-#if _ULBN_USE_TOOM_3 && _ULBN_USE_TOOM_4
-  if(an <= _ULBN_TOOM_3_THRESHOLD) {
+#if ULBN__USE_TOOM_3 && ULBN__USE_TOOM_4
+  if(an <= ULBN__TOOM_3_THRESHOLD) {
   fallback_toom3:
     m = (an + 2) / 3;
     if(bn > m + m) {
-      _ULBN_DO_IF_MUL_FAILED(_ulbn_mul_toom_33(alloc, rp, m, ap, an, bp, bn), goto fallback_toom2;);
+      ULBN__DO_IF_MUL_FAILED(ulbn__mul_toom_33(alloc, rp, m, ap, an, bp, bn), goto fallback_toom2;);
       return;
     }
     /* if(bn > m) */
-    _ULBN_DO_IF_MUL_FAILED(_ulbn_mul_toom_32(alloc, rp, m, ap, an, bp, bn), goto fallback_toom2;);
+    ULBN__DO_IF_MUL_FAILED(ulbn__mul_toom_32(alloc, rp, m, ap, an, bp, bn), goto fallback_toom2;);
     return;
   }
 
   m = (an + 3) >> 2;
   if(bn > m * 3) {
-    _ULBN_DO_IF_MUL_FAILED(_ulbn_mul_toom_44(alloc, rp, m, ap, an, bp, bn), goto fallback_toom3;);
+    ULBN__DO_IF_MUL_FAILED(ulbn__mul_toom_44(alloc, rp, m, ap, an, bp, bn), goto fallback_toom3;);
     return;
   }
   if(ul_likely(bn > m * 2)) {
-    _ULBN_DO_IF_MUL_FAILED(_ulbn_mul_toom_43(alloc, rp, m, ap, an, bp, bn), goto fallback_toom3;);
+    ULBN__DO_IF_MUL_FAILED(ulbn__mul_toom_43(alloc, rp, m, ap, an, bp, bn), goto fallback_toom3;);
     return;
   }
-#elif _ULBN_USE_TOOM_3 && !_ULBN_USE_TOOM_4
+#elif ULBN__USE_TOOM_3 && !ULBN__USE_TOOM_4
   m = (an + 2) / 3;
   if(bn > m + m) {
-    _ULBN_DO_IF_MUL_FAILED(_ulbn_mul_toom_33(alloc, rp, m, ap, an, bp, bn), goto fallback_toom2;);
+    ULBN__DO_IF_MUL_FAILED(ulbn__mul_toom_33(alloc, rp, m, ap, an, bp, bn), goto fallback_toom2;);
     return;
   }
   /* if(bn > m) */
-  _ULBN_DO_IF_MUL_FAILED(_ulbn_mul_toom_32(alloc, rp, m, ap, an, bp, bn), goto fallback_toom2;);
+  ULBN__DO_IF_MUL_FAILED(ulbn__mul_toom_32(alloc, rp, m, ap, an, bp, bn), goto fallback_toom2;);
   return;
 #else
   goto fallback_toom2;
@@ -2445,7 +2445,7 @@ ULBN_INTERNAL void ulbn_mul(
 
   ulbn_assert(bn > m2);
   goto fallback_toom2;
-#undef _ULBN_DO_IF_MUL_FAILED
+#undef ULBN__DO_IF_MUL_FAILED
 }
 
 /* rp[0:an+bn] = ap[0:an] * bp[0:bn]
@@ -2464,8 +2464,8 @@ ULBN_INTERNAL int ulbn_mul_guard(
   ulbn_assert(an + bn >= an);
 
 #if ULBN_CONF_FFT
-  if(an + bn >= _ULBN_FFT_THRESHOLD) {
-    err = _ulbn_mul_fft(alloc, rp, ap, an, bp, bn);
+  if(an + bn >= ULBN__FFT_THRESHOLD) {
+    err = ulbn__mul_fft(alloc, rp, ap, an, bp, bn);
     if(err >= 0) return err;
   }
 #endif
@@ -2558,18 +2558,18 @@ ULBN_PRIVATE ulbn_limb_t ulbnfft_mod(ulbn_limb_t rh, ulbn_limb_t rl, ulbn_limb_t
   ulbn_assert(rh < ULBN_LIMB_SHL(1u, ULBNFFT_MOD_LOG2_MIN));
 
   t1 = ulbn_cast_limb((rh << (ULBN_LIMB_BITS - ULBNFFT_MOD_LOG2_MIN)) | (rl >> ULBNFFT_MOD_LOG2_MIN));
-  _ulbn_umul_(q, t0, t1, m_div);
+  ulbn__umul_(q, t0, t1, m_div);
   ulbn_assert(q <= ULBN_LIMB_MAX - 2);
   q += 2;
-  _ulbn_umul_(t1, t0, q, m);
-  _ulbn_sub_(rh, rl, rh, rl, t1, t0);
-  if(rh & ULBN_LIMB_SIGNBIT) _ulbn_add_(rh, rl, rh, rl, 0, m);
+  ulbn__umul_(t1, t0, q, m);
+  ulbn__sub_(rh, rl, rh, rl, t1, t0);
+  if(rh & ULBN_LIMB_SIGNBIT) ulbn__add_(rh, rl, rh, rl, 0, m);
   return rl + (m & rh);
 }
 /* 0 <= a * b < 2^{64+ULBNFFT_MOD_LOG2} */
 ULBN_PRIVATE ulbn_limb_t ulbnfft_mulmod(ulbn_limb_t a, ulbn_limb_t b, ulbn_limb_t m, ulbn_limb_t m_div) {
   ulbn_limb_t ph, pl;
-  _ulbn_umul_(ph, pl, a, b);
+  ulbn__umul_(ph, pl, a, b);
   return ulbnfft_mod(ph, pl, m, m_div);
 }
 
@@ -2577,13 +2577,13 @@ ULBN_PRIVATE ulbn_limb_t ulbnfft_mulmod(ulbn_limb_t a, ulbn_limb_t b, ulbn_limb_
 ULBN_PRIVATE ulbn_limb_t ulbnfft_mulmod2(ulbn_limb_t a, ulbn_limb_t b, ulbn_limb_t m, ulbn_limb_t b_finv) {
   ulbn_limb_t q, r;
   ulbn_assert(b < m);
-  _ulbn_umul_(q, r, a, b_finv);
+  ulbn__umul_(q, r, a, b_finv);
   (void)r;
   return ulbn_cast_limb(a * b - q * m);
 }
 ULBN_PRIVATE ulbn_limb_t ulbnfft_mulmod2_init(ulbn_limb_t b, ulbn_limb_t m) {
   ulbn_limb_t q, r;
-  _ulbn_udiv_(q, r, b, 0, m);
+  ulbn__udiv_(q, r, b, 0, m);
   (void)r;
   return q;
 }
@@ -2775,7 +2775,7 @@ static const ulbn_limb_t ulbnfft_len_inv_finv[ULBNFFT_NMODS][ULBNFFT_PROOT_2EXP 
     0xFFFF0000u, 0xFFFF8000u, 0xFFFFC000u, 0xFFFFE000u, 0xFFFFF000u, 0xFFFFF800u, 0xFFFFFC00u, 0xFFFFFE00u,
   },
 };
-  #elif _ULBN_IS_64BIT(ULBN_LIMB_MAX)
+  #elif ULBN__IS_64BIT(ULBN_LIMB_MAX)
     #define ULBNFFT_PROOT_2EXP 53
 static const ulbn_limb_t ulbnfft_mods[ULBNFFT_NMODS] = { 0x3460000000000001, 0x3820000000000001, 0x3960000000000001,
                                                          0x3AE0000000000001, 0x3EA0000000000001 };
@@ -3219,7 +3219,7 @@ static ulbn_limb_t ulbnfft_len_inv_finv[ULBNFFT_NMODS][ULBNFFT_PROOT_2EXP + 1];
 ULBN_PRIVATE ulbn_limb_t ulbnfft_mod_init(ulbn_limb_t m) {
   ulbn_limb_t q, r;
   const ulbn_limb_t ah = ulbn_cast_limb(ULBN_LIMB_SHL(1u, ULBNFFT_MOD_LOG2_MIN));
-  _ulbn_udiv_(q, r, ah, 0, m);
+  ulbn__udiv_(q, r, ah, 0, m);
   (void)r;
   return q;
 }
@@ -3281,8 +3281,8 @@ ULBN_PRIVATE ulbn_limb_t ulbnfft_mulmod_slow(ulbn_limb_t a, ulbn_limb_t b, ulbn_
   return ulbn_cast_limb(v % m);
       #else
   ulbn_limb_t h, l;
-  _ulbn_umul_(h, l, a, b);
-  _ulbn_udiv_(a, b, h, l, m);
+  ulbn__umul_(h, l, a, b);
+  ulbn__udiv_(a, b, h, l, m);
   return b;
       #endif
 }
@@ -3325,7 +3325,7 @@ ULBN_PRIVATE int ulbnfft_miller_rabin(ulbn_rand_t* rng, ulbn_limb_t n) {
   return 1;
 }
 
-ULBN_PRIVATE ulbn_limb_t _ulbn_gcd_(ulbn_limb_t a, ulbn_limb_t b);
+ULBN_PRIVATE ulbn_limb_t ulbn__gcd_(ulbn_limb_t a, ulbn_limb_t b);
 /* Pollard Rho algorithm */
 ULBN_PRIVATE ulbn_limb_t ulbnfft_pollard_rho(ulbn_rand_t* rng, ulbn_limb_t x) {
   ulbn_limb_t s = 0, t = 0;
@@ -3339,11 +3339,11 @@ ULBN_PRIVATE ulbn_limb_t ulbnfft_pollard_rho(ulbn_rand_t* rng, ulbn_limb_t x) {
       val = ulbnfft_mulmod_slow(val, (t >= s ? t - s : s - t), x);
       if(val == 0) return x;
       if((step & 0x7F) == 0) {
-        d = _ulbn_gcd_(val, x);
+        d = ulbn__gcd_(val, x);
         if(d > 1) return d;
       }
     }
-    d = _ulbn_gcd_(val, x);
+    d = ulbn__gcd_(val, x);
     if(d > 1) return d;
 
     goal <<= 1;
@@ -3451,7 +3451,7 @@ ULBN_PRIVATE void ulbnfft_init_proot(ulbn_rand_t* rng) {
 }
     #endif
 
-ULBN_PRIVATE void _ulbn_startup_fft(void) {
+ULBN_PRIVATE void ulbn__startup_fft(void) {
   ulbn_rand_t rng;
   ulbn_rand_init(&rng);
 
@@ -3517,7 +3517,7 @@ ULBN_PRIVATE unsigned ulbnfft_get_size(unsigned* pdpl, unsigned* pnmods, ulbn_us
   for(nmods = 3; nmods <= ULBNFFT_NMODS; ++nmods) {
     const unsigned int_bits = ulbnfft_int_bits[ULBNFFT_NMODS - nmods];
     unsigned dpl = ulbn_cast_uint(
-      _ulbn_min_((int_bits - 4) >> 1, 2 * ULBN_LIMB_BITS + 2 * ULBNFFT_MOD_LOG2_MIN - ULBNFFT_MOD_LOG2_MAX)
+      ulbn__min_((int_bits - 4) >> 1, 2 * ULBN_LIMB_BITS + 2 * ULBNFFT_MOD_LOG2_MIN - ULBNFFT_MOD_LOG2_MAX)
     );
 
     for(;;) {
@@ -3584,7 +3584,7 @@ ULBN_PRIVATE void ulbnfft_limb_to_ntt(
   const ulbn_limb_t mask = shift ? ULBN_LIMB_MASK(1, shift) : ULBN_LIMB_MAX;
   const ulbn_limb_t m = ulbnfft_mods[mod_idx], mdiv = ulbnfft_mods_div[mod_idx];
   const ulbn_usize_t n =
-    ulbn_cast_usize(_ulbn_min_(fft_len, (ulbn_cast_bits(src_len) * ULBN_LIMB_BITS + dpl - 1) / dpl));
+    ulbn_cast_usize(ulbn__min_(fft_len, (ulbn_cast_bits(src_len) * ULBN_LIMB_BITS + dpl - 1) / dpl));
   ulbn_usize_t i;
   ulbn_bits_t bits = 0, bits2;
   ulbn_limb_t a0, a1 = 0, a2 = 0;
@@ -3686,7 +3686,7 @@ ULBN_PRIVATE void ulbnfft_fft(
 
     fft_per_block <<= 1;
     --fft_log2;
-    _ulbn_swap_(ulbn_limb_t*, p1, p2);
+    ulbn__swap_(ulbn_limb_t*, p1, p2);
   }
 
   p2 = dest;
@@ -3737,7 +3737,7 @@ ULBN_PRIVATE void ulbnfft_ntt_to_limb(
   ulbn_usize_t i;
   unsigned j, k, l;
   const ulbn_usize_t n =
-    ulbn_cast_usize(_ulbn_min_(fft_len, ulbn_cast_usize((ulbn_cast_bits(dest_len) * ULBN_LIMB_BITS + dpl - 1) / dpl)));
+    ulbn_cast_usize(ulbn__min_(fft_len, ulbn_cast_usize((ulbn_cast_bits(dest_len) * ULBN_LIMB_BITS + dpl - 1) / dpl)));
 
   ulbn_limb_t y[ULBNFFT_NMODS], u[ULBNFFT_NMODS], carry[ULBNFFT_NMODS] = { 0 };
   ulbn_limb_t th, tl;
@@ -3776,8 +3776,8 @@ ULBN_PRIVATE void ulbnfft_ntt_to_limb(
     for(j = nmods - 2; j >= 1; --j) {
       r = y[j];
       for(k = 0; k < l; ++k) {
-        _ulbn_umul_(th, tl, u[k], mods_table[j]);
-        _ulbn_add_(th, tl, th, tl, 0, r);
+        ulbn__umul_(th, tl, u[k], mods_table[j]);
+        ulbn__add_(th, tl, th, tl, 0, r);
         u[k] = tl;
         r = th;
       }
@@ -3788,9 +3788,9 @@ ULBN_PRIVATE void ulbnfft_ntt_to_limb(
     /* last step, add the carry */
     r = y[0];
     for(k = 0; k < l; ++k) {
-      _ulbn_umul_(th, tl, u[k], mods_table[j]);
-      _ulbn_add_(th, tl, th, tl, 0, r);
-      _ulbn_add_(r, u[k], th, tl, 0, carry[k]);
+      ulbn__umul_(th, tl, u[k], mods_table[j]);
+      ulbn__add_(th, tl, th, tl, 0, r);
+      ulbn__add_(r, u[k], th, tl, 0, carry[k]);
     }
     u[l] = r + carry[l];
 
@@ -3814,7 +3814,7 @@ ULBN_PRIVATE void ulbnfft_ntt_to_limb(
 }
 
 /* return `ULBN_ERR_NOMEM` if out of memory; return `ULBN_ERR_EXCEED_RANGE` if `ulbn_limb_t` is too small to do FFT */
-ULBN_PRIVATE int _ulbn_mul_fft(
+ULBN_PRIVATE int ulbn__mul_fft(
   const ulbn_alloc_t* alloc, ulbn_limb_t* rp,                                    /* */
   const ulbn_limb_t* ap, ulbn_usize_t an, const ulbn_limb_t* bp, ulbn_usize_t bn /* */
 ) {
@@ -3834,7 +3834,7 @@ ULBN_PRIVATE int _ulbn_mul_fft(
   if(ul_unlikely(fft_len_log2 == 0)) return ULBN_ERR_EXCEED_RANGE;
   ulbn_assert(nmods >= 3);
   fft_len = ulbn_cast_usize(ulbn_cast_usize(1) << fft_len_log2);
-  if(ul_unlikely(fft_len > _ULBN_SIZET_MAX / nmods)) return ULBN_ERR_EXCEED_RANGE;
+  if(ul_unlikely(fft_len > ULBN__SIZET_MAX / nmods)) return ULBN_ERR_EXCEED_RANGE;
 
   fft = ulbn_allocT(ulbn_limb_t, alloc, fft_len * ul_cast(size_t, nmods) * sizeof(ulbn_limb_t));
   ULBN_DO_IF_ALLOC_FAILED(fft, goto cleanup_fft;);
@@ -3914,11 +3914,11 @@ ULBN_INTERNAL void ulbn_divmod_inv1(
     a0 = ulbn_cast_limb(ai << shift);
     ai = ap[i - 1];
     a0 |= ulbn_cast_limb((ai >> rshift) >> 1);
-    _ulbn_udiv_2by1_(qp[i], a1, a1, a0, d, di);
+    ulbn__udiv_2by1_(qp[i], a1, a1, a0, d, di);
   }
 
   a0 = ulbn_cast_limb(ai << shift);
-  _ulbn_udiv_2by1_(qp[0], a1, a1, a0, d, di);
+  ulbn__udiv_2by1_(qp[0], a1, a1, a0, d, di);
   rp[0] = ulbn_cast_limb(a1 >> shift);
 }
 /* qp[0:an-1] = ap[0:an] // ((d1*B+d0)>>shift), rp[0:2] = ap[0:an] % ((d1*B+d0) >> shift),
@@ -3947,11 +3947,11 @@ ULBN_INTERNAL void ulbn_divmod_inv2(
     a0 = ulbn_cast_limb(ai << shift);
     ai = ap[i - 1];
     a0 |= ulbn_cast_limb((ai >> rshift) >> 1);
-    _ulbn_udiv_3by2_(qp[i], a2, a1, a2, a1, a0, d1, d0, di);
+    ulbn__udiv_3by2_(qp[i], a2, a1, a2, a1, a0, d1, d0, di);
   }
 
   a0 = ulbn_cast_limb(ai << shift);
-  _ulbn_udiv_3by2_(qp[0], a2, a1, a2, a1, a0, d1, d0, di);
+  ulbn__udiv_3by2_(qp[0], a2, a1, a2, a1, a0, d1, d0, di);
   rp[1] = ulbn_cast_limb(a2 >> shift);
   rp[0] = ulbn_cast_limb(((a2 << rshift) << 1) | (a1 >> shift));
 }
@@ -3986,7 +3986,7 @@ ULBN_INTERNAL void ulbn_divmod_inv(
       a2 = rp[dn - 1 + i];
     } else {
       a0 = rp[dn - 2 + i];
-      _ulbn_udiv_3by2_(q, a2, a1, a2, a1, a0, d1, d0, di);
+      ulbn__udiv_3by2_(q, a2, a1, a2, a1, a0, d1, d0, di);
 
       cy = ulbn_submul1(rp + i, dp, dn - 2, q);
       cy2 = (a1 < cy);
@@ -4017,7 +4017,7 @@ ULBN_INTERNAL void ulbn_divmod_rec(
   ulbn_limb_t* ul_restrict rp, ulbn_usize_t rn, ulbn_limb_t a2,                        /* */
   const ulbn_limb_t* ul_restrict dp, ulbn_usize_t dn, ulbn_limb_t di                   /* */
 );
-ULBN_PRIVATE void _ulbn_divmod_rec_step(
+ULBN_PRIVATE void ulbn__divmod_rec_step(
   const ulbn_alloc_t* alloc, ulbn_limb_t* ul_restrict tp, ulbn_limb_t* ul_restrict qp, /**/
   ulbn_limb_t* ul_restrict rp, ulbn_usize_t rn, ulbn_limb_t a2,                        /* */
   const ulbn_limb_t* ul_restrict dp, ulbn_usize_t dn, ulbn_limb_t di                   /* */
@@ -4079,7 +4079,7 @@ ULBN_INTERNAL void ulbn_divmod_rec(
   rp += m;
   qp += m;
   if(rn - m - dn <= ULBN_DIVMOD_REC_THRESHOLD) ulbn_divmod_inv(qp, rp, rn - m, a2, dp, dn, di);
-  else _ulbn_divmod_rec_step(alloc, tp, qp, rp, rn - m, a2, dp, dn, di);
+  else ulbn__divmod_rec_step(alloc, tp, qp, rp, rn - m, a2, dp, dn, di);
 
   while(m) {
     rp -= dn_m1;
@@ -4087,7 +4087,7 @@ ULBN_INTERNAL void ulbn_divmod_rec(
     m -= dn_m1;
 
     q_tmp = qp[dn_m1];
-    _ulbn_divmod_rec_step(alloc, tp, qp, rp, dn + dn_m1, 0, dp, dn, di);
+    ulbn__divmod_rec_step(alloc, tp, qp, rp, dn + dn_m1, 0, dp, dn, di);
     ulbn_assert(qp[dn_m1] == 0);
     qp[dn_m1] = q_tmp;
   }
@@ -4133,7 +4133,7 @@ ULBN_INTERNAL int ulbn_divmod1(
 
   ulbn_assert(rp != ul_nullptr);
   ulbn_assert(d != 0);
-  shift = _ulbn_clz_(d);
+  shift = ulbn__clz_(d);
   d <<= shift;
 
   if(qp == ul_nullptr) {
@@ -4145,7 +4145,7 @@ ULBN_INTERNAL int ulbn_divmod1(
   return 0;
 }
 
-ULBN_PRIVATE int _ulbn_divmod_large(
+ULBN_PRIVATE int ulbn__divmod_large(
   const ulbn_alloc_t* alloc, ulbn_limb_t* qp, ulbn_limb_t* rp, /* */
   const ulbn_limb_t* ap, ulbn_usize_t an,                      /* */
   const ulbn_limb_t* dp, ulbn_usize_t dn, int shift            /* */
@@ -4226,7 +4226,7 @@ ULBN_INTERNAL int ulbn_divmod_guard(
   const ulbn_limb_t* dp, ulbn_usize_t dn                       /* */
 ) {
   ulbn_limb_t rp_buf[2] = { 0, 0 };
-  const int shift = _ulbn_clz_(dp[dn - 1]);
+  const int shift = ulbn__clz_(dp[dn - 1]);
   ulbn_limb_t rem = 0;
 
   ulbn_assert(an >= dn && dn >= 1);
@@ -4265,7 +4265,7 @@ ULBN_INTERNAL int ulbn_divmod_guard(
     return rem ? ULBN_ERR_INEXACT : 0;
   }
 
-  return _ulbn_divmod_large(alloc, qp, rp, ap, an, dp, dn, shift);
+  return ulbn__divmod_large(alloc, qp, rp, ap, an, dp, dn, shift);
 }
 
 /*************************
@@ -4273,45 +4273,45 @@ ULBN_INTERNAL int ulbn_divmod_guard(
  *************************/
 
 #if ULBN_LIMB_MAX == 0xFFFFFFFFu
-static ulbn_limb_t _ulbn_shortdiv_d[14] = {
+static ulbn_limb_t ulbn__shortdiv_d[14] = {
   0x80000000u, 0xC0000000u, 0x80000000u, 0xA0000000u, 0xC0000000u, 0xE0000000u, 0x80000000u,
   0x90000000u, 0xA0000000u, 0xB0000000u, 0xC0000000u, 0xD0000000u, 0xE0000000u, 0xF0000000u,
 };
-static signed char _ulbn_shortdiv_shift[14] = {
+static signed char ulbn__shortdiv_shift[14] = {
   30, 30, 29, 29, 29, 29, 28, 28, 28, 28, 28, 28, 28, 28,
 };
-static ulbn_limb_t _ulbn_shortdiv_di[14] = {
+static ulbn_limb_t ulbn__shortdiv_di[14] = {
   0xFFFFFFFFu, 0x55555555u, 0xFFFFFFFFu, 0x99999999u, 0x55555555u, 0x24924924u, 0xFFFFFFFFu,
   0xC71C71C7u, 0x99999999u, 0x745D1745u, 0x55555555u, 0x3B13B13Bu, 0x24924924u, 0x11111111u,
 };
-#elif _ULBN_IS_64BIT(ULBN_LIMB_MAX)
-static ulbn_limb_t _ulbn_shortdiv_d[14] = {
+#elif ULBN__IS_64BIT(ULBN_LIMB_MAX)
+static ulbn_limb_t ulbn__shortdiv_d[14] = {
   0x8000000000000000u, 0xC000000000000000u, 0x8000000000000000u, 0xA000000000000000u, 0xC000000000000000u,
   0xE000000000000000u, 0x8000000000000000u, 0x9000000000000000u, 0xA000000000000000u, 0xB000000000000000u,
   0xC000000000000000u, 0xD000000000000000u, 0xE000000000000000u, 0xF000000000000000u,
 };
-static signed char _ulbn_shortdiv_shift[14] = {
+static signed char ulbn__shortdiv_shift[14] = {
   62, 62, 61, 61, 61, 61, 60, 60, 60, 60, 60, 60, 60, 60,
 };
-static ulbn_limb_t _ulbn_shortdiv_di[14] = {
+static ulbn_limb_t ulbn__shortdiv_di[14] = {
   0xFFFFFFFFFFFFFFFFu, 0x5555555555555555u, 0xFFFFFFFFFFFFFFFFu, 0x9999999999999999u, 0x5555555555555555u,
   0x2492492492492492u, 0xFFFFFFFFFFFFFFFFu, 0xC71C71C71C71C71Cu, 0x9999999999999999u, 0x745D1745D1745D17u,
   0x5555555555555555u, 0x3B13B13B13B13B13u, 0x2492492492492492u, 0x1111111111111111u,
 };
 #else
-static ulbn_limb_t _ulbn_shortdiv_d[14];
-static int _ulbn_shortdiv_shift[14];
-static ulbn_limb_t _ulbn_shortdiv_di[14];
-ULBN_PRIVATE void _ulbn_startup_shortdiv(void) {
+static ulbn_limb_t ulbn__shortdiv_d[14];
+static int ulbn__shortdiv_shift[14];
+static ulbn_limb_t ulbn__shortdiv_di[14];
+ULBN_PRIVATE void ulbn__startup_shortdiv(void) {
   ulbn_limb_t i, d;
   int shift;
   for(i = 2; i <= 15; ++i) {
-    shift = _ulbn_clz_(i);
+    shift = ulbn__clz_(i);
     ulbn_assert(0 < shift && ulbn_cast_uint(shift) < ULBN_LIMB_BITS);
     d = ulbn_cast_limb(i << shift);
-    _ulbn_shortdiv_d[i - 2] = d;
-    _ulbn_shortdiv_shift[i - 2] = shift;
-    _ulbn_shortdiv_di[i - 2] = ulbn_divinv1(d);
+    ulbn__shortdiv_d[i - 2] = d;
+    ulbn__shortdiv_shift[i - 2] = shift;
+    ulbn__shortdiv_di[i - 2] = ulbn_divinv1(d);
   }
 }
 #endif
@@ -4319,7 +4319,7 @@ ULBN_PRIVATE void _ulbn_startup_shortdiv(void) {
 ULBN_INTERNAL void ulbn_shortdiv(ulbn_limb_t* qp, const ulbn_limb_t* ap, ulbn_usize_t an, ulbn_limb_t d) {
   static ulbn_limb_t DIV_R;
   ulbn_assert(d >= 2 && d <= 15);
-  ulbn_divmod_inv1(qp, &DIV_R, ap, an, _ulbn_shortdiv_d[d - 2], _ulbn_shortdiv_di[d - 2], _ulbn_shortdiv_shift[d - 2]);
+  ulbn_divmod_inv1(qp, &DIV_R, ap, an, ulbn__shortdiv_d[d - 2], ulbn__shortdiv_di[d - 2], ulbn__shortdiv_shift[d - 2]);
 }
 
 /****************
@@ -4356,8 +4356,8 @@ ULBN_INTERNAL int ulbn_round_direction(enum ULBN_ROUND_ENUM round_mode, int posi
  * <ulbn> Set string *
  *********************/
 
-#if _ULBN_ASCII
-static const unsigned char _ulbn_setstr_table[256] = {
+#if ULBN__ASCII
+static const unsigned char ulbn__setstr_table[256] = {
   36,  255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
   255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
   255, 255, 255, 255, 0,   1,   2,   3,   4,   5,   6,   7,   8,   9,   255, 255, 255, 255, 255, 255, 255, 10,
@@ -4372,26 +4372,26 @@ static const unsigned char _ulbn_setstr_table[256] = {
   255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
 };
 #else
-static unsigned char _ulbn_setstr_table[256];
-ULBN_PRIVATE void _ulbn_startup_setstr(void) {
+static unsigned char ulbn__setstr_table[256];
+ULBN_PRIVATE void ulbn__startup_setstr(void) {
   unsigned i;
-  memset(_ulbn_setstr_table, 0xFF, sizeof(_ulbn_setstr_table));
+  memset(ulbn__setstr_table, 0xFF, sizeof(ulbn__setstr_table));
   for(i = 0; i < 10; ++i) {
-    ulbn_assert(ulbn_cast_uint(_ulbn_lower_table[i]) <= 0xFF);
-    _ulbn_setstr_table[ul_cast(unsigned char, _ulbn_lower_table[i])] = ul_cast(unsigned char, i);
+    ulbn_assert(ulbn_cast_uint(ulbn__lower_table[i]) <= 0xFF);
+    ulbn__setstr_table[ul_cast(unsigned char, ulbn__lower_table[i])] = ul_cast(unsigned char, i);
   }
   for(; i <= 36; ++i) {
-    ulbn_assert(ulbn_cast_uint(_ulbn_lower_table[i]) <= 0xFF && ulbn_cast_uint(_ulbn_upper_table[i]) <= 0xFF);
-    _ulbn_setstr_table[ul_cast(unsigned char, _ulbn_lower_table[i])] = ul_cast(unsigned char, i);
-    _ulbn_setstr_table[ul_cast(unsigned char, _ulbn_upper_table[i])] = ul_cast(unsigned char, i);
+    ulbn_assert(ulbn_cast_uint(ulbn__lower_table[i]) <= 0xFF && ulbn_cast_uint(ulbn__upper_table[i]) <= 0xFF);
+    ulbn__setstr_table[ul_cast(unsigned char, ulbn__lower_table[i])] = ul_cast(unsigned char, i);
+    ulbn__setstr_table[ul_cast(unsigned char, ulbn__upper_table[i])] = ul_cast(unsigned char, i);
   }
 }
 #endif
 #if CHAR_BIT <= 8
-  #define _ulbn_setstr_val(ch) (_ulbn_setstr_table[ul_cast(unsigned char, (ch))])
+  #define ulbn__setstr_val(ch) (ulbn__setstr_table[ul_cast(unsigned char, (ch))])
 #else
-  #define _ulbn_setstr_val(ch) \
-    (zjs_likely(ul_cast(unsigned char, (ch)) > 0xFF) ? 0xFF : _ulbn_setstr_table[ul_cast(unsigned char, (ch))])
+  #define ulbn__setstr_val(ch) \
+    (zjs_likely(ul_cast(unsigned char, (ch)) > 0xFF) ? 0xFF : ulbn__setstr_table[ul_cast(unsigned char, (ch))])
 #endif
 
 /* 0: invalid, 1: inf, 2: nan, 3: nan (with char_sequence) */
@@ -4439,7 +4439,7 @@ ULBN_INTERNAL int ulbn_setstr_infinite(const char** p_str, size_t len) {
           str = str2 + 1;
           goto done;
         }
-        if(!(_ulbn_setstr_val(*str2) < 36 || *str2 == '_')) break;
+        if(!(ulbn__setstr_val(*str2) < 36 || *str2 == '_')) break;
         ++str2;
       }
     }
@@ -4454,7 +4454,7 @@ done:
  * <ulbn> Base conversion *
  **************************/
 
-ULBN_PRIVATE int _ulbn_write0(ulbn_printer_t* printer, void* opaque, size_t len) {
+ULBN_PRIVATE int ulbn__write0(ulbn_printer_t* printer, void* opaque, size_t len) {
   static const char ONLY_ZERO[16 + 1] = "0000000000000000";
   while(len > 16) {
     if(ul_unlikely(printer(opaque, ONLY_ZERO, 16))) return ULBN_ERR_EXTERNAL;
@@ -4467,41 +4467,41 @@ ULBN_PRIVATE int _ulbn_write0(ulbn_printer_t* printer, void* opaque, size_t len)
 /* Fast division,
   see [Division by Invariant Integers using Multiplication](https://gmplib.org/~tege/divcnst-pldi94.pdf) */
 #if ULBN_LIMB_MAX == 0xFFFFFFFFu
-static const signed char _ulbn_baseconv_div_sh[37] = {
+static const signed char ulbn__baseconv_div_sh[37] = {
   0, 0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5,
 };
-static const ulbn_limb_t _ulbn_baseconv_div_m[37] = {
+static const ulbn_limb_t ulbn__baseconv_div_m[37] = {
   0x00000000u, 0x00000000u, 0x00000001u, 0x55555556u, 0x00000001u, 0x9999999Au, 0x55555556u, 0x24924925u,
   0x00000001u, 0xC71C71C8u, 0x9999999Au, 0x745D1746u, 0x55555556u, 0x3B13B13Cu, 0x24924925u, 0x11111112u,
   0x00000001u, 0xE1E1E1E2u, 0xC71C71C8u, 0xAF286BCBu, 0x9999999Au, 0x86186187u, 0x745D1746u, 0x642C8591u,
   0x55555556u, 0x47AE147Bu, 0x3B13B13Cu, 0x2F684BDBu, 0x24924925u, 0x1A7B9612u, 0x11111112u, 0x08421085u,
   0x00000001u, 0xF07C1F08u, 0xE1E1E1E2u, 0xD41D41D5u, 0xC71C71C8u,
 };
-static const unsigned char _ulbn_baseconv_pow[37] = {
+static const unsigned char ulbn__baseconv_pow[37] = {
   0, 0, 31, 20, 15, 13, 12, 11, 10, 10, 9, 9, 8, 8, 8, 8, 7, 7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
 };
-static const signed char _ulbn_baseconv_shift[37] = {
+static const signed char ulbn__baseconv_shift[37] = {
   0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 2, 0, 3, 2, 1, 0, 3, 3, 2, 2, 1, 1, 0, 0, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1, 0,
 };
-static const ulbn_limb_t _ulbn_baseconv_b[37] = {
+static const ulbn_limb_t ulbn__baseconv_b[37] = {
   0x00000000u, 0x00000000u, 0x80000000u, 0xCFD41B91u, 0x40000000u, 0x48C27395u, 0x81BF1000u, 0x75DB9C97u,
   0x40000000u, 0xCFD41B91u, 0x3B9ACA00u, 0x8C8B6D2Bu, 0x19A10000u, 0x309F1021u, 0x57F6C100u, 0x98C29B81u,
   0x10000000u, 0x18754571u, 0x247DBC80u, 0x3547667Bu, 0x4C4B4000u, 0x6B5A6E1Du, 0x94ACE180u, 0xCAF18367u,
   0x0B640000u, 0x0E8D4A51u, 0x1269AE40u, 0x17179149u, 0x1CB91000u, 0x23744899u, 0x2B73A840u, 0x34E63B41u,
   0x40000000u, 0x4CFA3CC1u, 0x5C13D840u, 0x6D91B519u, 0x81BF1000u,
 };
-static const ulbn_limb_t _ulbn_baseconv_bi[37] = {
+static const ulbn_limb_t ulbn__baseconv_bi[37] = {
   0x00000000u, 0x00000000u, 0xFFFFFFFFu, 0x3B563C24u, 0xFFFFFFFFu, 0xC25C2684u, 0xF91BD1B6u, 0x1607A2CBu,
   0xFFFFFFFFu, 0x3B563C24u, 0x12E0BE82u, 0xD24CDE04u, 0x3FA39AB5u, 0x50F8AC5Fu, 0x74843B1Eu, 0xAD0326C2u,
   0xFFFFFFFFu, 0x4EF0B6BDu, 0xC0FC48A1u, 0x33838942u, 0xAD7F29ABu, 0x313C3D15u, 0xB8CCA9E0u, 0x42ED6DE9u,
   0x67980E0Bu, 0x19799812u, 0xBCE85396u, 0x62C103A9u, 0x1D353D43u, 0xCE1DECEAu, 0x790FC511u, 0x35B865A0u,
   0xFFFFFFFFu, 0xA9AED1B3u, 0x63DFC229u, 0x2B0FEE30u, 0xF91BD1B6u,
 };
-#elif _ULBN_IS_64BIT(ULBN_LIMB_MAX)
-static const signed char _ulbn_baseconv_div_sh[37] = {
+#elif ULBN__IS_64BIT(ULBN_LIMB_MAX)
+static const signed char ulbn__baseconv_div_sh[37] = {
   0, 0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5,
 };
-static const ulbn_limb_t _ulbn_baseconv_div_m[37] = {
+static const ulbn_limb_t ulbn__baseconv_div_m[37] = {
   0x0000000000000000u, 0x0000000000000000u, 0x0000000000000001u, 0x5555555555555556u, 0x0000000000000001u,
   0x999999999999999Au, 0x5555555555555556u, 0x2492492492492493u, 0x0000000000000001u, 0xC71C71C71C71C71Du,
   0x999999999999999Au, 0x745D1745D1745D18u, 0x5555555555555556u, 0x3B13B13B13B13B14u, 0x2492492492492493u,
@@ -4511,14 +4511,14 @@ static const ulbn_limb_t _ulbn_baseconv_div_m[37] = {
   0x1111111111111112u, 0x0842108421084211u, 0x0000000000000001u, 0xF07C1F07C1F07C20u, 0xE1E1E1E1E1E1E1E2u,
   0xD41D41D41D41D41Eu, 0xC71C71C71C71C71Du,
 };
-static const unsigned char _ulbn_baseconv_pow[37] = {
+static const unsigned char ulbn__baseconv_pow[37] = {
   0,  0,  63, 40, 31, 27, 24, 22, 21, 20, 19, 18, 17, 17, 16, 16, 15, 15, 15,
   15, 14, 14, 14, 14, 13, 13, 13, 13, 13, 13, 13, 12, 12, 12, 12, 12, 12,
 };
-static const signed char _ulbn_baseconv_shift[37] = {
+static const signed char ulbn__baseconv_shift[37] = {
   0, 0, 0, 0, 1, 1, 1, 2, 0, 0, 0, 1, 3, 1, 3, 1, 3, 2, 1, 0, 3, 2, 1, 0, 4, 3, 2, 2, 1, 0, 0, 4, 3, 3, 2, 2, 1,
 };
-static const ulbn_limb_t _ulbn_baseconv_b[37] = {
+static const ulbn_limb_t ulbn__baseconv_b[37] = {
   0x0000000000000000u, 0x0000000000000000u, 0x8000000000000000u, 0xA8B8B452291FE821u, 0x4000000000000000u,
   0x6765C793FA10079Du, 0x41C21CB8E1000000u, 0x3642798750226111u, 0x8000000000000000u, 0xA8B8B452291FE821u,
   0x8AC7230489E80000u, 0x4D28CB56C33FA539u, 0x1ECA170C00000000u, 0x780C7372621BD74Du, 0x1E39A5057D810000u,
@@ -4528,7 +4528,7 @@ static const ulbn_limb_t _ulbn_baseconv_b[37] = {
   0xDD41BB36D259E000u, 0x0AEE5720EE830681u, 0x1000000000000000u, 0x172588AD4F5F0981u, 0x211E44F7D02C1000u,
   0x2EE56725F06E5C71u, 0x41C21CB8E1000000u,
 };
-static const ulbn_limb_t _ulbn_baseconv_bi[37] = {
+static const ulbn_limb_t ulbn__baseconv_bi[37] = {
   0x0000000000000000u, 0x0000000000000000u, 0xFFFFFFFFFFFFFFFFu, 0x846D550E37B5063Du, 0xFFFFFFFFFFFFFFFFu,
   0x3CE9A36F23C0FC90u, 0xF24F62335024A295u, 0x2DF495CCAA57147Bu, 0xFFFFFFFFFFFFFFFFu, 0x846D550E37B5063Du,
   0xD83C94FB6D2AC34Au, 0xA8ADF7AE45E7577Bu, 0x0A10C2BEC5DA8F8Fu, 0x10F4BECAFE412EC3u, 0x0F08480F672B4E86u,
@@ -4539,30 +4539,30 @@ static const ulbn_limb_t _ulbn_baseconv_bi[37] = {
   0x5D5E3762E6FDF509u, 0xF24F62335024A295u,
 };
 #else
-static int _ulbn_baseconv_div_sh[37];
-static ulbn_limb_t _ulbn_baseconv_div_m[37];
-ULBN_PRIVATE void _ulbn_startup_baseconv_fastdiv(void) {
+static int ulbn__baseconv_div_sh[37];
+static ulbn_limb_t ulbn__baseconv_div_m[37];
+ULBN_PRIVATE void ulbn__startup_baseconv_fastdiv(void) {
   static ulbn_limb_t r_temp;
   int l;
   ulbn_limb_t m, n1;
   ulbn_limb_t d;
   (void)r_temp;
   for(d = 2; d <= 36; ++d) {
-    l = ulbn_cast_int(ULBN_LIMB_BITS) - _ulbn_clz_(d);
+    l = ulbn_cast_int(ULBN_LIMB_BITS) - ulbn__clz_(d);
     if((d & (d - 1)) == 0) --l;
     n1 = ulbn_cast_limb(ULBN_LIMB_SHL(1, l) - d);
-    _ulbn_udiv_(m, r_temp, n1, 0, d);
-    _ulbn_baseconv_div_m[d] = ++m;
+    ulbn__udiv_(m, r_temp, n1, 0, d);
+    ulbn__baseconv_div_m[d] = ++m;
     ulbn_assert(l >= 1 && ulbn_cast_uint(l) < ULBN_LIMB_BITS);
-    _ulbn_baseconv_div_sh[d] = l - 1;
+    ulbn__baseconv_div_sh[d] = l - 1;
   }
 }
 
-static unsigned _ulbn_baseconv_pow[37];   /* the maximum power to make `b` <= ULBN_LIMB_MAX */
-static int _ulbn_baseconv_shift[37];      /* = _ulbn_ctz_(b) */
-static ulbn_limb_t _ulbn_baseconv_b[37];  /* = base**base_pow */
-static ulbn_limb_t _ulbn_baseconv_bi[37]; /* = ulbn_divinv1(b<<shift) */
-ULBN_PRIVATE void _ulbn_startup_baseconv(void) {
+static unsigned ulbn__baseconv_pow[37];   /* the maximum power to make `b` <= ULBN_LIMB_MAX */
+static int ulbn__baseconv_shift[37];      /* = ulbn__ctz_(b) */
+static ulbn_limb_t ulbn__baseconv_b[37];  /* = base**base_pow */
+static ulbn_limb_t ulbn__baseconv_bi[37]; /* = ulbn_divinv1(b<<shift) */
+ULBN_PRIVATE void ulbn__startup_baseconv(void) {
   ulbn_limb_t b_guard;
   ulbn_limb_t base;
   unsigned base_pow;
@@ -4573,24 +4573,24 @@ ULBN_PRIVATE void _ulbn_startup_baseconv(void) {
     base_pow = 1;
     for(b = base; b <= b_guard; b *= base) ++base_pow;
 
-    _ulbn_baseconv_pow[base] = base_pow;
-    _ulbn_baseconv_shift[base] = _ulbn_clz_(b);
-    _ulbn_baseconv_b[base] = b;
-    b <<= _ulbn_baseconv_shift[base];
-    _ulbn_baseconv_bi[base] = ulbn_divinv1(b);
+    ulbn__baseconv_pow[base] = base_pow;
+    ulbn__baseconv_shift[base] = ulbn__clz_(b);
+    ulbn__baseconv_b[base] = b;
+    b <<= ulbn__baseconv_shift[base];
+    ulbn__baseconv_bi[base] = ulbn_divinv1(b);
   }
-  _ulbn_startup_baseconv_fastdiv();
+  ulbn__startup_baseconv_fastdiv();
 }
 #endif
 
 #define ulbn_baseconv_fastdiv(q, r, n, d, m, sh)           \
   do {                                                     \
-    ulbn_limb_t __BC_t1, __BC_t0;                          \
-    _ulbn_umul_(__BC_t1, __BC_t0, (n), (m));               \
-    __BC_t0 = ulbn_cast_limb(((n) - __BC_t1) >> 1);        \
-    __BC_t0 = ulbn_cast_limb((__BC_t0 + __BC_t1) >> (sh)); \
-    (r) = ulbn_cast_limb((n) - __BC_t0 * (d));             \
-    (q) = __BC_t0;                                         \
+    ulbn_limb_t BC_t1__, BC_t0__;                          \
+    ulbn__umul_(BC_t1__, BC_t0__, (n), (m));               \
+    BC_t0__ = ulbn_cast_limb(((n) - BC_t1__) >> 1);        \
+    BC_t0__ = ulbn_cast_limb((BC_t0__ + BC_t1__) >> (sh)); \
+    (r) = ulbn_cast_limb((n) - BC_t0__ * (d));             \
+    (q) = BC_t0__;                                         \
   } while(0)
 
 /* `ap` is modified, `tp` is freed */
@@ -4607,15 +4607,15 @@ ULBN_INTERNAL int ulbn_conv2print_normal(
   char *pbuf, *const buf_end = buf + ULBN_LIMB_BITS;
 
   ulbn_limb_t short_r;
-  const unsigned base_pow = ((void)ulbn_check_startup(), _ulbn_baseconv_pow[base]);
-  const ulbn_limb_t fastdiv_m = _ulbn_baseconv_div_m[base];
-  const int fastdiv_shift = _ulbn_baseconv_div_sh[base];
+  const unsigned base_pow = ((void)ulbn_check_startup(), ulbn__baseconv_pow[base]);
+  const ulbn_limb_t fastdiv_m = ulbn__baseconv_div_m[base];
+  const int fastdiv_shift = ulbn__baseconv_div_sh[base];
 
   ulbn_assert(an > 0);
   {
-    const ulbn_limb_t b = _ulbn_baseconv_b[base];
-    const ulbn_limb_t bi = _ulbn_baseconv_bi[base];
-    const int b_shift = _ulbn_baseconv_shift[base];
+    const ulbn_limb_t b = ulbn__baseconv_b[base];
+    const ulbn_limb_t bi = ulbn__baseconv_bi[base];
+    const int b_shift = ulbn__baseconv_shift[base];
     do {
       if(ul_unlikely(tn >= tcap)) {
         ulbn_limb_t* new_tp;
@@ -4643,7 +4643,7 @@ ULBN_INTERNAL int ulbn_conv2print_normal(
     desire_len -= base_pow * tn;
     if(desire_len > ul_cast(size_t, buf_end - pbuf)) {
       desire_len -= ul_cast(size_t, buf_end - pbuf);
-      if(ul_unlikely(_ulbn_write0(printer, opaque, desire_len))) goto cleanup;
+      if(ul_unlikely(ulbn__write0(printer, opaque, desire_len))) goto cleanup;
     }
   }
   if(ul_unlikely(printer(opaque, pbuf, ul_cast(size_t, buf_end - pbuf)))) goto cleanup;
@@ -4731,9 +4731,9 @@ ULBN_INTERNAL ulbn_ulong_t ulbn_estimate_conv2_size(ulbn_ulong_t bits, unsigned 
     }
   };
   #endif
-  static ulbn_limb_t _ULBN_SHORT_DIV_R; /* write-only variable */
+  static ulbn_limb_t ULBN__SHORT_DIV_R; /* write-only variable */
 
-  ulbn_limb_t buf[_ULBN_ULONG_LIMB_LEN + 1];
+  ulbn_limb_t buf[ULBN__ULONG_LIMB_LEN + 1];
   ulbn_usize_t len;
   ulbn_limb_t d;
   int shift;
@@ -4746,9 +4746,9 @@ ULBN_INTERNAL ulbn_ulong_t ulbn_estimate_conv2_size(ulbn_ulong_t bits, unsigned 
   len += (buf[len] != 0);
   if(len) {
     d = log2_inv_tab[lower][base - 2][!inv];
-    shift = _ulbn_clz_(d);
+    shift = ulbn__clz_(d);
     d <<= shift;
-    ulbn_divmod_inv1(buf, &_ULBN_SHORT_DIV_R, buf, len, d, ulbn_divinv1(d), shift);
+    ulbn_divmod_inv1(buf, &ULBN__SHORT_DIV_R, buf, len, d, ulbn_divinv1(d), shift);
     len -= (buf[len - 1] == 0);
   }
 
@@ -4789,16 +4789,16 @@ ULBN_INTERNAL ulbn_usize_t ulbn_conv2print_fastpow(
       ulbn_mul(alloc, tp, dp, dn, ap, an);
       dn += an;
       dn -= (tp[dn - 1] == 0);
-      _ulbn_swap_(ulbn_limb_t*, tp, dp);
+      ulbn__swap_(ulbn_limb_t*, tp, dp);
     }
     ulbn_mul(alloc, tp, ap, an, ap, an);
     an += an;
     an -= (tp[an - 1] == 0);
-    _ulbn_swap_(ulbn_limb_t*, tp, ap);
+    ulbn__swap_(ulbn_limb_t*, tp, ap);
   }
   #if ULBN_CONF_FFT
-  if(an + dn >= _ULBN_FFT_THRESHOLD) {
-    const int err = _ulbn_mul_fft(alloc, dst, dp, dn, ap, an);
+  if(an + dn >= ULBN__FFT_THRESHOLD) {
+    const int err = ulbn__mul_fft(alloc, dst, dp, dn, ap, an);
     if(ul_likely(err >= 0)) {
       dn += an;
       dn -= (dst[dn - 1] == 0);
@@ -4873,7 +4873,7 @@ do_normal:
     }
     err = ulbn_conv2print_normal(alloc, desire_len, printer, opaque, ap, an, tp, tn, char_table, base);
     tp = ul_nullptr;
-  } else err = _ulbn_write0(printer, opaque, desire_len);
+  } else err = ulbn__write0(printer, opaque, desire_len);
 done:
   if(tp) ulbn_deallocT(ulbn_limb_t, alloc, tp, tn);
   if(qp) ulbn_deallocT(ulbn_limb_t, alloc, qp, tn);
@@ -4892,20 +4892,20 @@ ULBN_INTERNAL int ulbn_conv2print(
 #endif /* ULBN_CONV2PRINT_NORMAL_THRESHOLD < ULBN_USIZE_MAX */
 
 
-ULBN_PRIVATE int _ulbn_fileprinter(void* file, const char* buf, size_t len) {
+ULBN_PRIVATE int ulbn__fileprinter(void* file, const char* buf, size_t len) {
   return fwrite(buf, 1, len, ul_reptr(FILE*, file)) != len;
 }
 
-typedef struct _ulbn_strprinter_t {
+typedef struct ulbn__strprinter_t {
   char* data;
   size_t len;
   size_t cap;
   ulbn_alloc_func_t* alloc;
   void* alloc_opaque;
-} _ulbn_strprinter_t;
-ULBN_PRIVATE int _ulbn_strprinter(void* opaque, const char* str, size_t len) {
-  _ulbn_strprinter_t* printer = ul_reptr(_ulbn_strprinter_t*, opaque);
-  if(ul_unlikely(printer->len > _ULBN_SIZET_MAX - len)) return -1;
+} ulbn__strprinter_t;
+ULBN_PRIVATE int ulbn__strprinter(void* opaque, const char* str, size_t len) {
+  ulbn__strprinter_t* printer = ul_reptr(ulbn__strprinter_t*, opaque);
+  if(ul_unlikely(printer->len > ULBN__SIZET_MAX - len)) return -1;
   if(ul_unlikely(printer->len + len > printer->cap)) {
     size_t new_cap = printer->cap + (printer->cap >> 1);
     char* new_data;
@@ -4952,9 +4952,9 @@ ULBN_INTERNAL ulbn_limb_t ulbn_and(
 ) {
   ulbn_usize_t i;
   ulbn_limb_t al, bl, rl;
-  const ulbn_limb_t a_mask = _ulbn_neg_(a_cy);
-  const ulbn_limb_t b_mask = _ulbn_neg_(b_cy);
-  const ulbn_limb_t r_mask = _ulbn_neg_(r_cy);
+  const ulbn_limb_t a_mask = ulbn__neg_(a_cy);
+  const ulbn_limb_t b_mask = ulbn__neg_(b_cy);
+  const ulbn_limb_t r_mask = ulbn__neg_(r_cy);
   ulbn_assert(an >= bn);
   ulbn_assert_forward_overlap(rp, an, ap, an);
   ulbn_assert_forward_overlap(rp, an, bp, bn);
@@ -4990,9 +4990,9 @@ ULBN_INTERNAL ulbn_limb_t ulbn_or(
 ) {
   ulbn_usize_t i;
   ulbn_limb_t al, bl, rl;
-  const ulbn_limb_t a_mask = _ulbn_neg_(a_cy);
-  const ulbn_limb_t b_mask = _ulbn_neg_(b_cy);
-  const ulbn_limb_t r_mask = _ulbn_neg_(r_cy);
+  const ulbn_limb_t a_mask = ulbn__neg_(a_cy);
+  const ulbn_limb_t b_mask = ulbn__neg_(b_cy);
+  const ulbn_limb_t r_mask = ulbn__neg_(r_cy);
 
   ulbn_assert(an >= bn);
   ulbn_assert_forward_overlap(rp, an, ap, an);
@@ -5030,9 +5030,9 @@ ULBN_INTERNAL ulbn_limb_t ulbn_xor(
 ) {
   ulbn_usize_t i;
   ulbn_limb_t al, bl, rl;
-  const ulbn_limb_t a_mask = _ulbn_neg_(a_cy);
-  const ulbn_limb_t b_mask = _ulbn_neg_(b_cy);
-  const ulbn_limb_t r_mask = _ulbn_neg_(r_cy);
+  const ulbn_limb_t a_mask = ulbn__neg_(a_cy);
+  const ulbn_limb_t b_mask = ulbn__neg_(b_cy);
+  const ulbn_limb_t r_mask = ulbn__neg_(r_cy);
 
   ulbn_assert(an >= bn);
   ulbn_assert_forward_overlap(rp, an, ap, an);
@@ -5064,7 +5064,7 @@ ULBN_INTERNAL ulbn_limb_t ulbn_xor(
 /* In 2's complement, rp[0:an] = cy ? -ap[0:an] : ap[0:an], return carry (do not write to rp[an]) */
 ULBN_INTERNAL ulbn_limb_t ulbn_neg(ulbn_limb_t* rp, const ulbn_limb_t* ap, ulbn_usize_t an, ulbn_limb_t cy) {
   ulbn_usize_t i;
-  const ulbn_limb_t mask = _ulbn_neg_(cy);
+  const ulbn_limb_t mask = ulbn__neg_(cy);
 
   ulbn_assert(cy == 0 || cy == 1);
   ulbn_assert_forward_overlap(rp, an, ap, an);
@@ -5078,7 +5078,7 @@ ULBN_INTERNAL ulbn_limb_t ulbn_limb(const ulbn_limb_t* p, ulbn_usize_t n, ulbn_l
   /* The method here is the same as `ulbn_neg_limb`, except positive numbers
    * need special handling */
 
-  const ulbn_limb_t mask = _ulbn_neg_(cy);
+  const ulbn_limb_t mask = ulbn__neg_(cy);
   const ulbn_limb_t l = ulbn_cast_limb((k < n ? p[k] : 0) ^ mask);
   /* If it is a positive number, cy == 0, mask == 0, at this time i will be
     equal to k, and the loop will terminate directly */
@@ -5129,7 +5129,7 @@ ULBN_INTERNAL int ulbn_to_bit_info(const ulbn_limb_t* limb, ulbn_usize_t n, ulbn
   }
   if(ul_unlikely(n == 2)) {
     if(ul_unlikely(limb[1] >= ULBN_LIMB_BITS)) return ULBN_ERR_EXCEED_RANGE;
-    _ulbn_udiv_(q, r, limb[1], limb[0], ULBN_LIMB_BITS);
+    ulbn__udiv_(q, r, limb[1], limb[0], ULBN_LIMB_BITS);
   } else {
     q = limb[0] / ULBN_LIMB_BITS;
     r = limb[0] % ULBN_LIMB_BITS;
@@ -5143,7 +5143,7 @@ ULBN_INTERNAL int ulbn_to_bit_info(const ulbn_limb_t* limb, ulbn_usize_t n, ulbn
   ulbn_usize_t idx = 0;
 
   static const ulbn_usize_t N_LIMIT = (sizeof(ulbn_usize_t) * CHAR_BIT + ULBN_LIMB_BITS - 1u) / ULBN_LIMB_BITS;
-  const int shift = _ulbn_clz_(ulbn_cast_limb(ULBN_LIMB_BITS));
+  const int shift = ulbn__clz_(ulbn_cast_limb(ULBN_LIMB_BITS));
   const ulbn_limb_t d_norm = ulbn_cast_limb(ulbn_cast_limb(ULBN_LIMB_BITS) << shift);
   const ulbn_limb_t d_inv = ulbn_divinv1(d_norm);
 
@@ -5232,7 +5232,7 @@ ULBN_INTERNAL ulbn_limb_t ulbn_rand0(ulbn_rand_t* rng) {
   return ulbn_cast_limb(ulbn_rand_gen(rng));
   #elif ULBN_LIMB_MAX <= 0xFFFFFFFFu
   return ulbn_cast_limb((ulbn_cast_limb(ulbn_rand_gen(rng)) << 16u) | ulbn_rand_gen(rng));
-  #elif _ULBN_IS_64BIT(ULBN_LIMB_MAX)
+  #elif ULBN__IS_64BIT(ULBN_LIMB_MAX)
   const ulbn_limb_t vh = ulbn_cast_limb((ulbn_cast_limb(ulbn_rand_gen(rng)) << 16u) | ulbn_rand_gen(rng));
   const ulbn_limb_t vl = ulbn_cast_limb((ulbn_cast_limb(ulbn_rand_gen(rng)) << 16u) | ulbn_rand_gen(rng));
   return ulbn_cast_limb((vh << 32u) | vl);
@@ -5259,7 +5259,7 @@ ULBN_PUBLIC void ulbn_rand_advance(ulbn_rand_t* rng, ulbn_rand_uint_t steps) {
   #elif ULBN_LIMB_MAX <= 0xFFFFFFFFu
   steps <<= 1;
   steps &= 0xFFFFFFFFu;
-  #elif _ULBN_IS_64BIT(ULBN_LIMB_MAX)
+  #elif ULBN__IS_64BIT(ULBN_LIMB_MAX)
   steps <<= 2;
   steps &= 0xFFFFFFFFu;
   #else
@@ -5354,7 +5354,7 @@ ULBN_INTERNAL void ulbn_set_bytes_be(ulbn_limb_t* dp, ulbn_usize_t dn, const uns
 
 ULBN_INTERNAL void ulbn_to_bytes_le(unsigned char* dst, size_t size, const ulbn_limb_t* limb, ulbn_usize_t len) {
 #if ULBN_LIMB_MAX == UCHAR_MAX || (defined(UL_ENDIAN_LITTLE) && !defined(UL_ENDIAN_BIG))
-  ulbn_assert(ul_cast(size_t, len) <= _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, len) <= ULBN__SIZET_MAX / sizeof(ulbn_limb_t));
   if(size <= len * sizeof(ulbn_limb_t)) {
     memcpy(dst, limb, size);
   } else {
@@ -5365,10 +5365,10 @@ ULBN_INTERNAL void ulbn_to_bytes_le(unsigned char* dst, size_t size, const ulbn_
   ulbn_limb_t l;
   size_t t;
 
-  ulbn_assert(ul_cast(size_t, len) <= _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, len) <= ULBN__SIZET_MAX / sizeof(ulbn_limb_t));
   while(len-- != 0) {
     l = *limb++;
-    t = _ulbn_min_(sizeof(ulbn_limb_t), size);
+    t = ulbn__min_(sizeof(ulbn_limb_t), size);
     size -= t;
     while(t-- != 0) {
       *dst++ = ul_cast(unsigned char, l);
@@ -5383,11 +5383,11 @@ ULBN_INTERNAL void ulbn_to_bytes_be(unsigned char* dst, size_t size, const ulbn_
   size_t t;
   ulbn_limb_t l;
 
-  ulbn_assert(ul_cast(size_t, len) <= _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, len) <= ULBN__SIZET_MAX / sizeof(ulbn_limb_t));
   dst += size;
   while(len-- != 0) {
     l = *limb++;
-    t = _ulbn_min_(sizeof(ulbn_limb_t), size);
+    t = ulbn__min_(sizeof(ulbn_limb_t), size);
     size -= t;
 #if ULBN_LIMB_MAX == UCHAR_MAX
     *--dst = ul_cast(unsigned char, l);
@@ -5407,22 +5407,22 @@ ULBN_INTERNAL void ulbn_to_bytes_neg_le(unsigned char* dst, size_t size, const u
   ulbn_limb_t l;
   size_t t = 0;
 
-  ulbn_assert(ul_cast(size_t, len) <= _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, len) <= ULBN__SIZET_MAX / sizeof(ulbn_limb_t));
   while(*limb == 0) {
     t += sizeof(ulbn_limb_t);
     --len;
     ++limb;
   }
   ulbn_assert(len > 0);
-  t = _ulbn_min_(t, size);
+  t = ulbn__min_(t, size);
   size -= t;
   memset(dst, 0, t);
   if(size == 0) return;
   dst += t;
 
-  l = _ulbn_neg_(*limb++);
+  l = ulbn__neg_(*limb++);
   --len;
-  t = _ulbn_min_(size, sizeof(ulbn_limb_t));
+  t = ulbn__min_(size, sizeof(ulbn_limb_t));
   size -= t;
 #if ULBN_LIMB_MAX == UCHAR_MAX
   *dst++ = ul_cast(unsigned char, l);
@@ -5436,7 +5436,7 @@ ULBN_INTERNAL void ulbn_to_bytes_neg_le(unsigned char* dst, size_t size, const u
 
   while(len-- != 0) {
     l = ulbn_cast_limb(~*limb++);
-    t = _ulbn_min_(sizeof(ulbn_limb_t), size);
+    t = ulbn__min_(sizeof(ulbn_limb_t), size);
     size -= t;
 #if ULBN_LIMB_MAX == UCHAR_MAX
     *dst++ = ul_cast(unsigned char, l);
@@ -5457,22 +5457,22 @@ ULBN_INTERNAL void ulbn_to_bytes_neg_be(unsigned char* dst, size_t size, const u
 
   dst += size;
 
-  ulbn_assert(ul_cast(size_t, len) <= _ULBN_SIZET_MAX / sizeof(ulbn_limb_t));
+  ulbn_assert(ul_cast(size_t, len) <= ULBN__SIZET_MAX / sizeof(ulbn_limb_t));
   while(*limb == 0) {
     t += sizeof(ulbn_limb_t);
     --len;
     ++limb;
   }
   ulbn_assert(len > 0);
-  t = _ulbn_min_(t, size);
+  t = ulbn__min_(t, size);
   dst -= t;
   size -= t;
   memset(dst, 0, t);
   if(size == 0) return;
 
-  l = _ulbn_neg_(*limb++);
+  l = ulbn__neg_(*limb++);
   --len;
-  t = _ulbn_min_(size, sizeof(ulbn_limb_t));
+  t = ulbn__min_(size, sizeof(ulbn_limb_t));
   size -= t;
 #if ULBN_LIMB_MAX == UCHAR_MAX
   *--dst = ul_cast(unsigned char, l);
@@ -5486,7 +5486,7 @@ ULBN_INTERNAL void ulbn_to_bytes_neg_be(unsigned char* dst, size_t size, const u
 
   while(len-- != 0) {
     l = ulbn_cast_limb(~*limb++);
-    t = _ulbn_min_(sizeof(ulbn_limb_t), size);
+    t = ulbn__min_(sizeof(ulbn_limb_t), size);
     size -= t;
 #if ULBN_LIMB_MAX == UCHAR_MAX
     *--dst = ul_cast(unsigned char, l);
@@ -5507,11 +5507,11 @@ ULBN_INTERNAL void ulbn_to_bytes_neg_be(unsigned char* dst, size_t size, const u
  * <ulbn> Square root *
  **********************/
 
-#if ULBN_LIMB_MAX == 0xFFu || ULBN_LIMB_MAX == 0xFFFFu || ULBN_LIMB_MAX == 0xFFFFFFFFu || _ULBN_IS_64BIT(ULBN_LIMB_MAX)
+#if ULBN_LIMB_MAX == 0xFFu || ULBN_LIMB_MAX == 0xFFFFu || ULBN_LIMB_MAX == 0xFFFFFFFFu || ULBN__IS_64BIT(ULBN_LIMB_MAX)
 /* 8/16/32/64 bit platform, use faster version */
 
 /* Ensure v >= 2^{ULBN_LIMB_BITS-2} */
-ULBN_PRIVATE ulbn_limb_t _ulbn_sqrt_(ulbn_limb_t* pr, ulbn_limb_t v) {
+ULBN_PRIVATE ulbn_limb_t ulbn__sqrt_(ulbn_limb_t* pr, ulbn_limb_t v) {
   static ul_constexpr const unsigned char _SQRT_TABLE[] = {
     128, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, /* sqrt(0x4000) ~ sqrt(0x4F00) */
     143, 144, 144, 145, 146, 147, 148, 149, 150, 150, 151, 152, 153, 154, 155, 155, /* sqrt(0x5000) ~ sqrt(0x5F00) */
@@ -5567,7 +5567,7 @@ ULBN_PRIVATE ulbn_limb_t _ulbn_sqrt_(ulbn_limb_t* pr, ulbn_limb_t v) {
     r += 2 * s + 1;
   }
 
-    #if _ULBN_IS_64BIT(ULBN_LIMB_MAX)
+    #if ULBN__IS_64BIT(ULBN_LIMB_MAX)
   s1 = s;
   r1 = r;
   num = (r1 << 16) | ((v >> (ULBN_LIMB_BITS - 64 + 16)) & 0xFFFFu);
@@ -5588,10 +5588,10 @@ ULBN_PRIVATE ulbn_limb_t _ulbn_sqrt_(ulbn_limb_t* pr, ulbn_limb_t v) {
 }
 #else
 /* Ensure v != 0. Time complexity is at most O(log({ULBN_LIMB_BITS}))*/
-ULBN_PRIVATE ulbn_limb_t _ulbn_sqrt_generic_(ulbn_limb_t v) {
+ULBN_PRIVATE ulbn_limb_t ulbn__sqrt_generic_(ulbn_limb_t v) {
   ulbn_limb_t x, y = 1;
   ulbn_assert(v != 0);
-  x = ULBN_LIMB_SHL(1, (ULBN_LIMB_BITS - ulbn_cast_uint(_ulbn_clz_(v)) + 3) >> 1);
+  x = ULBN_LIMB_SHL(1, (ULBN_LIMB_BITS - ulbn_cast_uint(ulbn__clz_(v)) + 3) >> 1);
   /*
     Newton's method:
     f(x) = x^2 - v
@@ -5604,23 +5604,23 @@ ULBN_PRIVATE ulbn_limb_t _ulbn_sqrt_generic_(ulbn_limb_t v) {
   }
   return x;
 }
-ULBN_PRIVATE ulbn_limb_t _ulbn_sqrt_(ulbn_limb_t* pr, ulbn_limb_t v) {
-  ulbn_limb_t r = _ulbn_sqrt_generic_(v);
+ULBN_PRIVATE ulbn_limb_t ulbn__sqrt_(ulbn_limb_t* pr, ulbn_limb_t v) {
+  ulbn_limb_t r = ulbn__sqrt_generic_(v);
   *pr = v - r * r;
   return r;
 }
 #endif
 /* Ensuring v >= 2^{ULBN_LIMB_BITS-2} */
-ULBN_PRIVATE ulbn_limb_t _ulbn_sqrtrem2(ulbn_limb_t a1, ulbn_limb_t a0, ulbn_limb_t* ps, ulbn_limb_t* prl) {
+ULBN_PRIVATE ulbn_limb_t ulbn__sqrtrem2(ulbn_limb_t a1, ulbn_limb_t a0, ulbn_limb_t* ps, ulbn_limb_t* prl) {
   ulbn_limb_t s, q, u;
   ulbn_limb_t numh, numl;
   ulbn_limb_t rh, rl;
 
-  s = _ulbn_sqrt_(&numl, a1);
+  s = ulbn__sqrt_(&numl, a1);
   numh = ULBN_HIGHPART(numl);
   numl = ulbn_cast_limb((numl << ULBN_LIMB_HALF_BITS) | ULBN_HIGHPART(a0));
   s <<= 1;
-  _ulbn_udiv_(q, u, numh, numl, s);
+  ulbn__udiv_(q, u, numh, numl, s);
   s = ulbn_cast_limb((s << (ULBN_LIMB_HALF_BITS - 1u)) + q);
   rh = ULBN_HIGHPART(u);
   rl = ulbn_cast_limb((u << ULBN_LIMB_HALF_BITS) | ULBN_LOWPART(a0));
@@ -5634,7 +5634,7 @@ ULBN_PRIVATE ulbn_limb_t _ulbn_sqrtrem2(ulbn_limb_t a1, ulbn_limb_t a0, ulbn_lim
     --s;
     numh = ulbn_cast_limb(s >> (ULBN_LIMB_BITS - 1));
     numl = ulbn_cast_limb(ulbn_cast_limb(s << 1u) | 1u);
-    _ulbn_add_(rh, rl, rh, rl, numh, numl);
+    ulbn__add_(rh, rl, rh, rl, numh, numl);
   }
   *prl = rl;
   *ps = s;
@@ -5674,7 +5674,7 @@ ULBN_INTERNAL ulbn_limb_t ulbn_sqrtrem(
   ulbn_assert_overlap(tp, n - (n >> 1), rp, n << 1);
   ulbn_assert_overlap(tp, n - (n >> 1), sp, n);
 
-  if(n == 1) return _ulbn_sqrtrem2(rp[1], rp[0], sp, rp);
+  if(n == 1) return ulbn__sqrtrem2(rp[1], rp[0], sp, rp);
   nl = n >> 1;
   nh = n - nl;
   qh = ulbn_sqrtrem(alloc, sp + nl, rp + (nl << 1), nh, tp);
@@ -5741,7 +5741,7 @@ ULBN_INTERNAL int ulbn_sqrtrem_guard(
   ulbn_assert_same_or_not_overlap(sp, an - (an >> 1), rp, an - (an >> 1));
   ulbn_assert_same_or_not_overlap(rp, an - (an >> 1), ap, an);
 
-  shift = (_ulbn_clz_(ap[an - 1]) >> 1) << 1;
+  shift = (ulbn__clz_(ap[an - 1]) >> 1) << 1;
   shift2 = shift + ulbn_cast_int(odd ? ULBN_LIMB_BITS : 0u);
   if(ap == rp && odd == 0) {
     if(shift) ulbn_shl(rp, ap, an, shift);
@@ -5797,7 +5797,7 @@ cleanup:
  * <ulbn> GCD *
  **************/
 
-ULBN_PRIVATE ulbn_limb_t _ulbn_gcd_(ulbn_limb_t a, ulbn_limb_t b) {
+ULBN_PRIVATE ulbn_limb_t ulbn__gcd_(ulbn_limb_t a, ulbn_limb_t b) {
   /**
    * Binary GCD algorithm:
    *
@@ -5818,11 +5818,11 @@ ULBN_PRIVATE ulbn_limb_t _ulbn_gcd_(ulbn_limb_t a, ulbn_limb_t b) {
   int shift = 0, a_shift, b_shift;
   ulbn_assert(a > 0 && b > 0);
   for(;;) {
-    a_shift = _ulbn_ctz_(a);
-    b_shift = _ulbn_ctz_(b);
+    a_shift = ulbn__ctz_(a);
+    b_shift = ulbn__ctz_(b);
     a >>= a_shift;
     b >>= b_shift;
-    shift += _ulbn_min_(a_shift, b_shift);
+    shift += ulbn__min_(a_shift, b_shift);
     if(a == b) break;
     if(a > b) a -= b;
     else b -= a;
@@ -5844,18 +5844,18 @@ ULBN_INTERNAL ulbn_usize_t ulbn_gcd(
 
   for(;;) {
     if((an | bn) == 1) {
-      ap[0] = _ulbn_gcd_(ap[0], bp[0]);
+      ap[0] = ulbn__gcd_(ap[0], bp[0]);
       break;
     }
 
     for(a_idx = 0; ap[a_idx] == 0; ++a_idx) { }
-    a_shift = _ulbn_ctz_(ap[a_idx]);
+    a_shift = ulbn__ctz_(ap[a_idx]);
     for(b_idx = 0; bp[b_idx] == 0; ++b_idx) { }
-    b_shift = _ulbn_ctz_(bp[b_idx]);
+    b_shift = ulbn__ctz_(bp[b_idx]);
 
     if(a_idx == b_idx) {
       shl_idx += a_idx;
-      shl_shift += _ulbn_min_(a_shift, b_shift);
+      shl_shift += ulbn__min_(a_shift, b_shift);
     } else {
       if(a_idx < b_idx) {
         shl_idx += a_idx;
@@ -5907,11 +5907,11 @@ ULBN_INTERNAL ulbn_usize_t ulbn_gcd(
  * <ulbi> Utility about `ulbn_ssize_t` *
  ***************************************/
 
-#define _ULBI_SSIZE_LIMIT ulbn_cast_usize(_ulbn_min_(_ULBN_USIZE_LIMIT / 2, ulbn_cast_usize(ULBN_SSIZE_MAX)))
+#define _ULBI_SSIZE_LIMIT ulbn_cast_usize(ulbn__min_(ULBN__USIZE_LIMIT / 2, ulbn_cast_usize(ULBN_SSIZE_MAX)))
 static ul_constexpr const ulbn_usize_t ULBI_SSIZE_LIMIT = _ULBI_SSIZE_LIMIT;
 
-#define _ulbi_abs_size(n) ulbn_cast_usize((n) < 0 ? -(n) : (n))
-#define _ulbi_make_ssize(pos, n) ((pos) ? ulbn_cast_ssize(n) : ulbn_cast_ssize(-ulbn_cast_ssize(n)))
+#define ulbi__abs_size(n) ulbn_cast_usize((n) < 0 ? -(n) : (n))
+#define ulbi__make_ssize(pos, n) ((pos) ? ulbn_cast_ssize(n) : ulbn_cast_ssize(-ulbn_cast_ssize(n)))
 /* However, we must check if `ulbn_ssize_t` exceeds the limit */
 /*
 #define ULBI_DO_IF_SSIZE_COND(cond, expr) \
@@ -5928,14 +5928,14 @@ ULBN_PUBLIC ulbn_usize_t ulbi_len_limit(void) {
 }
 
 ul_static_assert(
-  _ULBN_SHORT_LIMB_SIZE >= (sizeof(ulbn_ulong_t) + sizeof(ulbn_limb_t) - 1) / sizeof(ulbn_limb_t),
+  ULBN__SHORT_LIMB_SIZE >= (sizeof(ulbn_ulong_t) + sizeof(ulbn_limb_t) - 1) / sizeof(ulbn_limb_t),
   "ULBN_SHORT_LIMB_SIZE is too small, it cannot hold `ulbn_ulong_t`"
 );
 
 #if ULBN_SSIZE_MAX == -ULBN_SSIZE_MIN
-  #define _ulbi_same_sign(a, b) (((a) >= 0) == ((b) >= 0))
+  #define ulbi__same_sign(a, b) (((a) >= 0) == ((b) >= 0))
 #else
-  #define _ulbi_same_sign(a, b) (((a) ^ (b)) >= 0)
+  #define ulbi__same_sign(a, b) (((a) ^ (b)) >= 0)
 #endif
 
 /************************
@@ -5956,7 +5956,7 @@ ULBN_PUBLIC ulbi_t* ulbi_init(ulbi_t* o) {
   o->cap = ULBN_SHORT_LIMB_SIZE;
   return o;
 }
-ULBN_PRIVATE ulbn_limb_t* _ulbi_reserve(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_usize_t n) {
+ULBN_PRIVATE ulbn_limb_t* ulbi__reserve(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_usize_t n) {
   ulbn_usize_t new_cap;
   ulbn_limb_t* new_limb;
 
@@ -5966,7 +5966,7 @@ ULBN_PRIVATE ulbn_limb_t* _ulbi_reserve(const ulbn_alloc_t* alloc, ulbi_t* o, ul
   new_cap = n;
 #else
   new_cap = o->cap + (o->cap >> 1);
-  new_cap = _ulbn_max_(new_cap, n);
+  new_cap = ulbn__max_(new_cap, n);
   ULBN_DO_IF_USIZE_OVERFLOW(new_cap, new_cap = n;);
 #endif
   ULBN_DO_IF_USIZE_OVERFLOW(new_cap, return ul_nullptr;);
@@ -5983,14 +5983,14 @@ ULBN_PRIVATE ulbn_limb_t* _ulbi_reserve(const ulbn_alloc_t* alloc, ulbi_t* o, ul
   o->cap = new_cap;
   return new_limb;
 }
-#define _ulbi_limbs(o) ((o)->cap <= ULBN_SHORT_LIMB_SIZE ? (o)->u.shrt : (o)->u.lng)
-#define _ulbi_res(alloc, o, n) \
-  ((ulbn_cast_usize(n) <= (o)->cap) ? _ulbi_limbs(o) : _ulbi_reserve((alloc), (o), ulbn_cast_usize(n)))
+#define ulbi__limbs(o) ((o)->cap <= ULBN_SHORT_LIMB_SIZE ? (o)->u.shrt : (o)->u.lng)
+#define ulbi__res(alloc, o, n) \
+  ((ulbn_cast_usize(n) <= (o)->cap) ? ulbi__limbs(o) : ulbi__reserve((alloc), (o), ulbn_cast_usize(n)))
 ULBN_PUBLIC int ulbi_reserve(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_usize_t n) {
   ulbn_limb_t* ptr;
   if(ulbn_cast_usize(n) <= (o)->cap) return 0;
   ULBN_RETURN_IF_USIZE_OVERFLOW(n, ULBN_ERR_EXCEED_RANGE);
-  ptr = _ulbi_res(alloc, o, n);
+  ptr = ulbi__res(alloc, o, n);
   (void)ptr;
   ULBN_RETURN_IF_ALLOC_FAILED(ptr, ULBN_ERR_NOMEM);
   return 0;
@@ -5998,17 +5998,17 @@ ULBN_PUBLIC int ulbi_reserve(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_usize_t 
 
 
 ULBN_PUBLIC const ulbn_limb_t* ulbi_get_limbs(const ulbi_t* obj) {
-  return _ulbi_limbs(obj);
+  return ulbi__limbs(obj);
 }
 ULBN_PUBLIC size_t ulbi_get_limbs_len(const ulbi_t* obj) {
-  return _ulbi_abs_size(obj->len);
+  return ulbi__abs_size(obj->len);
 }
 ULBN_PUBLIC int ulbi_set_limbs(const ulbn_alloc_t* alloc, ulbi_t* obj, const ulbn_limb_t* limbs, size_t len) {
   ulbn_limb_t* rp;
   ulbn_usize_t rn;
 
   if(ul_unlikely(len > _ULBI_SSIZE_LIMIT)) return ULBN_ERR_EXCEED_RANGE;
-  rp = _ulbi_res(alloc, obj, len);
+  rp = ulbi__res(alloc, obj, len);
   ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
   memmove(rp, limbs, len * sizeof(ulbn_limb_t));
   rn = ulbn_rnorm(rp, ulbn_cast_usize(len));
@@ -6017,16 +6017,16 @@ ULBN_PUBLIC int ulbi_set_limbs(const ulbn_alloc_t* alloc, ulbi_t* obj, const ulb
 }
 
 
-#define _ulbi_set_zero(dst) ((dst)->len = 0)
-#define _ulbi_may_set_zero(dst) ((dst) && _ulbi_set_zero(dst))
+#define ulbi__set_zero(dst) ((dst)->len = 0)
+#define ulbi__may_set_zero(dst) ((dst) && ulbi__set_zero(dst))
 ULBN_PUBLIC ulbi_t* ulbi_set_zero(ulbi_t* dst) {
-  _ulbi_set_zero(dst);
+  ulbi__set_zero(dst);
   return dst;
 }
 
 ULBN_PUBLIC ulbi_t* ulbi_init_limb(ulbi_t* dst, ulbn_limb_t limb) {
   dst->cap = ULBN_SHORT_LIMB_SIZE;
-  if(limb == 0) _ulbi_set_zero(dst);
+  if(limb == 0) ulbi__set_zero(dst);
   else {
     dst->u.shrt[0] = limb;
     dst->len = 1;
@@ -6035,7 +6035,7 @@ ULBN_PUBLIC ulbi_t* ulbi_init_limb(ulbi_t* dst, ulbn_limb_t limb) {
 }
 ULBN_PUBLIC ulbi_t* ulbi_init_slimb(ulbi_t* dst, ulbn_slimb_t slimb) {
   dst->cap = ULBN_SHORT_LIMB_SIZE;
-  if(slimb == 0) _ulbi_set_zero(dst);
+  if(slimb == 0) ulbi__set_zero(dst);
   else {
     if(slimb < 0) {
       dst->u.shrt[0] = ulbn_from_neg_slimb(slimb);
@@ -6048,20 +6048,20 @@ ULBN_PUBLIC ulbi_t* ulbi_init_slimb(ulbi_t* dst, ulbn_slimb_t slimb) {
   return dst;
 }
 ULBN_PUBLIC void ulbi_set_limb(ulbi_t* dst, ulbn_limb_t limb) {
-  if(limb == 0) _ulbi_set_zero(dst);
+  if(limb == 0) ulbi__set_zero(dst);
   else {
-    _ulbi_limbs(dst)[0] = limb;
+    ulbi__limbs(dst)[0] = limb;
     dst->len = 1;
   }
 }
 ULBN_PUBLIC void ulbi_set_slimb(ulbi_t* dst, ulbn_slimb_t slimb) {
-  if(slimb == 0) _ulbi_set_zero(dst);
+  if(slimb == 0) ulbi__set_zero(dst);
   else {
     if(slimb < 0) {
-      _ulbi_limbs(dst)[0] = ulbn_from_neg_slimb(slimb);
+      ulbi__limbs(dst)[0] = ulbn_from_neg_slimb(slimb);
       dst->len = -1;
     } else {
-      _ulbi_limbs(dst)[0] = ulbn_from_pos_slimb(slimb);
+      ulbi__limbs(dst)[0] = ulbn_from_pos_slimb(slimb);
       dst->len = 1;
     }
   }
@@ -6070,14 +6070,14 @@ ULBN_PUBLIC void ulbi_set_slimb(ulbi_t* dst, ulbn_slimb_t slimb) {
 
 ULBN_PUBLIC void ulbi_deinit(const ulbn_alloc_t* alloc, ulbi_t* o) {
   if(o->cap > ULBN_SHORT_LIMB_SIZE) ulbn_deallocT(ulbn_limb_t, alloc, o->u.lng, o->cap);
-  _ulbi_set_zero(o);
+  ulbi__set_zero(o);
   o->cap = ULBN_SHORT_LIMB_SIZE;
 }
 ULBN_PUBLIC int ulbi_shrink(const ulbn_alloc_t* alloc, ulbi_t* o) {
-  const ulbn_usize_t n = _ulbi_abs_size(o->len);
+  const ulbn_usize_t n = ulbi__abs_size(o->len);
   if(o->cap <= ULBN_SHORT_LIMB_SIZE) return 0;
   if(n <= ULBN_SHORT_LIMB_SIZE) {
-    ulbn_limb_t temp[_ULBN_SHORT_LIMB_SIZE];
+    ulbn_limb_t temp[ULBN__SHORT_LIMB_SIZE];
     memcpy(temp, o->u.lng, sizeof(temp));
     ulbn_deallocT(ulbn_limb_t, alloc, o->u.lng, o->cap);
     memcpy(o->u.shrt, temp, sizeof(temp));
@@ -6104,7 +6104,7 @@ ULBN_PRIVATE void ulbi_dprint(FILE* fp, const char* prefix, const ulbi_t* bi) {
     if(bi->len < 0)
       fputc('-', fp);
     /* ulbn_conv2print_normal(
-      ulbn_default_alloc(), 0, _ulbn_fileprinter, fp, _ulbi_limbs(bi), _ulbi_abs_size(bi->len), _ulbn_upper_table, 10
+      ulbn_default_alloc(), 0, ulbn__fileprinter, fp, ulbi__limbs(bi), ulbi__abs_size(bi->len), ulbn__upper_table, 10
     );*/
   }
   fputc('\n', fp);
@@ -6127,11 +6127,11 @@ ULBN_PUBLIC ulbi_t* ulbi_init_slong(ulbi_t* dst, ulbn_slong_t l) {
   return dst;
 }
 ULBN_PUBLIC void ulbi_set_ulong(ulbi_t* dst, ulbn_ulong_t l) {
-  dst->len = ulbn_cast_ssize(ulbn_set_ulong(_ulbi_limbs(dst), l));
+  dst->len = ulbn_cast_ssize(ulbn_set_ulong(ulbi__limbs(dst), l));
 }
 ULBN_PUBLIC void ulbi_set_slong(ulbi_t* dst, ulbn_slong_t l) {
-  if(l >= 0) dst->len = ulbn_cast_ssize(ulbn_set_ulong(_ulbi_limbs(dst), ulbn_from_pos_slong(l)));
-  else dst->len = ulbn_cast_ssize(-ulbn_cast_ssize(ulbn_set_ulong(_ulbi_limbs(dst), ulbn_from_neg_slong(l))));
+  if(l >= 0) dst->len = ulbn_cast_ssize(ulbn_set_ulong(ulbi__limbs(dst), ulbn_from_pos_slong(l)));
+  else dst->len = ulbn_cast_ssize(-ulbn_cast_ssize(ulbn_set_ulong(ulbi__limbs(dst), ulbn_from_neg_slong(l))));
 }
 
 /************************************
@@ -6141,13 +6141,13 @@ ULBN_PUBLIC void ulbi_set_slong(ulbi_t* dst, ulbn_slong_t l) {
 ULBN_PUBLIC int ulbi_set_copy(const ulbn_alloc_t* alloc, ulbi_t* dst, const ulbi_t* src) {
   if(dst != src) {
     ulbn_limb_t* limb;
-    const ulbn_usize_t n = _ulbi_abs_size(src->len);
-    if(n <= ULBN_SHORT_LIMB_SIZE) limb = _ulbi_limbs(dst);
+    const ulbn_usize_t n = ulbi__abs_size(src->len);
+    if(n <= ULBN_SHORT_LIMB_SIZE) limb = ulbi__limbs(dst);
     else {
-      limb = _ulbi_res(alloc, dst, n);
+      limb = ulbi__res(alloc, dst, n);
       ULBN_RETURN_IF_ALLOC_FAILED(limb, ULBN_ERR_NOMEM);
     }
-    ulbn_copy(limb, _ulbi_limbs(src), n);
+    ulbn_copy(limb, ulbi__limbs(src), n);
     dst->len = src->len;
   }
   return 0;
@@ -6171,7 +6171,7 @@ ULBN_PUBLIC void ulbi_init_move(const ulbn_alloc_t* alloc, ulbi_t* dst, ulbi_t* 
 }
 
 ULBN_PUBLIC void ulbi_swap(ulbi_t* o1, ulbi_t* o2) {
-  _ulbn_swap_(ulbi_t, *o1, *o2);
+  ulbn__swap_(ulbi_t, *o1, *o2);
 }
 ULBN_PUBLIC int ulbi_neg(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao) {
   const int err = ulbi_set_copy(alloc, ro, ao);
@@ -6180,7 +6180,7 @@ ULBN_PUBLIC int ulbi_neg(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
 }
 ULBN_PUBLIC int ulbi_abs(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao) {
   const int err = ulbi_set_copy(alloc, ro, ao);
-  ro->len = ulbn_cast_ssize(_ulbi_abs_size(ro->len));
+  ro->len = ulbn_cast_ssize(ulbi__abs_size(ro->len));
   return err;
 }
 
@@ -6188,9 +6188,9 @@ ULBN_PUBLIC int ulbi_abs(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
  * <ulbi> Set 2^bits *
  *********************/
 
-ULBN_PRIVATE int _ulbi_set_2exp(const ulbn_alloc_t* alloc, ulbi_t* dst, ulbn_usize_t idx, int shift) {
+ULBN_PRIVATE int ulbi__set_2exp(const ulbn_alloc_t* alloc, ulbi_t* dst, ulbn_usize_t idx, int shift) {
   ulbn_limb_t* p;
-  p = _ulbi_res(alloc, dst, idx + 1);
+  p = ulbi__res(alloc, dst, idx + 1);
   ULBN_RETURN_IF_ALLOC_FAILED(p, ULBN_ERR_NOMEM);
   ulbn_fill0(p, ulbn_cast_usize(idx));
   p[idx] = ULBN_LIMB_SHL(1, shift);
@@ -6200,37 +6200,37 @@ ULBN_PRIVATE int _ulbi_set_2exp(const ulbn_alloc_t* alloc, ulbi_t* dst, ulbn_usi
 ULBN_PUBLIC int ulbi_set_2exp_bits(const ulbn_alloc_t* alloc, ulbi_t* dst, ulbn_bits_t n) {
   const ulbn_bits_t idx = n / ULBN_LIMB_BITS;
   ULBI_RETURN_IF_SSIZE_COND(idx > ULBI_SSIZE_LIMIT - 1, ULBN_ERR_EXCEED_RANGE);
-  return _ulbi_set_2exp(alloc, dst, ulbn_cast_usize(idx), ulbn_cast_int(n % ULBN_LIMB_BITS));
+  return ulbi__set_2exp(alloc, dst, ulbn_cast_usize(idx), ulbn_cast_int(n % ULBN_LIMB_BITS));
 }
 ULBN_PUBLIC int ulbi_set_2exp_sbits(const ulbn_alloc_t* alloc, ulbi_t* dst, ulbn_sbits_t n) {
   ulbn_bits_t idx;
   if(ul_unlikely(n < 0)) {
-    _ulbi_set_zero(dst);
+    ulbi__set_zero(dst);
     return ULBN_ERR_INEXACT;
   }
   idx = ulbn_cast_bits(n) / ULBN_LIMB_BITS;
   ULBI_RETURN_IF_SSIZE_COND(idx > ULBI_SSIZE_LIMIT - 1, ULBN_ERR_EXCEED_RANGE);
-  return _ulbi_set_2exp(alloc, dst, ulbn_cast_usize(idx), ulbn_cast_int(ulbn_cast_bits(n) % ULBN_LIMB_BITS));
+  return ulbi__set_2exp(alloc, dst, ulbn_cast_usize(idx), ulbn_cast_int(ulbn_cast_bits(n) % ULBN_LIMB_BITS));
 }
 ULBN_PUBLIC int ulbi_set_2exp(const ulbn_alloc_t* alloc, ulbi_t* dst, const ulbi_t* n) {
   ulbn_usize_t idx;
   int shift;
 
   if(ul_unlikely(n->len < 0)) {
-    _ulbi_set_zero(dst);
+    ulbi__set_zero(dst);
     return ULBN_ERR_INEXACT;
   }
-  shift = ulbn_to_bit_info(_ulbi_limbs(n), ulbn_cast_usize(n->len), &idx);
+  shift = ulbn_to_bit_info(ulbi__limbs(n), ulbn_cast_usize(n->len), &idx);
   if(ul_unlikely(shift < 0)) return ULBN_ERR_EXCEED_RANGE;
   ULBI_RETURN_IF_SSIZE_COND(idx > ULBI_SSIZE_LIMIT - 1, ULBN_ERR_EXCEED_RANGE);
-  return _ulbi_set_2exp(alloc, dst, idx, shift);
+  return ulbi__set_2exp(alloc, dst, idx, shift);
 }
 
 /********************
  * <ulbi> Set bytes *
  ********************/
 
-ULBN_PRIVATE int _ulbi_set_bytes_le(
+ULBN_PRIVATE int ulbi__set_bytes_le(
   const ulbn_alloc_t* alloc, ulbi_t* dst, const unsigned char* p, size_t len, ulbn_limb_t mask
 ) {
   ulbn_limb_t* dp;
@@ -6239,7 +6239,7 @@ ULBN_PRIVATE int _ulbi_set_bytes_le(
   while(len > 1 && (p[len - 1] ^ mask) == 0) --len;
   wlen = ulbn_set_bytes_dest_len(len);
   ULBI_RETURN_IF_SSIZE_OVERFLOW(wlen, ULBN_ERR_EXCEED_RANGE);
-  dp = _ulbi_res(alloc, dst, wlen);
+  dp = ulbi__res(alloc, dst, wlen);
   ULBN_RETURN_IF_ALLOC_FAILED(dp, ULBN_ERR_NOMEM);
   ulbn_set_bytes_le(dp, ulbn_cast_usize(wlen), p, len);
 
@@ -6257,7 +6257,7 @@ ULBN_PRIVATE int _ulbi_set_bytes_le(
   }
   return 0;
 }
-ULBN_PRIVATE int _ulbi_set_bytes_be(
+ULBN_PRIVATE int ulbi__set_bytes_be(
   const ulbn_alloc_t* alloc, ulbi_t* dst, const unsigned char* p, size_t len, ulbn_limb_t mask
 ) {
   ulbn_limb_t* dp;
@@ -6269,7 +6269,7 @@ ULBN_PRIVATE int _ulbi_set_bytes_be(
   }
   wlen = ulbn_set_bytes_dest_len(len);
   ULBI_RETURN_IF_SSIZE_OVERFLOW(wlen, ULBN_ERR_EXCEED_RANGE);
-  dp = _ulbi_res(alloc, dst, wlen);
+  dp = ulbi__res(alloc, dst, wlen);
   ULBN_RETURN_IF_ALLOC_FAILED(dp, ULBN_ERR_NOMEM);
 
   ulbn_set_bytes_be(dp, ulbn_cast_usize(wlen), p, len);
@@ -6289,37 +6289,37 @@ ULBN_PRIVATE int _ulbi_set_bytes_be(
 }
 
 ULBN_PUBLIC int ulbi_set_bytes_unsigned_le(const ulbn_alloc_t* alloc, ulbi_t* dst, const void* bytes, size_t len) {
-  return _ulbi_set_bytes_le(alloc, dst, ul_reptr(const unsigned char*, bytes), len, 0);
+  return ulbi__set_bytes_le(alloc, dst, ul_reptr(const unsigned char*, bytes), len, 0);
 }
 ULBN_PUBLIC int ulbi_set_bytes_unsigned_be(const ulbn_alloc_t* alloc, ulbi_t* dst, const void* bytes, size_t len) {
-  return _ulbi_set_bytes_be(alloc, dst, ul_reptr(const unsigned char*, bytes), len, 0);
+  return ulbi__set_bytes_be(alloc, dst, ul_reptr(const unsigned char*, bytes), len, 0);
 }
 ULBN_PUBLIC int ulbi_set_bytes_signed_le(const ulbn_alloc_t* alloc, ulbi_t* dst, const void* bytes, size_t len) {
   static ul_constexpr const unsigned char NEG_MASK = ul_cast(unsigned char, 1u << (CHAR_BIT - 1));
   const unsigned char* p = ul_reptr(const unsigned char*, bytes);
-  if(ul_unlikely(len == 0)) return ((void)_ulbi_set_zero(dst), 0);
-  return _ulbi_set_bytes_le(alloc, dst, p, len, p[len - 1] & NEG_MASK ? ULBN_LIMB_MAX : 0);
+  if(ul_unlikely(len == 0)) return ((void)ulbi__set_zero(dst), 0);
+  return ulbi__set_bytes_le(alloc, dst, p, len, p[len - 1] & NEG_MASK ? ULBN_LIMB_MAX : 0);
 }
 ULBN_PUBLIC int ulbi_set_bytes_signed_be(const ulbn_alloc_t* alloc, ulbi_t* dst, const void* bytes, size_t len) {
   static ul_constexpr const unsigned char NEG_MASK = ul_cast(unsigned char, 1u << (CHAR_BIT - 1));
   const unsigned char* p = ul_reptr(const unsigned char*, bytes);
-  if(ul_unlikely(len == 0)) return ((void)_ulbi_set_zero(dst), 0);
-  return _ulbi_set_bytes_be(alloc, dst, p, len, p[0] & NEG_MASK ? ULBN_LIMB_MAX : 0);
+  if(ul_unlikely(len == 0)) return ((void)ulbi__set_zero(dst), 0);
+  return ulbi__set_bytes_be(alloc, dst, p, len, p[0] & NEG_MASK ? ULBN_LIMB_MAX : 0);
 }
 ULBN_PUBLIC int ulbi_set_bytes_unsigned(
   const ulbn_alloc_t* alloc, ulbi_t* dst, const void* bytes, size_t len, int is_big_endian
 ) {
-  return is_big_endian ? _ulbi_set_bytes_be(alloc, dst, ul_reptr(const unsigned char*, bytes), len, 0)
-                       : _ulbi_set_bytes_le(alloc, dst, ul_reptr(const unsigned char*, bytes), len, 0);
+  return is_big_endian ? ulbi__set_bytes_be(alloc, dst, ul_reptr(const unsigned char*, bytes), len, 0)
+                       : ulbi__set_bytes_le(alloc, dst, ul_reptr(const unsigned char*, bytes), len, 0);
 }
 ULBN_PUBLIC int ulbi_set_bytes_signed(
   const ulbn_alloc_t* alloc, ulbi_t* dst, const void* bytes, size_t len, int is_big_endian
 ) {
   static ul_constexpr const unsigned char NEG_MASK = ul_cast(unsigned char, 1u << (CHAR_BIT - 1));
   const unsigned char* p = ul_reptr(const unsigned char*, bytes);
-  if(ul_unlikely(len == 0)) return ((void)_ulbi_set_zero(dst), 0);
-  return is_big_endian ? _ulbi_set_bytes_be(alloc, dst, p, len, p[0] & NEG_MASK ? ULBN_LIMB_MAX : 0)
-                       : _ulbi_set_bytes_le(alloc, dst, p, len, p[len - 1] & NEG_MASK ? ULBN_LIMB_MAX : 0);
+  if(ul_unlikely(len == 0)) return ((void)ulbi__set_zero(dst), 0);
+  return is_big_endian ? ulbi__set_bytes_be(alloc, dst, p, len, p[0] & NEG_MASK ? ULBN_LIMB_MAX : 0)
+                       : ulbi__set_bytes_le(alloc, dst, p, len, p[len - 1] & NEG_MASK ? ULBN_LIMB_MAX : 0);
 }
 
 /*********************
@@ -6330,13 +6330,13 @@ ULBN_PUBLIC int ulbi_comp(const ulbi_t* ao, const ulbi_t* bo) {
   const int a_positive = (ao->len >= 0);
   int cmp;
   if(ao->len != bo->len) return ao->len < bo->len ? -1 : 1;
-  cmp = ulbn_cmpn(_ulbi_limbs(ao), _ulbi_limbs(bo), _ulbi_abs_size(bo->len));
+  cmp = ulbn_cmpn(ulbi__limbs(ao), ulbi__limbs(bo), ulbi__abs_size(bo->len));
   return a_positive ? cmp : -cmp;
 }
 ULBN_PUBLIC int ulbi_comp_limb(const ulbi_t* ao, ulbn_limb_t b) {
   const ulbn_ssize_t an = ao->len;
   if(an == 1) {
-    const ulbn_limb_t a = _ulbi_limbs(ao)[0];
+    const ulbn_limb_t a = ulbi__limbs(ao)[0];
     if(a == b) return 0;
     return a < b ? -1 : 1;
   } else if(an == 0) return -(b != 0);
@@ -6357,13 +6357,13 @@ ULBN_PUBLIC int ulbi_comp_slimb(const ulbi_t* ao, ulbn_slimb_t b) {
     an = ulbn_cast_ssize(-an);
   }
   if(an == 1) {
-    const ulbn_limb_t a = _ulbi_limbs(ao)[0];
+    const ulbn_limb_t a = ulbi__limbs(ao)[0];
     if(a == b_fix) return 0;
     return a < b_fix ? -c : c;
   } else return an <= 0 ? -c : c;
 }
 
-ULBN_PRIVATE int _ulbi_comp_ulong(const ulbn_limb_t* ap, ulbn_ssize_t an, ulbn_ulong_t b) {
+ULBN_PRIVATE int ulbi__comp_ulong(const ulbn_limb_t* ap, ulbn_ssize_t an, ulbn_ulong_t b) {
 #if ULBN_ULONG_MAX <= ULBN_LIMB_MAX
   if(an == 1) {
     const ulbn_limb_t a = ap[0];
@@ -6377,7 +6377,7 @@ ULBN_PRIVATE int _ulbi_comp_ulong(const ulbn_limb_t* ap, ulbn_ssize_t an, ulbn_u
 
   if(an < 0) return -1;
   if(b == 0) return an == 0 ? 0 : 1;
-  bits = ulbn_cast_uint(ulbn_cast_int(ULBN_ULONG_BITS) - _ulbn_clz_ulong(b));
+  bits = ulbn_cast_uint(ulbn_cast_int(ULBN_ULONG_BITS) - ulbn__clz_ulong(b));
   num = (bits - 1u) / ULBN_LIMB_BITS;
   bits = num * ULBN_LIMB_BITS;
   if(ulbn_cast_uint(an) != num + 1) return ulbn_cast_uint(an) < num + 1 ? -1 : 1;
@@ -6390,29 +6390,29 @@ ULBN_PRIVATE int _ulbi_comp_ulong(const ulbn_limb_t* ap, ulbn_ssize_t an, ulbn_u
 #endif
 }
 ULBN_PUBLIC int ulbi_comp_ulong(const ulbi_t* ao, ulbn_ulong_t b) {
-  return _ulbi_comp_ulong(_ulbi_limbs(ao), ao->len, b);
+  return ulbi__comp_ulong(ulbi__limbs(ao), ao->len, b);
 }
 ULBN_PUBLIC int ulbi_comp_slong(const ulbi_t* ao, ulbn_slong_t b) {
-  return b >= 0 ? _ulbi_comp_ulong(_ulbi_limbs(ao), ao->len, ulbn_from_pos_slong(b))
-                : -_ulbi_comp_ulong(_ulbi_limbs(ao), ulbn_cast_ssize(-ao->len), ulbn_from_neg_slong(b));
+  return b >= 0 ? ulbi__comp_ulong(ulbi__limbs(ao), ao->len, ulbn_from_pos_slong(b))
+                : -ulbi__comp_ulong(ulbi__limbs(ao), ulbn_cast_ssize(-ao->len), ulbn_from_neg_slong(b));
 }
 
 
 ULBN_PUBLIC int ulbi_eq(const ulbi_t* ao, const ulbi_t* bo) {
   if(ao->len != bo->len) return 0;
-  return ao->len >= 0 ? ulbn_cmpn(_ulbi_limbs(ao), _ulbi_limbs(bo), ulbn_cast_usize(ao->len)) == 0
-                      : ulbn_cmpn(_ulbi_limbs(ao), _ulbi_limbs(bo), ulbn_cast_usize(-ao->len)) == 0;
+  return ao->len >= 0 ? ulbn_cmpn(ulbi__limbs(ao), ulbi__limbs(bo), ulbn_cast_usize(ao->len)) == 0
+                      : ulbn_cmpn(ulbi__limbs(ao), ulbi__limbs(bo), ulbn_cast_usize(-ao->len)) == 0;
 }
 ULBN_PUBLIC int ulbi_eq_limb(const ulbi_t* ao, ulbn_limb_t b) {
-  return b ? (ao->len == 1 && _ulbi_limbs(ao)[0] == b) : (ao->len == 0);
+  return b ? (ao->len == 1 && ulbi__limbs(ao)[0] == b) : (ao->len == 0);
 }
 ULBN_PUBLIC int ulbi_eq_slimb(const ulbi_t* ao, ulbn_slimb_t b) {
   if(b == 0) return ao->len == 0;
-  else if(b > 0) return ao->len == 1 && _ulbi_limbs(ao)[0] == ulbn_from_pos_slimb(b);
-  else return ao->len == -1 && _ulbi_limbs(ao)[0] == ulbn_from_neg_slimb(b);
+  else if(b > 0) return ao->len == 1 && ulbi__limbs(ao)[0] == ulbn_from_pos_slimb(b);
+  else return ao->len == -1 && ulbi__limbs(ao)[0] == ulbn_from_neg_slimb(b);
 }
 
-ULBN_PRIVATE int _ulbi_eq_ulong(const ulbn_limb_t* ap, ulbn_ssize_t an, ulbn_ulong_t b) {
+ULBN_PRIVATE int ulbi__eq_ulong(const ulbn_limb_t* ap, ulbn_ssize_t an, ulbn_ulong_t b) {
 #if ULBN_ULONG_MAX <= ULBN_LIMB_MAX
   return b ? (an == 1 && ap[0] == b) : (an == 0);
 #else
@@ -6421,7 +6421,7 @@ ULBN_PRIVATE int _ulbi_eq_ulong(const ulbn_limb_t* ap, ulbn_ssize_t an, ulbn_ulo
   if(an < 0) return 0;
   if(b == 0) return an == 0;
 
-  bits = ulbn_cast_uint(ulbn_cast_int(ULBN_ULONG_BITS) - _ulbn_clz_ulong(b));
+  bits = ulbn_cast_uint(ulbn_cast_int(ULBN_ULONG_BITS) - ulbn__clz_ulong(b));
   num = (bits - 1u) / ULBN_LIMB_BITS;
   bits = num * ULBN_LIMB_BITS;
   if(ulbn_cast_uint(an) != num + 1) return 0;
@@ -6433,11 +6433,11 @@ ULBN_PRIVATE int _ulbi_eq_ulong(const ulbn_limb_t* ap, ulbn_ssize_t an, ulbn_ulo
 #endif
 }
 ULBN_PUBLIC int ulbi_eq_ulong(const ulbi_t* ao, ulbn_ulong_t b) {
-  return _ulbi_eq_ulong(_ulbi_limbs(ao), ao->len, b);
+  return ulbi__eq_ulong(ulbi__limbs(ao), ao->len, b);
 }
 ULBN_PUBLIC int ulbi_eq_slong(const ulbi_t* ao, ulbn_slong_t b) {
-  return b >= 0 ? _ulbi_eq_ulong(_ulbi_limbs(ao), ao->len, ulbn_from_pos_slong(b))
-                : _ulbi_eq_ulong(_ulbi_limbs(ao), ulbn_cast_ssize(-ao->len), ulbn_from_neg_slong(b));
+  return b >= 0 ? ulbi__eq_ulong(ulbi__limbs(ao), ao->len, ulbn_from_pos_slong(b))
+                : ulbi__eq_ulong(ulbi__limbs(ao), ulbn_cast_ssize(-ao->len), ulbn_from_neg_slong(b));
 }
 
 
@@ -6449,10 +6449,10 @@ ULBN_PUBLIC int ulbi_is_zero(const ulbi_t* o) {
   return o->len == 0;
 }
 ULBN_PUBLIC int ulbi_is_even(const ulbi_t* o) {
-  return o->len == 0 || (_ulbi_limbs(o)[0] & 1) == 0;
+  return o->len == 0 || (ulbi__limbs(o)[0] & 1) == 0;
 }
 ULBN_PUBLIC int ulbi_is_odd(const ulbi_t* o) {
-  return o->len != 0 && (_ulbi_limbs(o)[0] & 1) != 0;
+  return o->len != 0 && (ulbi__limbs(o)[0] & 1) != 0;
 }
 
 /********************************
@@ -6460,93 +6460,93 @@ ULBN_PUBLIC int ulbi_is_odd(const ulbi_t* o) {
  ********************************/
 
 /* ignore sign of `ao` and `bo` */
-ULBN_PRIVATE int _ulbi_add_ignore_sign(
+ULBN_PRIVATE int ulbi__add_ignore_sign(
   const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_usize_t an, const ulbi_t* bo, ulbn_usize_t bn
 ) {
   ulbn_limb_t* rp;
 
   if(an < bn) {
-    _ulbn_swap_(const ulbi_t*, ao, bo);
-    _ulbn_swap_(ulbn_usize_t, an, bn);
+    ulbn__swap_(const ulbi_t*, ao, bo);
+    ulbn__swap_(ulbn_usize_t, an, bn);
   }
-  rp = _ulbi_res(alloc, ro, an + 1);
+  rp = ulbi__res(alloc, ro, an + 1);
   ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
 
-  rp[an] = ulbn_add(rp, _ulbi_limbs(ao), an, _ulbi_limbs(bo), bn);
+  rp[an] = ulbn_add(rp, ulbi__limbs(ao), an, ulbi__limbs(bo), bn);
   an += (rp[an] != 0);
   ULBI_RETURN_IF_SSIZE_OVERFLOW(an, ULBN_ERR_EXCEED_RANGE);
   ro->len = ulbn_cast_ssize(an);
   return 0;
 }
 /* ignore sign of `ao` and `bo` */
-ULBN_PRIVATE int _ulbi_sub_ignore_sign(
+ULBN_PRIVATE int ulbi__sub_ignore_sign(
   const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_usize_t an, const ulbi_t* bo, ulbn_usize_t bn
 ) {
   ulbn_usize_t rn;
   ulbn_limb_t* rp;
-  const int cmp = ulbn_cmp(_ulbi_limbs(ao), an, _ulbi_limbs(bo), bn);
+  const int cmp = ulbn_cmp(ulbi__limbs(ao), an, ulbi__limbs(bo), bn);
   if(cmp == 0) {
-    _ulbi_set_zero(ro);
+    ulbi__set_zero(ro);
     return 0;
   }
 
-  rn = _ulbn_max_(an, bn);
-  rp = _ulbi_res(alloc, ro, rn);
+  rn = ulbn__max_(an, bn);
+  rp = ulbi__res(alloc, ro, rn);
   ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
   if(cmp > 0) {
-    ulbn_sub(rp, _ulbi_limbs(ao), an, _ulbi_limbs(bo), bn);
+    ulbn_sub(rp, ulbi__limbs(ao), an, ulbi__limbs(bo), bn);
     ro->len = ulbn_cast_ssize(ulbn_rnorm(rp, rn));
   } else {
-    ulbn_sub(rp, _ulbi_limbs(bo), bn, _ulbi_limbs(ao), an);
+    ulbn_sub(rp, ulbi__limbs(bo), bn, ulbi__limbs(ao), an);
     ro->len = ulbn_cast_ssize(-ulbn_cast_ssize(ulbn_rnorm(rp, rn)));
   }
   return 0;
 }
 ULBN_PUBLIC int ulbi_add(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, const ulbi_t* bo) {
-  const ulbn_usize_t an = _ulbi_abs_size(ao->len), bn = _ulbi_abs_size(bo->len);
+  const ulbn_usize_t an = ulbi__abs_size(ao->len), bn = ulbi__abs_size(bo->len);
   const int positive = (ao->len >= 0);
   int err;
-  if(_ulbi_same_sign(ao->len, bo->len)) err = _ulbi_add_ignore_sign(alloc, ro, ao, an, bo, bn);
-  else err = _ulbi_sub_ignore_sign(alloc, ro, ao, an, bo, bn);
-  ro->len = _ulbi_make_ssize(positive, ro->len);
+  if(ulbi__same_sign(ao->len, bo->len)) err = ulbi__add_ignore_sign(alloc, ro, ao, an, bo, bn);
+  else err = ulbi__sub_ignore_sign(alloc, ro, ao, an, bo, bn);
+  ro->len = ulbi__make_ssize(positive, ro->len);
   return err;
 }
 ULBN_PUBLIC int ulbi_sub(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, const ulbi_t* bo) {
-  const ulbn_usize_t an = _ulbi_abs_size(ao->len), bn = _ulbi_abs_size(bo->len);
+  const ulbn_usize_t an = ulbi__abs_size(ao->len), bn = ulbi__abs_size(bo->len);
   const int positive = (ao->len >= 0);
   int err;
-  if(_ulbi_same_sign(ao->len, bo->len)) err = _ulbi_sub_ignore_sign(alloc, ro, ao, an, bo, bn);
-  else err = _ulbi_add_ignore_sign(alloc, ro, ao, an, bo, bn);
-  ro->len = _ulbi_make_ssize(positive, ro->len);
+  if(ulbi__same_sign(ao->len, bo->len)) err = ulbi__sub_ignore_sign(alloc, ro, ao, an, bo, bn);
+  else err = ulbi__add_ignore_sign(alloc, ro, ao, an, bo, bn);
+  ro->len = ulbi__make_ssize(positive, ro->len);
   return err;
 }
 
-ULBN_PRIVATE int _ulbi_add_limb_ignore_sign(
+ULBN_PRIVATE int ulbi__add_limb_ignore_sign(
   const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_usize_t an, ulbn_limb_t b
 ) {
   ulbn_limb_t* rp;
 
-  rp = _ulbi_res(alloc, ro, an + 1);
+  rp = ulbi__res(alloc, ro, an + 1);
   ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
 
-  rp[an] = ulbn_add1(rp, _ulbi_limbs(ao), an, b);
+  rp[an] = ulbn_add1(rp, ulbi__limbs(ao), an, b);
   an += (rp[an] != 0);
   ULBI_RETURN_IF_SSIZE_OVERFLOW(an, ULBN_ERR_EXCEED_RANGE);
   ro->len = ulbn_cast_ssize(an);
   return 0;
 }
-ULBN_PRIVATE int _ulbi_sub_limb_ignore_sign(
+ULBN_PRIVATE int ulbi__sub_limb_ignore_sign(
   const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_usize_t an, ulbn_limb_t b
 ) {
   const ulbn_limb_t* ap;
   ulbn_limb_t* rp;
 
-  rp = _ulbi_res(alloc, ro, an);
+  rp = ulbi__res(alloc, ro, an);
   ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
 
-  ap = _ulbi_limbs(ao);
+  ap = ulbi__limbs(ao);
   if(an >= 2) {
-    ulbn_sub1(rp, _ulbi_limbs(ao), an, b);
+    ulbn_sub1(rp, ulbi__limbs(ao), an, b);
     ro->len = ulbn_cast_ssize(ulbn_rnorm(rp, an));
   } else if(an == 1) {
     if(ap[0] >= b) {
@@ -6565,25 +6565,25 @@ ULBN_PRIVATE int _ulbi_sub_limb_ignore_sign(
 ULBN_PUBLIC int ulbi_add_limb(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_limb_t b) {
   const int positive = (ao->len >= 0);
   int err;
-  if(ao->len >= 0) err = _ulbi_add_limb_ignore_sign(alloc, ro, ao, ulbn_cast_usize(ao->len), b);
-  else err = _ulbi_sub_limb_ignore_sign(alloc, ro, ao, ulbn_cast_usize(-ao->len), b);
-  ro->len = _ulbi_make_ssize(positive, ro->len);
+  if(ao->len >= 0) err = ulbi__add_limb_ignore_sign(alloc, ro, ao, ulbn_cast_usize(ao->len), b);
+  else err = ulbi__sub_limb_ignore_sign(alloc, ro, ao, ulbn_cast_usize(-ao->len), b);
+  ro->len = ulbi__make_ssize(positive, ro->len);
   return err;
 }
 ULBN_PUBLIC int ulbi_sub_limb(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_limb_t b) {
   const int positive = (ao->len >= 0);
   int err;
-  if(ao->len >= 0) err = _ulbi_sub_limb_ignore_sign(alloc, ro, ao, ulbn_cast_usize(ao->len), b);
-  else err = _ulbi_add_limb_ignore_sign(alloc, ro, ao, ulbn_cast_usize(-ao->len), b);
-  ro->len = _ulbi_make_ssize(positive, ro->len);
+  if(ao->len >= 0) err = ulbi__sub_limb_ignore_sign(alloc, ro, ao, ulbn_cast_usize(ao->len), b);
+  else err = ulbi__add_limb_ignore_sign(alloc, ro, ao, ulbn_cast_usize(-ao->len), b);
+  ro->len = ulbi__make_ssize(positive, ro->len);
   return err;
 }
 ULBN_PUBLIC int ulbi_limb_sub(const ulbn_alloc_t* alloc, ulbi_t* ro, ulbn_limb_t a, const ulbi_t* bo) {
   int err;
   if(bo->len >= 0) {
-    err = _ulbi_sub_limb_ignore_sign(alloc, ro, bo, ulbn_cast_usize(bo->len), a);
+    err = ulbi__sub_limb_ignore_sign(alloc, ro, bo, ulbn_cast_usize(bo->len), a);
     ro->len = ulbn_cast_ssize(-ro->len);
-  } else err = _ulbi_add_limb_ignore_sign(alloc, ro, bo, ulbn_cast_usize(-bo->len), a);
+  } else err = ulbi__add_limb_ignore_sign(alloc, ro, bo, ulbn_cast_usize(-bo->len), a);
   return err;
 }
 ULBN_PUBLIC int ulbi_add_slimb(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_slimb_t b) {
@@ -6610,19 +6610,19 @@ ULBN_PUBLIC int ulbi_slimb_sub(const ulbn_alloc_t* alloc, ulbi_t* ro, ulbn_slimb
 
 ULBN_PUBLIC int ulbi_mul_limb(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_limb_t b) {
   const int positive = (ao->len >= 0);
-  ulbn_usize_t an = _ulbi_abs_size(ao->len);
+  ulbn_usize_t an = ulbi__abs_size(ao->len);
   ulbn_limb_t* rp;
 
   if(ul_unlikely(ao->len == 0 || b == 0)) {
-    _ulbi_set_zero(ro);
+    ulbi__set_zero(ro);
     return 0;
   }
-  rp = _ulbi_res(alloc, ro, an + 1);
+  rp = ulbi__res(alloc, ro, an + 1);
   ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
-  rp[an] = ulbn_mul1(rp, _ulbi_limbs(ao), an, b);
+  rp[an] = ulbn_mul1(rp, ulbi__limbs(ao), an, b);
   an += (rp[an] != 0);
   ULBI_RETURN_IF_SSIZE_OVERFLOW(an, ULBN_ERR_EXCEED_RANGE);
-  ro->len = _ulbi_make_ssize(positive, an);
+  ro->len = ulbi__make_ssize(positive, an);
   return 0;
 }
 ULBN_PUBLIC int ulbi_mul_slimb(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_slimb_t b) {
@@ -6635,28 +6635,28 @@ ULBN_PUBLIC int ulbi_mul_slimb(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi
   }
 }
 ULBN_PUBLIC int ulbi_mul(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, const ulbi_t* bo) {
-  const int positive = _ulbi_same_sign(ao->len, bo->len);
+  const int positive = ulbi__same_sign(ao->len, bo->len);
   int err;
-  ulbn_usize_t an = _ulbi_abs_size(ao->len), bn = _ulbi_abs_size(bo->len);
+  ulbn_usize_t an = ulbi__abs_size(ao->len), bn = ulbi__abs_size(bo->len);
   ulbn_limb_t* rp;
   ulbn_usize_t rn;
 
   if(ul_unlikely(an == 0 || bn == 0)) {
-    _ulbi_set_zero(ro);
+    ulbi__set_zero(ro);
     return 0;
   }
   if(an < bn) {
-    _ulbn_swap_(const ulbi_t*, ao, bo);
-    _ulbn_swap_(ulbn_usize_t, an, bn);
+    ulbn__swap_(const ulbi_t*, ao, bo);
+    ulbn__swap_(ulbn_usize_t, an, bn);
   }
   rn = an + bn;
-  rp = _ulbi_res(alloc, ro, rn);
+  rp = ulbi__res(alloc, ro, rn);
   ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
-  err = ulbn_mul_guard(alloc, rp, _ulbi_limbs(ao), an, _ulbi_limbs(bo), bn);
+  err = ulbn_mul_guard(alloc, rp, ulbi__limbs(ao), an, ulbi__limbs(bo), bn);
   ULBN_RETURN_IF_ALLOC_COND(err < 0, err);
   rn -= (rp[rn - 1] == 0);
   ULBI_RETURN_IF_SSIZE_OVERFLOW(rn, ULBN_ERR_EXCEED_RANGE);
-  ro->len = _ulbi_make_ssize(positive, rn);
+  ro->len = ulbi__make_ssize(positive, rn);
   return 0;
 }
 
@@ -6664,7 +6664,7 @@ ULBN_PUBLIC int ulbi_mul(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
  * <ulbi> Division *
  *******************/
 
-ULBN_PRIVATE int _ulbi_divmod(
+ULBN_PRIVATE int ulbi__divmod(
   const ulbn_alloc_t* alloc, ulbi_t* qo, ulbi_t* ro, /* */
   const ulbi_t* ao, ulbn_usize_t an, int a_positive, /* */
   const ulbi_t* bo, ulbn_usize_t bn, int b_positive  /* */
@@ -6676,7 +6676,7 @@ ULBN_PRIVATE int _ulbi_divmod(
   ulbn_assert(bn > 0);
 
   if(an < bn) {
-    _ulbi_may_set_zero(qo);
+    ulbi__may_set_zero(qo);
     if(ro) {
       err = ulbi_set_copy(alloc, ro, ao);
       ULBN_RETURN_IF_ALLOC_COND(err, err);
@@ -6686,37 +6686,37 @@ ULBN_PRIVATE int _ulbi_divmod(
   if(ul_unlikely(qo == ro)) qo = ul_nullptr;
 
   if(qo) {
-    qp = _ulbi_res(alloc, qo, an - bn + 1);
+    qp = ulbi__res(alloc, qo, an - bn + 1);
     ULBN_RETURN_IF_ALLOC_FAILED(qp, ULBN_ERR_NOMEM);
   }
   if(ro) {
-    rp = _ulbi_res(alloc, ro, bn);
+    rp = ulbi__res(alloc, ro, bn);
     ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
   }
 
-  err = ulbn_divmod_guard(alloc, qp, rp, _ulbi_limbs(ao), an, _ulbi_limbs(bo), bn);
+  err = ulbn_divmod_guard(alloc, qp, rp, ulbi__limbs(ao), an, ulbi__limbs(bo), bn);
   ULBN_RETURN_IF_ALLOC_COND(err < 0, err);
   if(qo) {
     qo->len = ulbn_cast_ssize(ulbn_rnorm(qp, an - bn + 1));
-    qo->len = _ulbi_make_ssize(positive, qo->len);
+    qo->len = ulbi__make_ssize(positive, qo->len);
   }
   if(ro) {
     ro->len = ulbn_cast_ssize(ulbn_rnorm(rp, bn));
-    ro->len = _ulbi_make_ssize(a_positive, ro->len);
+    ro->len = ulbi__make_ssize(a_positive, ro->len);
   }
   return err;
 }
 ULBN_PUBLIC int ulbi_divmod(const ulbn_alloc_t* alloc, ulbi_t* qo, ulbi_t* ro, const ulbi_t* ao, const ulbi_t* bo) {
   if(ul_unlikely(bo->len == 0)) {
-    _ulbi_may_set_zero(qo);
-    _ulbi_may_set_zero(ro);
+    ulbi__may_set_zero(qo);
+    ulbi__may_set_zero(ro);
     return ULBN_ERR_DIV_BY_ZERO;
   }
 
-  return _ulbi_divmod(
+  return ulbi__divmod(
     alloc, qo, ro,                             /* */
-    ao, _ulbi_abs_size(ao->len), ao->len >= 0, /* */
-    bo, _ulbi_abs_size(bo->len), bo->len >= 0  /* */
+    ao, ulbi__abs_size(ao->len), ao->len >= 0, /* */
+    bo, ulbi__abs_size(bo->len), bo->len >= 0  /* */
   );
 }
 ULBN_PUBLIC int ulbi_divmod_ex(
@@ -6727,28 +6727,28 @@ ULBN_PUBLIC int ulbi_divmod_ex(
 
   if(round_mode == ULBN_ROUND_DOWN) return ulbi_divmod(alloc, qo, ro, ao, bo);
   if(ul_unlikely(round_mode < ULBN_ROUND_DOWN || round_mode > ULBN_ROUND_FAITHFUL)) {
-    _ulbi_may_set_zero(qo);
-    _ulbi_may_set_zero(ro);
+    ulbi__may_set_zero(qo);
+    ulbi__may_set_zero(ro);
     return ULBN_ERR_BAD_ARGUMENT;
   }
   if(ul_unlikely(bo->len == 0)) {
-    _ulbi_may_set_zero(qo);
-    _ulbi_may_set_zero(ro);
+    ulbi__may_set_zero(qo);
+    ulbi__may_set_zero(ro);
     return ULBN_ERR_DIV_BY_ZERO;
   }
 
   /* use `tqo` and `tro` to avoid `qo==bo` or `ro==bo` */
-  err = _ulbi_divmod(
+  err = ulbi__divmod(
     alloc, &tqo, &tro,                         /* */
-    ao, _ulbi_abs_size(ao->len), ao->len >= 0, /* */
-    bo, _ulbi_abs_size(bo->len), bo->len >= 0  /* */
+    ao, ulbi__abs_size(ao->len), ao->len >= 0, /* */
+    bo, ulbi__abs_size(bo->len), bo->len >= 0  /* */
   );
   ULBN_DO_IF_ALLOC_COND(err < 0, goto cleanup;);
   if(tro.len == 0) goto do_op;
   if(round_mode == ULBN_ROUND_FAITHFUL) goto do_op; /* `ULBN_ROUND_DOWN` is fastest */
 
   if(round_mode > ULBN_ROUND_CEILING)
-    switch(ulbn_check_round(_ulbi_limbs(&tro), _ulbi_abs_size(tro.len), _ulbi_limbs(bo), _ulbi_abs_size(bo->len))) {
+    switch(ulbn_check_round(ulbi__limbs(&tro), ulbi__abs_size(tro.len), ulbi__limbs(bo), ulbi__abs_size(bo->len))) {
     case -1:
       round_mode = ULBN_ROUND_DOWN;
       break;
@@ -6759,7 +6759,7 @@ ULBN_PUBLIC int ulbi_divmod_ex(
       round_mode = ulbn_adjust_half_round(round_mode, ulbi_is_even(&tqo));
     }
 
-  op = ulbn_round_direction(round_mode, _ulbi_same_sign(ao->len, bo->len));
+  op = ulbn_round_direction(round_mode, ulbi__same_sign(ao->len, bo->len));
 do_op:
   if(qo) {
     if(op == 0) ulbi_swap(qo, &tqo);
@@ -6783,7 +6783,7 @@ cleanup:
 
 
 /* `r` is not fixed */
-ULBN_PRIVATE int _ulbi_divmod_limb(
+ULBN_PRIVATE int ulbi__divmod_limb(
   const ulbn_alloc_t* alloc, ulbi_t* qo, ulbn_limb_t* ro,                    /* */
   const ulbn_limb_t* ap, ulbn_usize_t an, int keep_q_positive, ulbn_limb_t b /* */
 ) {
@@ -6795,7 +6795,7 @@ ULBN_PRIVATE int _ulbi_divmod_limb(
   ulbn_assert(ro != ul_nullptr);
 
   if(qo) {
-    qp = _ulbi_res(alloc, qo, an);
+    qp = ulbi__res(alloc, qo, an);
     ULBN_RETURN_IF_ALLOC_FAILED(qp, ULBN_ERR_NOMEM);
   }
 
@@ -6808,7 +6808,7 @@ ULBN_PRIVATE int _ulbi_divmod_limb(
   ULBN_RETURN_IF_ALLOC_COND(err < 0, err);
   if(qo) {
     qo->len = ulbn_cast_ssize(ulbn_rnorm(qp, an));
-    qo->len = _ulbi_make_ssize(keep_q_positive, qo->len);
+    qo->len = ulbi__make_ssize(keep_q_positive, qo->len);
   }
   return err;
 }
@@ -6816,22 +6816,22 @@ ULBN_PUBLIC int ulbi_divmod_limb(
   const ulbn_alloc_t* alloc, ulbi_t* qo, ulbn_limb_t* ro, const ulbi_t* ao, ulbn_limb_t b
 ) {
   const int positive = (ao->len >= 0);
-  const ulbn_usize_t an = _ulbi_abs_size(ao->len);
+  const ulbn_usize_t an = ulbi__abs_size(ao->len);
   ulbn_limb_t tr;
   int err;
 
   if(ul_unlikely(b == 0)) {
-    _ulbi_may_set_zero(qo);
+    ulbi__may_set_zero(qo);
     if(ro) *ro = 0;
     return ULBN_ERR_DIV_BY_ZERO;
   }
   if(ul_unlikely(an == 0)) {
-    _ulbi_may_set_zero(qo);
+    ulbi__may_set_zero(qo);
     if(ro) *ro = 0;
     return 0;
   }
 
-  err = _ulbi_divmod_limb(alloc, qo, &tr, _ulbi_limbs(ao), an, positive, b);
+  err = ulbi__divmod_limb(alloc, qo, &tr, ulbi__limbs(ao), an, positive, b);
   ULBN_RETURN_IF_ALLOC_COND(err < 0, err);
   ulbn_assert(err == 0);
 
@@ -6853,23 +6853,23 @@ ULBN_PUBLIC int ulbi_divmod_limb_ex(
   int err, op = 0;
 
   if(ul_unlikely(round_mode < ULBN_ROUND_DOWN || round_mode > ULBN_ROUND_FAITHFUL)) {
-    _ulbi_may_set_zero(qo);
+    ulbi__may_set_zero(qo);
     if(ro) *ro = 0;
     return ULBN_ERR_BAD_ARGUMENT;
   }
   if(ul_unlikely(b == 0)) {
-    _ulbi_may_set_zero(qo);
+    ulbi__may_set_zero(qo);
     if(ro) *ro = 0;
     return ULBN_ERR_DIV_BY_ZERO;
   }
   if(ul_unlikely(ao->len == 0)) {
-    _ulbi_may_set_zero(qo);
+    ulbi__may_set_zero(qo);
     if(ro) *ro = 0;
     return 0;
   }
 
   if(qo == ul_nullptr) qo = &tqo;
-  err = _ulbi_divmod_limb(alloc, qo, &r, _ulbi_limbs(ao), _ulbi_abs_size(ao->len), a_positive, b);
+  err = ulbi__divmod_limb(alloc, qo, &r, ulbi__limbs(ao), ulbi__abs_size(ao->len), a_positive, b);
   ULBN_DO_IF_ALLOC_COND(err < 0, goto cleanup;);
   if(r == 0) {
     if(ro) *ro = 0;
@@ -6923,22 +6923,22 @@ ULBN_PUBLIC int ulbi_divmod_slimb(
 ) {
   const int positive = (ao->len >= 0) == (_b >= 0), a_positive = ao->len >= 0;
   int err = 0;
-  const ulbn_usize_t an = _ulbi_abs_size(ao->len);
+  const ulbn_usize_t an = ulbi__abs_size(ao->len);
   const ulbn_limb_t b = _b >= 0 ? ulbn_from_pos_slimb(_b) : ulbn_from_neg_slimb(_b);
   ulbn_limb_t r;
 
   if(ul_unlikely(b == 0)) {
-    _ulbi_may_set_zero(qo);
+    ulbi__may_set_zero(qo);
     if(ro) *ro = 0;
     return ULBN_ERR_DIV_BY_ZERO;
   }
   if(ul_unlikely(ao->len == 0)) {
-    _ulbi_may_set_zero(qo);
+    ulbi__may_set_zero(qo);
     if(ro) *ro = 0;
     return 0;
   }
 
-  err = _ulbi_divmod_limb(alloc, qo, &r, _ulbi_limbs(ao), an, positive, b);
+  err = ulbi__divmod_limb(alloc, qo, &r, ulbi__limbs(ao), an, positive, b);
   ULBN_RETURN_IF_ALLOC_COND(err < 0, err);
 
   if(ro) {
@@ -6957,30 +6957,30 @@ ULBN_PUBLIC int ulbi_divmod_slimb_ex(
   const ulbi_t* ao, ulbn_slimb_t _b, enum ULBN_ROUND_ENUM round_mode /* */
 ) {
   const int positive = (ao->len >= 0) == (_b >= 0), a_positive = ao->len >= 0;
-  const ulbn_usize_t an = _ulbi_abs_size(ao->len);
+  const ulbn_usize_t an = ulbi__abs_size(ao->len);
   const ulbn_limb_t b = _b >= 0 ? ulbn_from_pos_slimb(_b) : ulbn_from_neg_slimb(_b);
   ulbn_limb_t r;
   ulbi_t tqo = ULBI_INIT;
   int op = 0, err = 0;
 
   if(ul_unlikely(round_mode < ULBN_ROUND_DOWN || round_mode > ULBN_ROUND_FAITHFUL)) {
-    _ulbi_may_set_zero(qo);
+    ulbi__may_set_zero(qo);
     if(ro) *ro = 0;
     return ULBN_ERR_BAD_ARGUMENT;
   }
   if(ul_unlikely(b == 0)) {
-    _ulbi_may_set_zero(qo);
+    ulbi__may_set_zero(qo);
     if(ro) *ro = 0;
     return ULBN_ERR_DIV_BY_ZERO;
   }
   if(ul_unlikely(ao->len == 0)) {
-    _ulbi_may_set_zero(qo);
+    ulbi__may_set_zero(qo);
     if(ro) *ro = 0;
     return 0;
   }
 
   if(qo == ul_nullptr) qo = &tqo;
-  err = _ulbi_divmod_limb(alloc, qo, &r, _ulbi_limbs(ao), an, positive, b);
+  err = ulbi__divmod_limb(alloc, qo, &r, ulbi__limbs(ao), an, positive, b);
   ULBN_RETURN_IF_ALLOC_COND(err < 0, err);
   if(r == 0) {
     if(ro) *ro = 0;
@@ -7029,31 +7029,31 @@ cleanup:
  ****************************/
 
 ULBN_PUBLIC int ulbi_and(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, const ulbi_t* bo) {
-  ulbn_usize_t an = _ulbi_abs_size(ao->len), bn = _ulbi_abs_size(bo->len);
+  ulbn_usize_t an = ulbi__abs_size(ao->len), bn = ulbi__abs_size(bo->len);
   const ulbn_limb_t *ap, *bp;
   ulbn_limb_t* rp;
 
   if(an < bn) {
-    _ulbn_swap_(const ulbi_t*, ao, bo);
-    _ulbn_swap_(ulbn_usize_t, an, bn);
+    ulbn__swap_(const ulbi_t*, ao, bo);
+    ulbn__swap_(ulbn_usize_t, an, bn);
   }
 
   if(ul_likely(ao->len >= 0)) {
     if(ul_likely(bo->len >= 0)) {
-      rp = _ulbi_res(alloc, ro, bn);
+      rp = ulbi__res(alloc, ro, bn);
       ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
-      ulbn_and_nocy(rp, _ulbi_limbs(ao), _ulbi_limbs(bo), 0, bn);
+      ulbn_and_nocy(rp, ulbi__limbs(ao), ulbi__limbs(bo), 0, bn);
       ro->len = ulbn_cast_ssize(ulbn_rnorm(rp, bn));
     } else {
-      const ulbn_usize_t sep = ulbn_fnorm(_ulbi_limbs(bo), bn);
+      const ulbn_usize_t sep = ulbn_fnorm(ulbi__limbs(bo), bn);
       ulbn_assert(sep < bn);
-      rp = _ulbi_res(alloc, ro, an);
+      rp = ulbi__res(alloc, ro, an);
       ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
-      ap = _ulbi_limbs(ao);
-      bp = _ulbi_limbs(bo);
+      ap = ulbi__limbs(ao);
+      bp = ulbi__limbs(bo);
 
       ulbn_fill0(rp, sep);
-      rp[sep] = ulbn_cast_limb(ap[sep] & _ulbn_neg_(bp[sep]));
+      rp[sep] = ulbn_cast_limb(ap[sep] & ulbn__neg_(bp[sep]));
       ulbn_and_nocy(rp + sep + 1, ap + sep + 1, bp + sep + 1, ULBN_LIMB_MAX, bn - sep - 1);
       ulbn_maycopy(rp + bn, ap + bn, an - bn);
       ro->len = ulbn_cast_ssize(ulbn_rnorm(rp, an));
@@ -7062,25 +7062,25 @@ ULBN_PUBLIC int ulbi_and(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
   }
 
   if(bo->len >= 0) {
-    const ulbn_usize_t sep = ulbn_fnorm(_ulbi_limbs(ao), an);
+    const ulbn_usize_t sep = ulbn_fnorm(ulbi__limbs(ao), an);
     ulbn_assert(sep < an);
     if(sep > bn) {
       ro->len = 0;
     } else {
-      rp = _ulbi_res(alloc, ro, bn);
+      rp = ulbi__res(alloc, ro, bn);
       ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
-      ap = _ulbi_limbs(ao);
-      bp = _ulbi_limbs(bo);
+      ap = ulbi__limbs(ao);
+      bp = ulbi__limbs(bo);
 
       ulbn_fill0(rp, sep);
-      rp[sep] = ulbn_cast_limb(_ulbn_neg_(ap[sep]) & bp[sep]);
+      rp[sep] = ulbn_cast_limb(ulbn__neg_(ap[sep]) & bp[sep]);
       if(sep < bn) ulbn_and_nocy(rp + sep + 1, bp + sep + 1, ap + sep + 1, ULBN_LIMB_MAX, bn - sep - 1);
       ro->len = ulbn_cast_ssize(ulbn_rnorm(rp, bn));
     }
   } else {
-    rp = _ulbi_res(alloc, ro, an + 1);
+    rp = ulbi__res(alloc, ro, an + 1);
     ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
-    rp[an] = ulbn_and(rp, 1, _ulbi_limbs(ao), an, 1, _ulbi_limbs(bo), bn, 1);
+    rp[an] = ulbn_and(rp, 1, ulbi__limbs(ao), an, 1, ulbi__limbs(bo), bn, 1);
     an = ulbn_rnorm(rp, an + 1);
     ULBI_RETURN_IF_SSIZE_OVERFLOW(an, ULBN_ERR_EXCEED_RANGE);
     ro->len = ulbn_cast_ssize(-ulbn_cast_ssize(an));
@@ -7088,27 +7088,27 @@ ULBN_PUBLIC int ulbi_and(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
   return 0;
 }
 ULBN_PUBLIC int ulbi_or(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, const ulbi_t* bo) {
-  ulbn_usize_t an = _ulbi_abs_size(ao->len), bn = _ulbi_abs_size(bo->len);
+  ulbn_usize_t an = ulbi__abs_size(ao->len), bn = ulbi__abs_size(bo->len);
   ulbn_limb_t* rp;
 
   if(an < bn) {
-    _ulbn_swap_(const ulbi_t*, ao, bo);
-    _ulbn_swap_(ulbn_usize_t, an, bn);
+    ulbn__swap_(const ulbi_t*, ao, bo);
+    ulbn__swap_(ulbn_usize_t, an, bn);
   }
 
   if(ul_likely(ao->len >= 0 && bo->len >= 0)) {
     const ulbn_limb_t *ap, *bp;
-    rp = _ulbi_res(alloc, ro, an);
+    rp = ulbi__res(alloc, ro, an);
     ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
-    ap = _ulbi_limbs(ao);
-    bp = _ulbi_limbs(bo);
+    ap = ulbi__limbs(ao);
+    bp = ulbi__limbs(bo);
     ulbn_or_nocy(rp, ap, bp, 0, bn);
     ulbn_maycopy(rp + bn, ap + bn, an - bn);
     ro->len = ulbn_cast_ssize(an);
   } else {
-    rp = _ulbi_res(alloc, ro, an + 1);
+    rp = ulbi__res(alloc, ro, an + 1);
     ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
-    rp[an] = ulbn_or(rp, 1, _ulbi_limbs(ao), an, ao->len < 0, _ulbi_limbs(bo), bn, bo->len < 0);
+    rp[an] = ulbn_or(rp, 1, ulbi__limbs(ao), an, ao->len < 0, ulbi__limbs(bo), bn, bo->len < 0);
     an = ulbn_rnorm(rp, an + 1);
     ULBI_RETURN_IF_SSIZE_OVERFLOW(an, ULBN_ERR_EXCEED_RANGE);
     ro->len = ulbn_cast_ssize(-ulbn_cast_ssize(an));
@@ -7117,49 +7117,49 @@ ULBN_PUBLIC int ulbi_or(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao,
 }
 ULBN_PUBLIC int ulbi_xor(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, const ulbi_t* bo) {
   ulbn_limb_t a_cy, b_cy;
-  ulbn_usize_t an = _ulbi_abs_size(ao->len), bn = _ulbi_abs_size(bo->len);
+  ulbn_usize_t an = ulbi__abs_size(ao->len), bn = ulbi__abs_size(bo->len);
   const ulbn_limb_t *ap, *bp;
   ulbn_limb_t* rp;
 
   if(an < bn) {
-    _ulbn_swap_(const ulbi_t*, ao, bo);
-    _ulbn_swap_(ulbn_usize_t, an, bn);
+    ulbn__swap_(const ulbi_t*, ao, bo);
+    ulbn__swap_(ulbn_usize_t, an, bn);
   }
   a_cy = ao->len < 0;
   b_cy = bo->len < 0;
 
   if(ul_likely(!a_cy && !b_cy)) {
-    rp = _ulbi_res(alloc, ro, an);
+    rp = ulbi__res(alloc, ro, an);
     ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
-    ap = _ulbi_limbs(ao);
-    bp = _ulbi_limbs(bo);
+    ap = ulbi__limbs(ao);
+    bp = ulbi__limbs(bo);
     ulbn_xor_nocy(rp, ap, bp, 0, bn);
     ulbn_maycopy(rp + bn, ap + bn, an - bn);
     ro->len = ulbn_cast_ssize(ulbn_rnorm(rp, an));
   } else {
     const ulbn_limb_t r_cy = ulbn_cast_limb(a_cy ^ b_cy);
-    rp = _ulbi_res(alloc, ro, an + 1);
+    rp = ulbi__res(alloc, ro, an + 1);
     ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
-    rp[an] = ulbn_xor(rp, r_cy, _ulbi_limbs(ao), an, a_cy, _ulbi_limbs(bo), bn, b_cy);
+    rp[an] = ulbn_xor(rp, r_cy, ulbi__limbs(ao), an, a_cy, ulbi__limbs(bo), bn, b_cy);
     an = ulbn_rnorm(rp, an + 1);
     ULBI_RETURN_IF_SSIZE_OVERFLOW(an, ULBN_ERR_EXCEED_RANGE);
-    ro->len = _ulbi_make_ssize(!r_cy, an);
+    ro->len = ulbi__make_ssize(!r_cy, an);
   }
   return 0;
 }
 ULBN_PUBLIC int ulbi_com(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao) {
-  ulbn_usize_t an = _ulbi_abs_size(ao->len);
+  ulbn_usize_t an = ulbi__abs_size(ao->len);
   ulbn_limb_t* rp;
 
-  rp = _ulbi_res(alloc, ro, an + (ao->len >= 0));
+  rp = ulbi__res(alloc, ro, an + (ao->len >= 0));
   ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
   if(ao->len >= 0) {
-    rp[an] = ulbn_add1(rp, _ulbi_limbs(ao), an, 1);
+    rp[an] = ulbn_add1(rp, ulbi__limbs(ao), an, 1);
     an += (rp[an] != 0);
     ULBI_RETURN_IF_SSIZE_OVERFLOW(an, ULBN_ERR_EXCEED_RANGE);
     ro->len = ulbn_cast_ssize(-ulbn_cast_ssize(an));
   } else {
-    ulbn_sub1(rp, _ulbi_limbs(ao), an, 1);
+    ulbn_sub1(rp, ulbi__limbs(ao), an, 1);
     an = ulbn_rnorm(rp, an);
     ro->len = ulbn_cast_ssize(an);
   }
@@ -7167,16 +7167,16 @@ ULBN_PUBLIC int ulbi_com(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
 }
 
 
-ul_static_assert(ULBN_LIMB_BITS < _ULBN_LIMB_SIGNBIT, "ulbn_usize_t is too large");
-ULBN_PRIVATE int _ulbi_sal(
+ul_static_assert(ULBN_LIMB_BITS < ULBN__LIMB_SIGNBIT, "ulbn_usize_t is too large");
+ULBN_PRIVATE int ulbi__sal(
   const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, const ulbn_usize_t idx, const int shift
 ) {
-  const ulbn_usize_t an = _ulbi_abs_size(ao->len);
+  const ulbn_usize_t an = ulbi__abs_size(ao->len);
   ulbn_usize_t rn;
   ulbn_limb_t* rp;
 
   if(an == 0) {
-    _ulbi_set_zero(ro);
+    ulbi__set_zero(ro);
     return 0;
   }
   rn = an + idx;
@@ -7184,36 +7184,36 @@ ULBN_PRIVATE int _ulbi_sal(
   if(shift) {
     ULBI_RETURN_IF_SSIZE_COND(rn > ULBN_USIZE_LIMIT - 1, ULBN_ERR_EXCEED_RANGE);
     ++rn;
-    rp = _ulbi_res(alloc, ro, rn);
-    rp[rn - 1] = ulbn_shl(rp + idx, _ulbi_limbs(ao), an, shift);
+    rp = ulbi__res(alloc, ro, rn);
+    rp[rn - 1] = ulbn_shl(rp + idx, ulbi__limbs(ao), an, shift);
   } else {
-    rp = _ulbi_res(alloc, ro, rn);
-    ulbn_rcopy(rp + idx, _ulbi_limbs(ao), an);
+    rp = ulbi__res(alloc, ro, rn);
+    ulbn_rcopy(rp + idx, ulbi__limbs(ao), an);
   }
 
   ulbn_fill0(rp, idx);
   rn = ulbn_rnorm(rp, rn);
   ULBI_RETURN_IF_SSIZE_OVERFLOW(rn, ULBN_ERR_EXCEED_RANGE);
-  ro->len = _ulbi_make_ssize(ao->len >= 0, rn);
+  ro->len = ulbi__make_ssize(ao->len >= 0, rn);
   return 0;
 }
-ULBN_PRIVATE int _ulbi_sar(
+ULBN_PRIVATE int ulbi__sar(
   const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, const ulbn_usize_t idx, const int shift
 ) {
   const int a_neg = ao->len < 0;
-  const ulbn_usize_t an = _ulbi_abs_size(ao->len);
+  const ulbn_usize_t an = ulbi__abs_size(ao->len);
   ulbn_usize_t rn;
   ulbn_limb_t cy = 0;
   ulbn_limb_t* rp;
   const ulbn_limb_t* ap;
 
   if(an == 0) {
-    _ulbi_set_zero(ro);
+    ulbi__set_zero(ro);
     return 0;
   }
   if(an <= idx) {
     if(a_neg) {
-      rp = _ulbi_res(alloc, ro, 1u);
+      rp = ulbi__res(alloc, ro, 1u);
       ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
       rp[0] = 1;
     }
@@ -7222,9 +7222,9 @@ ULBN_PRIVATE int _ulbi_sar(
   }
 
   rn = an - idx;
-  rp = _ulbi_res(alloc, ro, rn + ulbn_cast_uint(a_neg));
+  rp = ulbi__res(alloc, ro, rn + ulbn_cast_uint(a_neg));
   ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
-  ap = _ulbi_limbs(ao);
+  ap = ulbi__limbs(ao);
 
   /* When right-shifting a negative number, we need to check if the bits being shifted out are non-zero.
     If any non-zero bits exist, we need to add 1. */
@@ -7235,7 +7235,7 @@ ULBN_PRIVATE int _ulbi_sar(
 
   if(a_neg && cy) ulbn_add1(rp, rp, rn, 1);
   rn = ulbn_rnorm(rp, rn);
-  ro->len = _ulbi_make_ssize(!a_neg, rn);
+  ro->len = ulbi__make_ssize(!a_neg, rn);
   return 0;
 }
 
@@ -7243,12 +7243,12 @@ ULBN_PUBLIC int ulbi_sal_bits(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_
   const ulbn_bits_t idx = b / ULBN_LIMB_BITS;
   const int shift = ulbn_cast_int(b % ULBN_LIMB_BITS);
   if(ul_unlikely(idx > ULBI_SSIZE_LIMIT)) return ULBN_ERR_EXCEED_RANGE;
-  return _ulbi_sal(alloc, ro, ao, ulbn_cast_usize(idx), shift);
+  return ulbi__sal(alloc, ro, ao, ulbn_cast_usize(idx), shift);
 }
 ULBN_PUBLIC int ulbi_sar_bits(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_bits_t b) {
   const ulbn_bits_t idx = b / ULBN_LIMB_BITS;
   const int shift = ulbn_cast_int(b % ULBN_LIMB_BITS);
-  return _ulbi_sar(alloc, ro, ao, ul_unlikely(idx > ULBI_SSIZE_LIMIT) ? ULBN_USIZE_MAX : ulbn_cast_usize(idx), shift);
+  return ulbi__sar(alloc, ro, ao, ul_unlikely(idx > ULBI_SSIZE_LIMIT) ? ULBN_USIZE_MAX : ulbn_cast_usize(idx), shift);
 }
 ULBN_PUBLIC int ulbi_sal_sbits(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_sbits_t b) {
   return b >= 0 ? ulbi_sal_bits(alloc, ro, ao, ulbn_from_pos_sbits(b))
@@ -7263,26 +7263,26 @@ ULBN_PUBLIC int ulbi_sal(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
   ulbn_usize_t idx;
   int shift;
   if(b->len >= 0) {
-    shift = ulbn_to_bit_info(_ulbi_limbs(b), ulbn_cast_usize(b->len), &idx);
+    shift = ulbn_to_bit_info(ulbi__limbs(b), ulbn_cast_usize(b->len), &idx);
     if(ul_unlikely(shift < 0 || idx > ULBI_SSIZE_LIMIT)) return ULBN_ERR_EXCEED_RANGE;
-    return _ulbi_sal(alloc, ro, ao, idx, shift);
+    return ulbi__sal(alloc, ro, ao, idx, shift);
   } else {
-    shift = ulbn_to_bit_info(_ulbi_limbs(b), ulbn_cast_usize(-b->len), &idx);
-    if(ul_unlikely(shift < 0)) return _ulbi_sar(alloc, ro, ao, ULBN_USIZE_MAX, shift);
-    else return _ulbi_sar(alloc, ro, ao, idx, shift);
+    shift = ulbn_to_bit_info(ulbi__limbs(b), ulbn_cast_usize(-b->len), &idx);
+    if(ul_unlikely(shift < 0)) return ulbi__sar(alloc, ro, ao, ULBN_USIZE_MAX, shift);
+    else return ulbi__sar(alloc, ro, ao, idx, shift);
   }
 }
 ULBN_PUBLIC int ulbi_sar(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, const ulbi_t* b) {
   ulbn_usize_t idx;
   int shift;
   if(b->len >= 0) {
-    shift = ulbn_to_bit_info(_ulbi_limbs(b), ulbn_cast_usize(b->len), &idx);
-    if(ul_unlikely(shift < 0)) return _ulbi_sar(alloc, ro, ao, ULBN_USIZE_MAX, shift);
-    else return _ulbi_sar(alloc, ro, ao, idx, shift);
+    shift = ulbn_to_bit_info(ulbi__limbs(b), ulbn_cast_usize(b->len), &idx);
+    if(ul_unlikely(shift < 0)) return ulbi__sar(alloc, ro, ao, ULBN_USIZE_MAX, shift);
+    else return ulbi__sar(alloc, ro, ao, idx, shift);
   } else {
-    shift = ulbn_to_bit_info(_ulbi_limbs(b), ulbn_cast_usize(-b->len), &idx);
+    shift = ulbn_to_bit_info(ulbi__limbs(b), ulbn_cast_usize(-b->len), &idx);
     if(ul_unlikely(shift < 0 || idx > ULBI_SSIZE_LIMIT)) return ULBN_ERR_EXCEED_RANGE;
-    return _ulbi_sal(alloc, ro, ao, idx, shift);
+    return ulbi__sal(alloc, ro, ao, idx, shift);
   }
 }
 
@@ -7290,11 +7290,11 @@ ULBN_PUBLIC int ulbi_sar(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
  * <ulbi> Division (2exp) *
  *************************/
 
-ULBN_PRIVATE int _ulbi_divmod_2exp(
+ULBN_PRIVATE int ulbi__divmod_2exp(
   const ulbn_alloc_t* alloc, ulbi_t* qo, ulbi_t* ro, const ulbi_t* ao, const ulbn_usize_t idx, const int shift
 ) {
   const int a_pos = ao->len >= 0;
-  const ulbn_usize_t an = _ulbi_abs_size(ao->len);
+  const ulbn_usize_t an = ulbi__abs_size(ao->len);
   ulbn_usize_t qn;
 
   ulbn_limb_t* rp;
@@ -7305,20 +7305,20 @@ ULBN_PRIVATE int _ulbi_divmod_2exp(
   int err = 0;
 
   if(idx >= an) {
-    _ulbi_may_set_zero(qo);
+    ulbi__may_set_zero(qo);
     if(ro) err = ulbi_set_copy(alloc, ro, ao);
     else err = an ? ULBN_ERR_INEXACT : 0;
     return err;
   }
 
   if(ul_unlikely(qo == ro)) qo = ul_nullptr;
-  ap = _ulbi_limbs(ao);
+  ap = ulbi__limbs(ao);
   rrest = !ulbn_is0(ap, idx);
   qn = an - idx;
 
   /* if `ro` != `ao`, we will copy enough limbs to `ro`, and then it's safe to calculate `qo` */
   if(ro && ro != ao) {
-    rp = _ulbi_res(alloc, ro, idx + (shift != 0));
+    rp = ulbi__res(alloc, ro, idx + (shift != 0));
     ulbn_assert(ro == ao ? rp == ap : rp != ap);
     ULBN_RETURN_IF_ALLOC_COND(rp == ul_nullptr && (idx + (shift != 0)) != 0, ULBN_ERR_NOMEM);
     ulbn_copy(rp, ap, idx);
@@ -7326,22 +7326,22 @@ ULBN_PRIVATE int _ulbi_divmod_2exp(
   if(shift) cy = ulbn_cast_limb(ap[idx] & ULBN_LIMB_MASK(2u, shift - 1));
 
   if(qo) {
-    ulbn_limb_t* qp = _ulbi_res(alloc, qo, qn);
+    ulbn_limb_t* qp = ulbi__res(alloc, qo, qn);
     ULBN_RETURN_IF_ALLOC_FAILED(qp, ULBN_ERR_NOMEM);
     if(shift) ulbn_shr(qp, ap + idx, qn, shift);
     else ulbn_fcopy(qp, ap + idx, qn);
     qn = ulbn_rnorm(qp, qn);
-    qo->len = _ulbi_make_ssize(a_pos, qn);
+    qo->len = ulbi__make_ssize(a_pos, qn);
   }
 
   if(ro) {
-    rp = _ulbi_limbs(ro);
+    rp = ulbi__limbs(ro);
     if(cy) {
       rp[idx] = cy;
-      ro->len = _ulbi_make_ssize(a_pos, idx + 1);
+      ro->len = ulbi__make_ssize(a_pos, idx + 1);
     } else {
       const ulbn_usize_t rn = ulbn_rnorm(rp, idx);
-      ro->len = _ulbi_make_ssize(a_pos, rn);
+      ro->len = ulbi__make_ssize(a_pos, rn);
     }
   } else err = (rrest | cy) != 0 ? ULBN_ERR_INEXACT : 0;
   return err;
@@ -7352,7 +7352,7 @@ ULBN_PUBLIC int ulbi_divmod_2exp_bits(
 ) {
   const ulbn_bits_t idx = e / ULBN_LIMB_BITS;
   const int shift = ulbn_cast_int(e % ULBN_LIMB_BITS);
-  return _ulbi_divmod_2exp(
+  return ulbi__divmod_2exp(
     alloc, qo, ro, ao, ul_unlikely(idx > ULBI_SSIZE_LIMIT) ? ULBN_USIZE_MAX : ulbn_cast_usize(idx), shift
   );
 }
@@ -7362,7 +7362,7 @@ ULBN_PUBLIC int ulbi_divmod_2exp_sbits(
   int err;
   if(ul_likely(e >= 0)) return ulbi_divmod_2exp_bits(alloc, qo, ro, ao, ulbn_from_pos_sbits(e));
   err = qo ? ulbi_sal_bits(alloc, qo, ao, ulbn_from_neg_sbits(e)) : 0;
-  _ulbi_may_set_zero(ro);
+  ulbi__may_set_zero(ro);
   return err;
 }
 ULBN_PUBLIC int ulbi_divmod_2exp(
@@ -7371,28 +7371,28 @@ ULBN_PUBLIC int ulbi_divmod_2exp(
   ulbn_usize_t idx;
   int shift, err;
 
-  shift = ulbn_to_bit_info(_ulbi_limbs(eo), _ulbi_abs_size(eo->len), &idx);
+  shift = ulbn_to_bit_info(ulbi__limbs(eo), ulbi__abs_size(eo->len), &idx);
   if(shift < 0) {
     if(eo->len < 0) return ULBN_ERR_EXCEED_RANGE;
     shift = 0;
     idx = ULBN_USIZE_MAX;
   }
 
-  if(ul_likely(eo->len >= 0)) return _ulbi_divmod_2exp(alloc, qo, ro, ao, idx, shift);
+  if(ul_likely(eo->len >= 0)) return ulbi__divmod_2exp(alloc, qo, ro, ao, idx, shift);
   else {
-    err = qo ? _ulbi_sal(alloc, qo, ao, idx, shift) : 0;
-    _ulbi_may_set_zero(ro);
+    err = qo ? ulbi__sal(alloc, qo, ao, idx, shift) : 0;
+    ulbi__may_set_zero(ro);
     return err;
   }
 }
 
 
-ULBN_PRIVATE int _ulbi_divmod_2exp_ex(
+ULBN_PRIVATE int ulbi__divmod_2exp_ex(
   const ulbn_alloc_t* alloc, ulbi_t* qo, ulbi_t* ro,                                         /* */
   const ulbi_t* ao, const ulbn_usize_t idx, const int shift, enum ULBN_ROUND_ENUM round_mode /* */
 ) {
   const int a_pos = ao->len >= 0;
-  const ulbn_usize_t an = _ulbi_abs_size(ao->len);
+  const ulbn_usize_t an = ulbi__abs_size(ao->len);
   ulbn_usize_t qn;
 
   ulbn_limb_t* rp;
@@ -7407,17 +7407,17 @@ ULBN_PRIVATE int _ulbi_divmod_2exp_ex(
   int op = 0, q_even;
 
   if(ul_unlikely(round_mode < ULBN_ROUND_DOWN || round_mode > ULBN_ROUND_FAITHFUL)) {
-    _ulbi_may_set_zero(qo);
-    _ulbi_may_set_zero(ro);
+    ulbi__may_set_zero(qo);
+    ulbi__may_set_zero(ro);
     return ULBN_ERR_BAD_ARGUMENT;
   }
   if(ul_unlikely(ao->len == 0)) {
-    _ulbi_may_set_zero(qo);
-    _ulbi_may_set_zero(ro);
+    ulbi__may_set_zero(qo);
+    ulbi__may_set_zero(ro);
     return 0;
   }
 
-  ap = _ulbi_limbs(ao);
+  ap = ulbi__limbs(ao);
   if(shift == 0) {
     if(ul_unlikely(idx == 0)) {
       rrest = 0;
@@ -7437,7 +7437,7 @@ ULBN_PRIVATE int _ulbi_divmod_2exp_ex(
 
 handle_ro:
   if(idx >= an) {
-    _ulbi_may_set_zero(qo);
+    ulbi__may_set_zero(qo);
     if(ro) err = ulbi_set_copy(alloc, ro, ao);
     else err = an ? ULBN_ERR_INEXACT : 0;
     ULBN_RETURN_IF_ALLOC_COND(err < 0, err);
@@ -7450,7 +7450,7 @@ handle_ro:
 
   /* if `ro` != `ao`, we will copy enough limbs to `ro`, and then it's safe to calculate `qo` */
   if(ro && ro != ao) {
-    rp = _ulbi_res(alloc, ro, idx + (shift != 0));
+    rp = ulbi__res(alloc, ro, idx + (shift != 0));
     ulbn_assert(ro == ao ? rp == ap : rp != ap);
     ULBN_RETURN_IF_ALLOC_COND(rp == ul_nullptr && (idx + (shift != 0)) != 0, ULBN_ERR_NOMEM);
     ulbn_copy(rp, ap, idx);
@@ -7458,23 +7458,23 @@ handle_ro:
   if(shift) cy = ulbn_cast_limb(ap[idx] & ULBN_LIMB_MASK(2u, shift - 1));
 
   if(qo) {
-    ulbn_limb_t* qp = _ulbi_res(alloc, qo, qn);
+    ulbn_limb_t* qp = ulbi__res(alloc, qo, qn);
     ULBN_RETURN_IF_ALLOC_FAILED(qp, ULBN_ERR_NOMEM);
     if(shift) ulbn_shr(qp, ap + idx, qn, shift);
     else ulbn_fcopy(qp, ap + idx, qn);
     qn = ulbn_rnorm(qp, qn);
-    qo->len = _ulbi_make_ssize(a_pos, qn);
+    qo->len = ulbi__make_ssize(a_pos, qn);
     q_even = ulbi_is_even(qo);
   } else q_even = ((ap[idx] >> shift) & 1u) == 0;
 
   if(ro) {
-    rp = _ulbi_limbs(ro);
+    rp = ulbi__limbs(ro);
     if(cy) {
       rp[idx] = cy;
-      ro->len = _ulbi_make_ssize(a_pos, idx + 1);
+      ro->len = ulbi__make_ssize(a_pos, idx + 1);
     } else {
       const ulbn_usize_t rn = ulbn_rnorm(rp, idx);
-      ro->len = _ulbi_make_ssize(a_pos, rn);
+      ro->len = ulbi__make_ssize(a_pos, rn);
     }
   }
 
@@ -7505,7 +7505,7 @@ do_op:
     if(op != 0) {
       ulbi_t tmp = ULBI_INIT;
       ULBI_RETURN_IF_SSIZE_COND(idx > ULBI_SSIZE_LIMIT - 1, ULBN_ERR_EXCEED_RANGE);
-      err = _ulbi_set_2exp(alloc, &tmp, idx, shift);
+      err = ulbi__set_2exp(alloc, &tmp, idx, shift);
       ULBN_DO_IF_PUBLIC_COND(err < 0, return err;);
       if(a_pos) { /* r - b */
         ulbn_assert(op == 1);
@@ -7527,7 +7527,7 @@ ULBN_PUBLIC int ulbi_divmod_2exp_bits_ex(
 ) {
   const ulbn_bits_t idx = e / ULBN_LIMB_BITS;
   const int shift = ulbn_cast_int(e % ULBN_LIMB_BITS);
-  return _ulbi_divmod_2exp_ex(
+  return ulbi__divmod_2exp_ex(
     alloc, qo, ro, ao, ul_unlikely(idx > ULBI_SSIZE_LIMIT) ? ULBN_USIZE_MAX : ulbn_cast_usize(idx), shift, round_mode
   );
 }
@@ -7539,12 +7539,12 @@ ULBN_PUBLIC int ulbi_divmod_2exp_sbits_ex(
   if(ul_likely(e >= 0)) return ulbi_divmod_2exp_bits_ex(alloc, qo, ro, ao, ulbn_from_pos_sbits(e), round_mode);
 
   if(ul_unlikely(round_mode < ULBN_ROUND_DOWN || round_mode > ULBN_ROUND_FAITHFUL)) {
-    _ulbi_may_set_zero(qo);
-    _ulbi_may_set_zero(ro);
+    ulbi__may_set_zero(qo);
+    ulbi__may_set_zero(ro);
     return ULBN_ERR_BAD_ARGUMENT;
   }
   err = ulbi_sal_bits(alloc, qo, ao, ulbn_from_neg_sbits(e));
-  _ulbi_may_set_zero(ro);
+  ulbi__may_set_zero(ro);
   return err;
 }
 ULBN_PUBLIC int ulbi_divmod_2exp_ex(
@@ -7554,21 +7554,21 @@ ULBN_PUBLIC int ulbi_divmod_2exp_ex(
   ulbn_usize_t idx;
   int shift, err;
 
-  shift = ulbn_to_bit_info(_ulbi_limbs(eo), _ulbi_abs_size(eo->len), &idx);
+  shift = ulbn_to_bit_info(ulbi__limbs(eo), ulbi__abs_size(eo->len), &idx);
   if(shift < 0) {
     if(eo->len < 0) return ULBN_ERR_EXCEED_RANGE;
     shift = 0;
     idx = ULBN_USIZE_MAX;
   }
 
-  if(ul_likely(eo->len) >= 0) return _ulbi_divmod_2exp_ex(alloc, qo, ro, ao, idx, shift, round_mode);
+  if(ul_likely(eo->len) >= 0) return ulbi__divmod_2exp_ex(alloc, qo, ro, ao, idx, shift, round_mode);
   if(ul_unlikely(round_mode < ULBN_ROUND_DOWN || round_mode > ULBN_ROUND_FAITHFUL)) {
-    _ulbi_may_set_zero(qo);
-    _ulbi_may_set_zero(ro);
+    ulbi__may_set_zero(qo);
+    ulbi__may_set_zero(ro);
     return ULBN_ERR_BAD_ARGUMENT;
   }
-  err = _ulbi_sal(alloc, qo, ao, idx, shift);
-  _ulbi_may_set_zero(ro);
+  err = ulbi__sal(alloc, qo, ao, idx, shift);
+  ulbi__may_set_zero(ro);
   return err;
 }
 
@@ -7577,7 +7577,7 @@ ULBN_PUBLIC int ulbi_divmod_2exp_ex(
  *********************/
 
 ul_static_assert(ULBN_LIMB_MAX >= 36, "ulbn_limb_t is too small to hold base");
-ULBN_PRIVATE int _ulbi_setstr_parse_short(
+ULBN_PRIVATE int ulbi__setstr_parse_short(
   const ulbn_alloc_t* alloc, ulbi_t* dst, const unsigned char* p, size_t len, ulbn_limb_t base
 ) {
   ulbn_limb_t intpart_l = 0, intpart_B = 1;
@@ -7585,7 +7585,7 @@ ULBN_PRIVATE int _ulbi_setstr_parse_short(
   unsigned c;
   int err;
   while(len-- != 0) {
-    c = _ulbn_setstr_val(*p);
+    c = ulbn__setstr_val(*p);
     ++p;
     if(c >= base) continue;
     if(intpart_B >= B_guard) {
@@ -7606,7 +7606,7 @@ ULBN_PRIVATE int _ulbi_setstr_parse_short(
   return 0;
 }
 
-ULBN_PRIVATE int _ulbi_setstr_mul_base_exp(const ulbn_alloc_t* alloc, ulbi_t* obj, ulbn_limb_t base, ulbn_bits_t expo) {
+ULBN_PRIVATE int ulbi__setstr_mul_base_exp(const ulbn_alloc_t* alloc, ulbi_t* obj, ulbn_limb_t base, ulbn_bits_t expo) {
   unsigned shift = 0;
   int err;
 
@@ -7630,7 +7630,7 @@ ULBN_PRIVATE int _ulbi_setstr_mul_base_exp(const ulbn_alloc_t* alloc, ulbi_t* ob
   }
   return err;
 }
-ULBN_PRIVATE int _ulbi_setstr_div_base_exp(const ulbn_alloc_t* alloc, ulbi_t* obj, ulbn_limb_t base, ulbn_bits_t expo) {
+ULBN_PRIVATE int ulbi__setstr_div_base_exp(const ulbn_alloc_t* alloc, ulbi_t* obj, ulbn_limb_t base, ulbn_bits_t expo) {
   unsigned shift = 0;
   int err;
 
@@ -7658,7 +7658,7 @@ ULBN_PRIVATE int _ulbi_setstr_div_base_exp(const ulbn_alloc_t* alloc, ulbi_t* ob
 
 #define _ULBI_SETSTR_PARSE_LONG_THRESHOLD 256
 #if _ULBI_SETSTR_PARSE_LONG_THRESHOLD < ULBN_BITS_MAX
-ULBN_PRIVATE int _ulbi_setstr_parse(
+ULBN_PRIVATE int ulbi__setstr_parse(
   const ulbn_alloc_t* alloc, ulbi_t* dst, const unsigned char* p, size_t len, ulbn_limb_t base, int has_sep
 ) {
   size_t slen;
@@ -7672,10 +7672,10 @@ ULBN_PRIVATE int _ulbi_setstr_parse(
 
     /* count digits */
     pow = 0;
-    while(len > 0 && _ulbn_setstr_val(p[len - 1]) >= base) /* skip trailling seperate characters */
+    while(len > 0 && ulbn__setstr_val(p[len - 1]) >= base) /* skip trailling seperate characters */
       --len;
     for(slen = 0; slen < len; ++slen)
-      if(_ulbn_setstr_val(p[slen]) < base) ++pow;
+      if(ulbn__setstr_val(p[slen]) < base) ++pow;
       else last_sep = slen;
 
     /* split the string into two part */
@@ -7683,7 +7683,7 @@ ULBN_PRIVATE int _ulbi_setstr_parse(
     l_has_sep = 0;
     for(slen = 0;; ++slen) {
       ulbn_assert(slen < len);
-      if(_ulbn_setstr_val(p[slen]) < base) {
+      if(ulbn__setstr_val(p[slen]) < base) {
         if(pow_copy == 0) break;
         --pow_copy;
       } else l_has_sep |= 1;
@@ -7695,13 +7695,13 @@ ULBN_PRIVATE int _ulbi_setstr_parse(
     pow = ulbn_cast_bits(len);
     l_has_sep = 0;
   }
-  if(ul_unlikely(pow <= _ULBI_SETSTR_PARSE_LONG_THRESHOLD)) return _ulbi_setstr_parse_short(alloc, dst, p, len, base);
+  if(ul_unlikely(pow <= _ULBI_SETSTR_PARSE_LONG_THRESHOLD)) return ulbi__setstr_parse_short(alloc, dst, p, len, base);
 
-  err = _ulbi_setstr_parse(alloc, &lobj, p, slen, base, l_has_sep);
+  err = ulbi__setstr_parse(alloc, &lobj, p, slen, base, l_has_sep);
   ULBN_DO_IF_PUBLIC_COND(err < 0, goto done;);
-  err = _ulbi_setstr_parse(alloc, &robj, p + slen, len - slen, base, has_sep);
+  err = ulbi__setstr_parse(alloc, &robj, p + slen, len - slen, base, has_sep);
   ULBN_DO_IF_PUBLIC_COND(err < 0, goto done;);
-  err = _ulbi_setstr_mul_base_exp(alloc, &lobj, base, pow >> 1);
+  err = ulbi__setstr_mul_base_exp(alloc, &lobj, base, pow >> 1);
   ULBN_DO_IF_PUBLIC_COND(err < 0, goto done;);
   err = ulbi_add(alloc, dst, &lobj, &robj);
 
@@ -7711,11 +7711,11 @@ done:
   return err;
 }
 #else
-ULBN_PRIVATE int _ulbi_setstr_parse(
+ULBN_PRIVATE int ulbi__setstr_parse(
   const ulbn_alloc_t* alloc, ulbi_t* dst, const unsigned char* p, size_t len, ulbn_limb_t base, int has_sep
 ) {
   (void)has_sep;
-  return _ulbi_setstr_parse_short(alloc, dst, p, len, base);
+  return ulbi__setstr_parse_short(alloc, dst, p, len, base);
 }
 #endif
 
@@ -7741,7 +7741,7 @@ ULBN_PUBLIC int ulbi_set_string_ex(
   int err_dec = 0;        /* store `ULBN_ERR_INEXACT` in decimal part */
 
   ulbn_check_startup();
-  _ulbi_set_zero(dst);
+  ulbi__set_zero(dst);
   if(len == 0) return 0;
 
   /* eat sign */
@@ -7773,7 +7773,7 @@ ULBN_PUBLIC int ulbi_set_string_ex(
     eat_prefix:
       if(len == 1) /* "0x" or "0X" */
         goto done;
-      if(!(_ulbn_setstr_val(str[1]) < ulbn_cast_uint(base)
+      if(!(ulbn__setstr_val(str[1]) < ulbn_cast_uint(base)
            || str[1] == ch_dot)) /* the first character after preffix must be legal */
         goto done;
       ++str; /* eat "0x" or "0X" */
@@ -7786,7 +7786,7 @@ ULBN_PUBLIC int ulbi_set_string_ex(
       goto eat_prefix;
     } else if(*str == '0') {
       goto done; /* "00" */
-    } else if(_ulbn_setstr_val(*str) < 8 && (flag & ULBN_SET_STRING_ACCEPT_OCT_IMPLICIT_PREFIX)) {
+    } else if(ulbn__setstr_val(*str) < 8 && (flag & ULBN_SET_STRING_ACCEPT_OCT_IMPLICIT_PREFIX)) {
       base = 8;
       goto handle_integer;
     } else if(*str == ch_dot) {
@@ -7814,7 +7814,7 @@ handle_integer:
   for(; len != 0; --len) {
     if(*str == ch_sep) ++parse_sep;
     else {
-      if(_ulbn_setstr_val(*str) >= ulbn_cast_uint(base)) break;
+      if(ulbn__setstr_val(*str) >= ulbn_cast_uint(base)) break;
       ++parse_pow;
     }
     ++str;
@@ -7825,7 +7825,7 @@ handle_integer:
     goto done;
   }
 #endif
-  err = _ulbi_setstr_parse(
+  err = ulbi__setstr_parse(
     alloc, dst, ul_reptr(const unsigned char*, parse_ptr), ul_cast(size_t, str - parse_ptr), ulbn_cast_limb(base),
     parse_sep != 0
   );
@@ -7842,7 +7842,7 @@ handle_integer:
 
     for(; len != 0; --len) {
       if(*str == ch_sep) ++parse_sep;
-      else if(_ulbn_setstr_val(*str) >= ulbn_cast_uint(base)) break;
+      else if(ulbn__setstr_val(*str) >= ulbn_cast_uint(base)) break;
       ++str;
       ++parse_pow;
     }
@@ -7891,13 +7891,13 @@ handle_integer:
     if(ul_unlikely(len == 0)) goto handle_decimal;
 
     for(; len != 0; --len) {
-      if(!(_ulbn_setstr_val(*p) < 10)) break;
+      if(!(ulbn__setstr_val(*p) < 10)) break;
       if(ul_unlikely(expo > expo_limit)) {
         err = ULBN_ERR_EXCEED_RANGE;
         goto done;
       }
       expo *= 10;
-      expo += ul_cast(unsigned char, _ulbn_setstr_val(*p));
+      expo += ul_cast(unsigned char, ulbn__setstr_val(*p));
       ++p;
     }
     str = p;
@@ -7909,26 +7909,26 @@ handle_decimal:
     goto done;
   }
   if(ul_unlikely(expo_neg)) {
-    err = _ulbi_setstr_div_base_exp(alloc, dst, expo_base, expo);
+    err = ulbi__setstr_div_base_exp(alloc, dst, expo_base, expo);
     if(err == 0) err = ULBN_ERR_INEXACT;
     goto done;
   }
 
   if(ul_likely(parse_len == 0)) {
-    err = _ulbi_setstr_mul_base_exp(alloc, dst, expo_base, expo);
+    err = ulbi__setstr_mul_base_exp(alloc, dst, expo_base, expo);
     goto done;
   }
 
   if(ul_unlikely(expo_base != ulbn_cast_uint(base))) {
-    err = _ulbi_setstr_parse(
+    err = ulbi__setstr_parse(
       alloc, &dec, ul_reptr(const unsigned char*, parse_ptr), parse_len, ulbn_cast_limb(base), parse_sep != 0
     );
     ULBN_DO_IF_PUBLIC_COND(err < 0, goto cleanup_dec;);
-    err = _ulbi_setstr_mul_base_exp(alloc, &dec, expo_base, expo);
+    err = ulbi__setstr_mul_base_exp(alloc, &dec, expo_base, expo);
     ULBN_DO_IF_PUBLIC_COND(err < 0, goto cleanup_dec;);
-    err_dec = err = _ulbi_setstr_div_base_exp(alloc, &dec, ulbn_cast_limb(base), ulbn_cast_bits(parse_pow));
+    err_dec = err = ulbi__setstr_div_base_exp(alloc, &dec, ulbn_cast_limb(base), ulbn_cast_bits(parse_pow));
     ULBN_DO_IF_PUBLIC_COND(err < 0, goto cleanup_dec;);
-    err = _ulbi_setstr_mul_base_exp(alloc, dst, expo_base, expo);
+    err = ulbi__setstr_mul_base_exp(alloc, dst, expo_base, expo);
     ULBN_DO_IF_PUBLIC_COND(err < 0, goto cleanup_dec;);
     err = ulbi_add(alloc, dst, dst, &dec);
     if(ul_likely(err == 0)) err = err_dec;
@@ -7941,15 +7941,15 @@ handle_decimal:
       --parse_pow;
       err_dec = ULBN_ERR_INEXACT;
     }
-  err = _ulbi_setstr_parse(
+  err = ulbi__setstr_parse(
     alloc, &dec, ul_reptr(const unsigned char*, parse_ptr), parse_len, ulbn_cast_limb(base), parse_sep != 0
   );
   ULBN_DO_IF_PUBLIC_COND(err < 0, goto cleanup_dec;);
   if(parse_pow < expo) {
-    err = _ulbi_setstr_mul_base_exp(alloc, &dec, ulbn_cast_limb(base), ulbn_cast_bits(expo - parse_pow));
+    err = ulbi__setstr_mul_base_exp(alloc, &dec, ulbn_cast_limb(base), ulbn_cast_bits(expo - parse_pow));
     ULBN_DO_IF_PUBLIC_COND(err < 0, goto cleanup_dec;);
   }
-  err = _ulbi_setstr_mul_base_exp(alloc, dst, ulbn_cast_limb(base), expo);
+  err = ulbi__setstr_mul_base_exp(alloc, dst, ulbn_cast_limb(base), expo);
   ULBN_DO_IF_PUBLIC_COND(err < 0, goto cleanup_dec;);
   err = ulbi_add(alloc, dst, dst, &dec);
   if(ul_likely(err == 0)) err = err_dec;
@@ -7966,7 +7966,7 @@ done:
 }
 ULBN_PUBLIC int ulbi_set_string(const ulbn_alloc_t* alloc, ulbi_t* dst, const char* str, int base) {
   const int err =
-    ulbi_set_string_ex(alloc, dst, &str, _ULBN_SIZET_MAX, base, ULBN_SET_STRING_ACCEPT_OCT_IMPLICIT_PREFIX);
+    ulbi_set_string_ex(alloc, dst, &str, ULBN__SIZET_MAX, base, ULBN_SET_STRING_ACCEPT_OCT_IMPLICIT_PREFIX);
   if(err < 0) return err;
   return *str == 0 ? 0 : ULBN_ERR_INVALID;
 }
@@ -7980,28 +7980,28 @@ ULBN_PUBLIC int ulbi_set_string_len(const ulbn_alloc_t* alloc, ulbi_t* dst, cons
  * <ulbi> Single bit operation *
  *******************************/
 
-ULBN_PRIVATE int _ulbi_testbit(const ulbi_t* o, ulbn_usize_t idx, int shift) {
+ULBN_PRIVATE int ulbi__testbit(const ulbi_t* o, ulbn_usize_t idx, int shift) {
   ulbn_assert(0 <= shift && ulbn_cast_uint(shift) < ULBN_LIMB_BITS);
-  return (ulbn_limb(_ulbi_limbs(o), _ulbi_abs_size(o->len), o->len < 0, idx) & ULBN_LIMB_SHL(1, shift)) != 0;
+  return (ulbn_limb(ulbi__limbs(o), ulbi__abs_size(o->len), o->len < 0, idx) & ULBN_LIMB_SHL(1, shift)) != 0;
 }
-ULBN_PRIVATE int _ulbi_setbit(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_usize_t idx, int shift) {
-  ulbn_usize_t n = _ulbi_abs_size(o->len);
+ULBN_PRIVATE int ulbi__setbit(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_usize_t idx, int shift) {
+  ulbn_usize_t n = ulbi__abs_size(o->len);
   ulbn_limb_t* op;
 
   if(ul_likely(o->len >= 0)) {
     if(idx >= n) {
-      op = _ulbi_res(alloc, o, idx + 1);
+      op = ulbi__res(alloc, o, idx + 1);
       ULBN_RETURN_IF_ALLOC_FAILED(op, ULBN_ERR_NOMEM);
       ulbn_fill0(op + n, idx - n);
       op[idx] = ULBN_LIMB_SHL(1, shift);
       ULBI_RETURN_IF_SSIZE_OVERFLOW(ulbn_cast_usize(idx + 1), ULBN_ERR_EXCEED_RANGE);
       o->len = ulbn_cast_ssize(idx + 1);
     } else {
-      op = _ulbi_limbs(o);
+      op = ulbi__limbs(o);
       op[idx] |= ULBN_LIMB_SHL(1, shift);
     }
   } else {
-    op = _ulbi_limbs(o);
+    op = ulbi__limbs(o);
     ulbn_sub1(op + idx, op + idx, n - idx, ULBN_LIMB_SHL(1, shift));
     if(op[n - 1] == 0) {
       n = ulbn_rnorm(op, n);
@@ -8010,25 +8010,25 @@ ULBN_PRIVATE int _ulbi_setbit(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_usize_t
   }
   return 0;
 }
-ULBN_PRIVATE int _ulbi_resetbit(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_usize_t idx, int shift) {
-  ulbn_usize_t n = _ulbi_abs_size(o->len);
+ULBN_PRIVATE int ulbi__resetbit(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_usize_t idx, int shift) {
+  ulbn_usize_t n = ulbi__abs_size(o->len);
   ulbn_limb_t* op;
 
   if(ul_likely(o->len >= 0)) {
     ulbn_assert(idx < n);
-    op = _ulbi_limbs(o);
+    op = ulbi__limbs(o);
     op[idx] &= ~ULBN_LIMB_SHL(1, shift);
     if(op[n - 1] == 0) n = ulbn_rnorm(op, n - 1);
   } else {
     if(idx >= n) {
-      op = _ulbi_res(alloc, o, idx + 1);
+      op = ulbi__res(alloc, o, idx + 1);
       ULBN_RETURN_IF_ALLOC_FAILED(op, ULBN_ERR_NOMEM);
       ulbn_fill0(op + n, idx - n);
       op[idx] = ULBN_LIMB_SHL(1, shift);
       n = idx + 1;
       ULBI_RETURN_IF_SSIZE_OVERFLOW(n, ULBN_ERR_EXCEED_RANGE);
     } else {
-      op = _ulbi_res(alloc, o, n + 1);
+      op = ulbi__res(alloc, o, n + 1);
       op[n] = ulbn_add1(op + idx, op + idx, n - idx, ULBN_LIMB_SHL(1, shift));
       if(op[n] != 0) {
         ++n;
@@ -8036,7 +8036,7 @@ ULBN_PRIVATE int _ulbi_resetbit(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_usize
       }
     }
   }
-  o->len = _ulbi_make_ssize(o->len >= 0, n);
+  o->len = ulbi__make_ssize(o->len >= 0, n);
   return 1;
 }
 
@@ -8045,7 +8045,7 @@ ULBN_PUBLIC int ulbi_testbit_bits(const ulbi_t* o, ulbn_bits_t k) {
 #if ULBN_BITS_MAX > ULBN_USIZE_MAX
   if(ul_unlikely(idx > ULBN_USIZE_MAX)) return o->len >= 0 ? 0 : 1;
 #endif
-  return _ulbi_testbit(o, ulbn_cast_usize(idx), ulbn_cast_int(k % ULBN_LIMB_BITS));
+  return ulbi__testbit(o, ulbn_cast_usize(idx), ulbn_cast_int(k % ULBN_LIMB_BITS));
 }
 ULBN_PUBLIC int ulbi_setbit_bits(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_bits_t k) {
   const ulbn_bits_t idx = k / ULBN_LIMB_BITS;
@@ -8053,9 +8053,9 @@ ULBN_PUBLIC int ulbi_setbit_bits(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_bits
 #if ULBN_BITS_MAX > ULBN_USIZE_MAX
   if(ul_unlikely(idx > ULBN_USIZE_MAX)) return o->len >= 0 ? ULBN_ERR_EXCEED_RANGE : 1;
 #endif
-  if(_ulbi_testbit(o, ulbn_cast_usize(idx), shift)) return 1;
+  if(ulbi__testbit(o, ulbn_cast_usize(idx), shift)) return 1;
   if(ul_unlikely(ulbn_cast_usize(idx) > ULBI_SSIZE_LIMIT - (o->len >= 0))) return ULBN_ERR_EXCEED_RANGE;
-  return _ulbi_setbit(alloc, o, ulbn_cast_usize(idx), shift);
+  return ulbi__setbit(alloc, o, ulbn_cast_usize(idx), shift);
 }
 ULBN_PUBLIC int ulbi_resetbit_bits(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_bits_t k) {
   const ulbn_bits_t idx = k / ULBN_LIMB_BITS;
@@ -8063,16 +8063,16 @@ ULBN_PUBLIC int ulbi_resetbit_bits(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_bi
 #if ULBN_BITS_MAX > ULBN_USIZE_MAX
   if(ul_unlikely(idx > ULBN_USIZE_MAX)) return o->len >= 0 ? 0 : ULBN_ERR_EXCEED_RANGE;
 #endif
-  if(!_ulbi_testbit(o, ulbn_cast_usize(idx), shift)) return 0;
+  if(!ulbi__testbit(o, ulbn_cast_usize(idx), shift)) return 0;
   if(ul_unlikely(ulbn_cast_usize(idx) > ULBI_SSIZE_LIMIT - (o->len < 0))) return ULBN_ERR_EXCEED_RANGE;
-  return _ulbi_resetbit(alloc, o, ulbn_cast_usize(idx), shift);
+  return ulbi__resetbit(alloc, o, ulbn_cast_usize(idx), shift);
 }
 ULBN_PUBLIC int ulbi_combit_bits(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_bits_t k) {
   const ulbn_bits_t idx = k / ULBN_LIMB_BITS;
   const int shift = ulbn_cast_int(k % ULBN_LIMB_BITS);
   if(ul_unlikely(idx > ULBI_SSIZE_LIMIT - 1)) return ULBN_ERR_EXCEED_RANGE;
-  return _ulbi_testbit(o, ulbn_cast_usize(idx), shift) ? _ulbi_resetbit(alloc, o, ulbn_cast_usize(idx), shift)
-                                                       : _ulbi_setbit(alloc, o, ulbn_cast_usize(idx), shift);
+  return ulbi__testbit(o, ulbn_cast_usize(idx), shift) ? ulbi__resetbit(alloc, o, ulbn_cast_usize(idx), shift)
+                                                       : ulbi__setbit(alloc, o, ulbn_cast_usize(idx), shift);
 }
 
 ULBN_PUBLIC int ulbi_testbit_sbits(const ulbi_t* o, ulbn_sbits_t k) {
@@ -8097,59 +8097,59 @@ ULBN_PUBLIC int ulbi_testbit(const ulbi_t* o, const ulbi_t* k) {
   int shift;
 
   if(ul_unlikely(k->len < 0)) return 0;
-  shift = ulbn_to_bit_info(_ulbi_limbs(k), ulbn_cast_usize(k->len), &idx);
+  shift = ulbn_to_bit_info(ulbi__limbs(k), ulbn_cast_usize(k->len), &idx);
   if(ul_unlikely(shift < 0)) return o->len >= 0 ? 0 : 1;
-  return _ulbi_testbit(o, idx, shift);
+  return ulbi__testbit(o, idx, shift);
 }
 ULBN_PUBLIC int ulbi_setbit(const ulbn_alloc_t* alloc, ulbi_t* o, const ulbi_t* k) {
   ulbn_usize_t idx;
   int shift;
 
   if(ul_unlikely(k->len < 0)) return ULBN_ERR_INEXACT;
-  shift = ulbn_to_bit_info(_ulbi_limbs(k), ulbn_cast_usize(k->len), &idx);
+  shift = ulbn_to_bit_info(ulbi__limbs(k), ulbn_cast_usize(k->len), &idx);
   if(ul_unlikely(shift < 0)) return o->len >= 0 ? ULBN_ERR_EXCEED_RANGE : 1;
-  if(_ulbi_testbit(o, idx, shift)) return 1;
+  if(ulbi__testbit(o, idx, shift)) return 1;
   if(ul_unlikely(idx > ULBI_SSIZE_LIMIT - (o->len >= 0))) return ULBN_ERR_EXCEED_RANGE;
-  return _ulbi_setbit(alloc, o, idx, shift);
+  return ulbi__setbit(alloc, o, idx, shift);
 }
 ULBN_PUBLIC int ulbi_resetbit(const ulbn_alloc_t* alloc, ulbi_t* o, const ulbi_t* k) {
   ulbn_usize_t idx;
   int shift;
 
   if(ul_unlikely(k->len < 0)) return 0;
-  shift = ulbn_to_bit_info(_ulbi_limbs(k), ulbn_cast_usize(k->len), &idx);
+  shift = ulbn_to_bit_info(ulbi__limbs(k), ulbn_cast_usize(k->len), &idx);
   if(ul_unlikely(shift < 0)) return o->len >= 0 ? 0 : ULBN_ERR_EXCEED_RANGE;
-  if(!_ulbi_testbit(o, idx, shift)) return 0;
+  if(!ulbi__testbit(o, idx, shift)) return 0;
   if(ul_unlikely(idx > ULBI_SSIZE_LIMIT - (o->len < 0))) return ULBN_ERR_EXCEED_RANGE;
-  return _ulbi_resetbit(alloc, o, idx, shift);
+  return ulbi__resetbit(alloc, o, idx, shift);
 }
 ULBN_PUBLIC int ulbi_combit(const ulbn_alloc_t* alloc, ulbi_t* o, const ulbi_t* k) {
   ulbn_usize_t idx;
   int shift;
 
   if(ul_unlikely(k->len < 0)) return ULBN_ERR_INEXACT;
-  shift = ulbn_to_bit_info(_ulbi_limbs(k), ulbn_cast_usize(k->len), &idx);
+  shift = ulbn_to_bit_info(ulbi__limbs(k), ulbn_cast_usize(k->len), &idx);
   if(ul_unlikely(shift < 0)) return ULBN_ERR_EXCEED_RANGE;
   if(ul_unlikely(idx > ULBI_SSIZE_LIMIT - 1)) return ULBN_ERR_EXCEED_RANGE;
-  return _ulbi_testbit(o, idx, shift) ? _ulbi_resetbit(alloc, o, idx, shift) : _ulbi_setbit(alloc, o, idx, shift);
+  return ulbi__testbit(o, idx, shift) ? ulbi__resetbit(alloc, o, idx, shift) : ulbi__setbit(alloc, o, idx, shift);
 }
 
 
 ULBN_PUBLIC int ulbi_is_2pow(const ulbi_t* o) {
-  return ulbn_is_2pow(_ulbi_limbs(o), _ulbi_abs_size(o->len));
+  return ulbn_is_2pow(ulbi__limbs(o), ulbi__abs_size(o->len));
 }
 ULBN_PUBLIC ulbn_bits_t ulbi_ctz(const ulbi_t* ro) {
-  return ulbn_ctz(_ulbi_limbs(ro), _ulbi_abs_size(ro->len));
+  return ulbn_ctz(ulbi__limbs(ro), ulbi__abs_size(ro->len));
 }
 ULBN_PUBLIC ulbn_bits_t ulbi_cto(const ulbi_t* ro) {
-  return ulbn_cto(_ulbi_limbs(ro), _ulbi_abs_size(ro->len));
+  return ulbn_cto(ulbi__limbs(ro), ulbi__abs_size(ro->len));
 }
 ULBN_PUBLIC ulbn_bits_t ulbi_abs_popcount(const ulbi_t* ro) {
-  return ulbn_popcount(_ulbi_limbs(ro), _ulbi_abs_size(ro->len));
+  return ulbn_popcount(ulbi__limbs(ro), ulbi__abs_size(ro->len));
 }
 ULBN_PUBLIC ulbn_bits_t ulbi_abs_bit_width(const ulbi_t* ro) {
-  const ulbn_usize_t n = _ulbi_abs_size(ro->len);
-  return n ? ulbn_bit_width(_ulbi_limbs(ro), n) : 0;
+  const ulbn_usize_t n = ulbi__abs_size(ro->len);
+  return n ? ulbn_bit_width(ulbi__limbs(ro), n) : 0;
 }
 
 /**********************
@@ -8186,11 +8186,11 @@ cleanup:
 }
 ULBN_PUBLIC int ulbi_pow_slong(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_slong_t b) {
   if(ao->len == 0) {
-    _ulbi_set_zero(ro);
+    ulbi__set_zero(ro);
     return ul_unlikely(b < 0) ? ULBN_ERR_DIV_BY_ZERO : 0;
   }
   if(ul_unlikely(b < 0)) {
-    _ulbi_set_zero(ro);
+    ulbi__set_zero(ro);
     return ULBN_ERR_INEXACT;
   }
   return ulbi_pow_ulong(alloc, ro, ao, ulbn_from_pos_slong(b));
@@ -8204,11 +8204,11 @@ ULBN_PUBLIC int ulbi_pow(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
   unsigned j;
 
   if(ao->len == 0) {
-    _ulbi_set_zero(ro);
+    ulbi__set_zero(ro);
     return ul_unlikely(b->len < 0) ? ULBN_ERR_DIV_BY_ZERO : 0;
   }
   if(ul_unlikely(b->len < 0)) {
-    _ulbi_set_zero(ro);
+    ulbi__set_zero(ro);
     return ULBN_ERR_INEXACT;
   }
 
@@ -8222,7 +8222,7 @@ ULBN_PUBLIC int ulbi_pow(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
   ULBN_DO_IF_ALLOC_COND(err < 0, goto cleanup;);
 
   n = ulbn_cast_usize(b->len);
-  p = _ulbi_limbs(b);
+  p = ulbi__limbs(b);
   if(ul_likely(n)) {
     while(i + 1 < n) {
       l = p[i++];
@@ -8262,27 +8262,27 @@ ULBN_PUBLIC int ulbi_sqrtrem(const ulbn_alloc_t* alloc, ulbi_t* so, ulbi_t* ro, 
   int err;
 
   if(ao->len == 0) {
-    _ulbi_may_set_zero(so);
-    _ulbi_may_set_zero(ro);
+    ulbi__may_set_zero(so);
+    ulbi__may_set_zero(ro);
     return 0;
   }
   if(ao->len < 0) {
-    _ulbi_may_set_zero(so);
-    _ulbi_may_set_zero(ro);
+    ulbi__may_set_zero(so);
+    ulbi__may_set_zero(ro);
     return ULBN_ERR_INVALID;
   }
 
   n = ulbn_cast_usize(ao->len);
   if(so) {
-    sp = _ulbi_res(alloc, so, n - (n >> 1));
+    sp = ulbi__res(alloc, so, n - (n >> 1));
     ULBN_RETURN_IF_ALLOC_FAILED(sp, ULBN_ERR_NOMEM);
   }
   if(ro) {
-    rp = _ulbi_res(alloc, ro, (n >> 1) + 1u);
+    rp = ulbi__res(alloc, ro, (n >> 1) + 1u);
     ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
   }
 
-  err = ulbn_sqrtrem_guard(alloc, sp, rp, _ulbi_limbs(ao), n);
+  err = ulbn_sqrtrem_guard(alloc, sp, rp, ulbi__limbs(ao), n);
   if(so) so->len = ulbn_cast_ssize(ulbn_rnorm(sp, n - (n >> 1)));
   if(ro) ro->len = ulbn_cast_ssize(ulbn_rnorm(rp, (n >> 1) + 1u));
   return err;
@@ -8304,35 +8304,35 @@ ULBN_PUBLIC int ulbi_rootrem(const ulbn_alloc_t* alloc, ulbi_t* so, ulbi_t* ro, 
   */
 
   if(eo->len == 0) {
-    _ulbi_may_set_zero(so);
-    _ulbi_may_set_zero(ro);
+    ulbi__may_set_zero(so);
+    ulbi__may_set_zero(ro);
     return ULBN_ERR_INVALID;
   }
   if(ao->len == 0) {
-    _ulbi_may_set_zero(so);
-    _ulbi_may_set_zero(ro);
+    ulbi__may_set_zero(so);
+    ulbi__may_set_zero(ro);
     return eo->len > 0 ? 0 : ULBN_ERR_DIV_BY_ZERO;
   }
   if(ao->len < 0 && ulbi_is_even(eo)) {
-    _ulbi_may_set_zero(so);
-    _ulbi_may_set_zero(ro);
+    ulbi__may_set_zero(so);
+    ulbi__may_set_zero(ro);
     return ULBN_ERR_INVALID;
   }
-  if(ao->len == 1 && _ulbi_limbs(ao)[0] == 1) {
+  if(ao->len == 1 && ulbi__limbs(ao)[0] == 1) {
     if(so) ulbi_set_slimb(so, ao->len > 0 ? 1 : -1);
-    _ulbi_may_set_zero(ro);
+    ulbi__may_set_zero(ro);
     return 0;
   }
   if(eo->len == 1) {
-    if(_ulbi_limbs(eo)[0] == 1) {
+    if(ulbi__limbs(eo)[0] == 1) {
       err = so ? ulbi_set_copy(alloc, so, ao) : 0;
-      _ulbi_may_set_zero(ro);
+      ulbi__may_set_zero(ro);
       return err;
     }
-    if(_ulbi_limbs(eo)[0] == 2) return ulbi_sqrtrem(alloc, so, ro, ao);
+    if(ulbi__limbs(eo)[0] == 2) return ulbi_sqrtrem(alloc, so, ro, ao);
   }
   if(eo->len < 0) {
-    _ulbi_may_set_zero(so);
+    ulbi__may_set_zero(so);
     err = ro ? ulbi_set_copy(alloc, ro, ao) : ULBN_ERR_INEXACT;
     return err;
   }
@@ -8361,7 +8361,7 @@ ULBN_PUBLIC int ulbi_rootrem(const ulbn_alloc_t* alloc, ulbi_t* so, ulbi_t* ro, 
     ULBN_DO_IF_ALLOC_COND(err < 0, goto cleanup;);
     err = ulbi_pow(alloc, &to, &xo, &eo_n1);
     ULBN_DO_IF_PUBLIC_COND(err < 0, goto cleanup;);
-    err = _ulbi_divmod(alloc, &yo, ul_nullptr, ao, _ulbi_abs_size(ao->len), 1, &to, ulbn_cast_usize(to.len), 1);
+    err = ulbi__divmod(alloc, &yo, ul_nullptr, ao, ulbi__abs_size(ao->len), 1, &to, ulbn_cast_usize(to.len), 1);
     ULBN_DO_IF_ALLOC_COND(err < 0, goto cleanup;);
   }
 
@@ -8391,25 +8391,25 @@ ULBN_PUBLIC int ulbi_root(const ulbn_alloc_t* alloc, ulbi_t* so, const ulbi_t* a
  * <ulbi> Conversion to fixed-bits integer *
  *******************************************/
 
-ULBN_PRIVATE int _ulbi_as_uint(
+ULBN_PRIVATE int ulbi__as_uint(
   const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_usize_t idx, int shift, int need_com
 ) {
   const ulbn_usize_t n_desire = idx + (shift != 0);
-  const ulbn_usize_t an = _ulbi_abs_size(ao->len);
+  const ulbn_usize_t an = ulbi__abs_size(ao->len);
   ulbn_limb_t* rp;
   ulbn_usize_t rn;
 
-  rn = _ulbn_min_(an, n_desire);
+  rn = ulbn__min_(an, n_desire);
   if(!need_com) {
     const ulbn_limb_t* ap;
-    rp = _ulbi_res(alloc, ro, rn);
+    rp = ulbi__res(alloc, ro, rn);
     ULBN_RETURN_IF_ALLOC_COND(rn != 0 && rp == ul_nullptr, ULBN_ERR_NOMEM);
-    ap = _ulbi_limbs(ao);
+    ap = ulbi__limbs(ao);
     if(ap != rp) ulbn_copy(rp, ap, rn);
   } else {
-    rp = _ulbi_res(alloc, ro, n_desire);
+    rp = ulbi__res(alloc, ro, n_desire);
     ULBN_RETURN_IF_ALLOC_COND(n_desire != 0 && rp == ul_nullptr, ULBN_ERR_NOMEM);
-    ulbn_neg(rp, _ulbi_limbs(ao), rn, 1);
+    ulbn_neg(rp, ulbi__limbs(ao), rn, 1);
     if(an < n_desire) {
       ulbn_fill1(rp + an, n_desire - an);
       goto fix_bits;
@@ -8426,18 +8426,18 @@ ULBN_PRIVATE int _ulbi_as_uint(
   ro->len = ulbn_cast_ssize(rn);
   return 0;
 }
-ULBN_PRIVATE int _ulbi_as_int(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_usize_t idx, int shift) {
+ULBN_PRIVATE int ulbi__as_int(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_usize_t idx, int shift) {
   const ulbn_limb_t* ap;
   int err, positive, need_com;
 
-  positive = (_ulbi_testbit(ao, idx, shift) == 0);
-  ap = _ulbi_limbs(ao);
-  if(ul_unlikely(!positive && idx < _ulbi_abs_size(ao->len))) {
+  positive = (ulbi__testbit(ao, idx, shift) == 0);
+  ap = ulbi__limbs(ao);
+  if(ul_unlikely(!positive && idx < ulbi__abs_size(ao->len))) {
     const ulbn_limb_t mask = ULBN_LIMB_SHL(1u, shift);
     if(ul_unlikely((ap[idx] & (ulbn_cast_limb(mask << 1u) - 1u)) == mask) && ulbn_is0(ap, idx)) {
       ulbn_limb_t* rp;
       if(ul_unlikely(idx > ULBI_SSIZE_LIMIT - 1)) return ULBN_ERR_EXCEED_RANGE;
-      rp = _ulbi_res(alloc, ro, idx + 1);
+      rp = ulbi__res(alloc, ro, idx + 1);
       ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
       ulbn_fill0(rp, idx);
       rp[idx] = ULBN_LIMB_SHL(1u, shift);
@@ -8448,21 +8448,21 @@ ULBN_PRIVATE int _ulbi_as_int(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_
 
   need_com = (positive != (ao->len >= 0));
   if(ul_unlikely(need_com && idx > ULBI_SSIZE_LIMIT - (shift != 0))) return ULBN_ERR_EXCEED_RANGE;
-  err = _ulbi_as_uint(alloc, ro, ao, idx, shift, positive ^ (ao->len >= 0));
+  err = ulbi__as_uint(alloc, ro, ao, idx, shift, positive ^ (ao->len >= 0));
   ULBN_RETURN_IF_ALLOC_COND(err < 0, err);
-  ro->len = _ulbi_make_ssize(positive, ro->len);
+  ro->len = ulbi__make_ssize(positive, ro->len);
   return err;
 }
 
 ULBN_PUBLIC int ulbi_as_uint_usize(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_usize_t b) {
-  return _ulbi_as_uint(alloc, ro, ao, b / ULBN_LIMB_BITS, ulbn_cast_int(b % ULBN_LIMB_BITS), ao->len < 0);
+  return ulbi__as_uint(alloc, ro, ao, b / ULBN_LIMB_BITS, ulbn_cast_int(b % ULBN_LIMB_BITS), ao->len < 0);
 }
 ULBN_PUBLIC int ulbi_as_int_usize(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_usize_t b) {
   if(ul_unlikely(b == 0)) {
-    _ulbi_set_zero(ro);
+    ulbi__set_zero(ro);
     return 0;
   }
-  return _ulbi_as_int(alloc, ro, ao, (b - 1) / ULBN_LIMB_BITS, ulbn_cast_int((b - 1) % ULBN_LIMB_BITS));
+  return ulbi__as_int(alloc, ro, ao, (b - 1) / ULBN_LIMB_BITS, ulbn_cast_int((b - 1) % ULBN_LIMB_BITS));
 }
 
 ULBN_PUBLIC int ulbi_as_uint_ssize(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_ssize_t b) {
@@ -8481,14 +8481,14 @@ ULBN_PUBLIC int ulbi_as_uint_bits(const ulbn_alloc_t* alloc, ulbi_t* ro, const u
   if(ul_unlikely(idx > ULBN_USIZE_MAX)) idx = ULBN_USIZE_MAX;
 #endif
   if(ul_unlikely(ao->len < 0 && idx > ULBI_SSIZE_LIMIT - (shift != 0))) return ULBN_ERR_BAD_ARGUMENT;
-  return _ulbi_as_uint(alloc, ro, ao, ulbn_cast_usize(idx), shift, ao->len < 0);
+  return ulbi__as_uint(alloc, ro, ao, ulbn_cast_usize(idx), shift, ao->len < 0);
 }
 ULBN_PUBLIC int ulbi_as_int_bits(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_bits_t b) {
   ulbn_bits_t idx;
   int shift;
 
   if(ul_unlikely(b == 0)) {
-    _ulbi_set_zero(ro);
+    ulbi__set_zero(ro);
     return 0;
   }
   idx = b / ULBN_LIMB_BITS;
@@ -8500,7 +8500,7 @@ ULBN_PUBLIC int ulbi_as_int_bits(const ulbn_alloc_t* alloc, ulbi_t* ro, const ul
     --idx;
     shift = ulbn_cast_int(ULBN_LIMB_BITS) - 1;
   } else --shift;
-  return _ulbi_as_int(alloc, ro, ao, ulbn_cast_usize(idx), shift);
+  return ulbi__as_int(alloc, ro, ao, ulbn_cast_usize(idx), shift);
 }
 
 ULBN_PUBLIC int ulbi_as_uint_sbits(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_sbits_t b) {
@@ -8516,23 +8516,23 @@ ULBN_PUBLIC int ulbi_as_uint(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t
   ulbn_usize_t idx;
   int shift;
   if(b->len < 0) return ULBN_ERR_BAD_ARGUMENT;
-  shift = ulbn_to_bit_info(_ulbi_limbs(b), ulbn_cast_usize(b->len), &idx);
+  shift = ulbn_to_bit_info(ulbi__limbs(b), ulbn_cast_usize(b->len), &idx);
   if(ul_unlikely(shift < 0)) {
     idx = ULBN_USIZE_MAX;
     shift = 0;
   }
   if(ul_unlikely(ao->len < 0 && idx > ULBI_SSIZE_LIMIT - (shift != 0))) return ULBN_ERR_EXCEED_RANGE;
-  return _ulbi_as_uint(alloc, ro, ao, idx, shift, ao->len < 0);
+  return ulbi__as_uint(alloc, ro, ao, idx, shift, ao->len < 0);
 }
 ULBN_PUBLIC int ulbi_as_int(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, const ulbi_t* b) {
   ulbn_usize_t idx;
   int shift;
   if(b->len < 0) return ULBN_ERR_BAD_ARGUMENT;
   if(ul_unlikely(b->len == 0)) {
-    _ulbi_set_zero(ro);
+    ulbi__set_zero(ro);
     return 0;
   }
-  shift = ulbn_to_bit_info(_ulbi_limbs(b), ulbn_cast_usize(b->len), &idx);
+  shift = ulbn_to_bit_info(ulbi__limbs(b), ulbn_cast_usize(b->len), &idx);
   if(ul_unlikely(shift < 0)) {
     idx = ULBN_USIZE_MAX;
     shift = 0;
@@ -8541,7 +8541,7 @@ ULBN_PUBLIC int ulbi_as_int(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t*
     --idx;
     shift = ulbn_cast_int(ULBN_LIMB_BITS) - 1;
   } else --shift;
-  return _ulbi_as_int(alloc, ro, ao, idx, shift);
+  return ulbi__as_int(alloc, ro, ao, idx, shift);
 }
 
 /************************************
@@ -8550,7 +8550,7 @@ ULBN_PUBLIC int ulbi_as_int(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t*
 
 ULBN_PUBLIC ulbn_limb_t ulbi_to_limb(const ulbi_t* src) {
   if(src->len == 0) return 0;
-  return src->len > 0 ? _ulbi_limbs(src)[0] : ulbn_cast_limb(0u - _ulbi_limbs(src)[0]);
+  return src->len > 0 ? ulbi__limbs(src)[0] : ulbn_cast_limb(0u - ulbi__limbs(src)[0]);
 }
 ULBN_PUBLIC ulbn_slimb_t ulbi_to_slimb(const ulbi_t* src) {
   const union {
@@ -8560,25 +8560,25 @@ ULBN_PUBLIC ulbn_slimb_t ulbi_to_slimb(const ulbi_t* src) {
   return u.sl;
 }
 
-ULBN_PRIVATE ulbn_ulong_t _ulbi_to_ulong(const ulbi_t* src) {
+ULBN_PRIVATE ulbn_ulong_t ulbi__to_ulong(const ulbi_t* src) {
 #if ULBN_LIMB_MAX >= ULBN_ULONG_MAX
-  return src->len != 0 ? ulbn_cast_ulong(_ulbi_limbs(src)[0]) : 0u;
+  return src->len != 0 ? ulbn_cast_ulong(ulbi__limbs(src)[0]) : 0u;
 #else
   static ul_constexpr const ulbn_usize_t N_LIMIT = (ULBN_ULONG_BITS + ULBN_LIMB_BITS - 1) / ULBN_LIMB_BITS;
-  ulbn_usize_t n = _ulbi_abs_size(src->len);
-  const ulbn_limb_t* p = _ulbi_limbs(src);
+  ulbn_usize_t n = ulbi__abs_size(src->len);
+  const ulbn_limb_t* p = ulbi__limbs(src);
   ulbn_usize_t i;
   ulbn_ulong_t r;
 
   if(n == 0) return 0u;
-  n = _ulbn_min_(n, N_LIMIT);
+  n = ulbn__min_(n, N_LIMIT);
   r = p[n - 1];
   for(i = n - 1; i > 0; --i) r = (r << ULBN_LIMB_BITS) | p[i - 1];
   return r;
 #endif
 }
 ULBN_PUBLIC ulbn_ulong_t ulbi_to_ulong(const ulbi_t* src) {
-  const ulbn_ulong_t x = _ulbi_to_ulong(src);
+  const ulbn_ulong_t x = ulbi__to_ulong(src);
   return src->len >= 0 ? x : 0u - x;
 }
 ULBN_PUBLIC ulbn_slong_t ulbi_to_slong(const ulbi_t* src) {
@@ -8597,9 +8597,9 @@ ULBN_PUBLIC int ulbi_fit_slimb(const ulbi_t* src) {
   if(src->len > 1 || src->len < -1) return 0;
   if(src->len == 0) return 1;
 #if ULBN_SLIMB_MIN == -ULBN_SLIMB_MAX
-  return _ulbi_limbs(src)[0] < ULBN_LIMB_SIGNBIT;
+  return ulbi__limbs(src)[0] < ULBN_LIMB_SIGNBIT;
 #else
-  return _ulbi_limbs(src)[0] < ULBN_LIMB_SIGNBIT + (src->len == -1);
+  return ulbi__limbs(src)[0] < ULBN_LIMB_SIGNBIT + (src->len == -1);
 #endif
 }
 ULBN_PUBLIC int ulbi_fit_ulong(const ulbi_t* src) {
@@ -8617,34 +8617,34 @@ ULBN_PUBLIC int ulbi_fit_slong(const ulbi_t* src) {
 
 
 #if ULBN_CONF_HAS_FLOAT
-ULBN_PRIVATE int _ulbn_feqf(float a, float b) {
+ULBN_PRIVATE int ulbn__feqf(float a, float b) {
   return a >= b && a <= b;
 }
 ULBN_PUBLIC int ulbi_set_float(const ulbn_alloc_t* alloc, ulbi_t* dst, float x) {
-  static ul_constexpr const float B = ul_cast(float, _ULBN_LIMB_SIGNBIT) * 2.0F;
-  static ul_constexpr const float Bi = 1.0F / (ul_cast(float, _ULBN_LIMB_SIGNBIT) * 2.0F);
+  static ul_constexpr const float B = ul_cast(float, ULBN__LIMB_SIGNBIT) * 2.0F;
+  static ul_constexpr const float Bi = 1.0F / (ul_cast(float, ULBN__LIMB_SIGNBIT) * 2.0F);
   ulbn_usize_t rn;
   ulbn_limb_t* rp;
   float xl;
   int positive;
 
   /* NaN, +Inf, -Inf or 0 */
-  if(x != x || _ulbn_feqf(x, x * 0.5F)) {
-    _ulbi_set_zero(dst);
-    return _ulbn_feqf(x, 0.0F) ? 0 : ULBN_ERR_INVALID;
+  if(x != x || ulbn__feqf(x, x * 0.5F)) {
+    ulbi__set_zero(dst);
+    return ulbn__feqf(x, 0.0F) ? 0 : ULBN_ERR_INVALID;
   }
   positive = x >= 0.0F;
   if(!positive) x = -x;
   if(x < 1.0F) {
-    _ulbi_set_zero(dst);
+    ulbi__set_zero(dst);
     return ULBN_ERR_INEXACT;
   }
   for(rn = 1; x >= B; ++rn) x *= Bi;
   ULBI_RETURN_IF_SSIZE_OVERFLOW(rn, ULBN_ERR_EXCEED_RANGE);
 
-  rp = _ulbi_res(alloc, dst, rn);
+  rp = ulbi__res(alloc, dst, rn);
   ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
-  dst->len = _ulbi_make_ssize(positive, rn);
+  dst->len = ulbi__make_ssize(positive, rn);
   while(rn) {
   #ifdef HUGE_VALF /* we guess that `floorf` exists when `HUGE_VALF` exists */
     xl = floorf(x);
@@ -8658,9 +8658,9 @@ ULBN_PUBLIC int ulbi_set_float(const ulbn_alloc_t* alloc, ulbi_t* dst, float x) 
   return x <= 0.0F ? 0 : ULBN_ERR_INEXACT;
 }
 ULBN_PUBLIC float ulbi_to_float(const ulbi_t* src) {
-  static ul_constexpr const float B = ul_cast(float, _ULBN_LIMB_SIGNBIT) * 2.0F;
-  const ulbn_usize_t n = _ulbi_abs_size(src->len);
-  const ulbn_limb_t* p = _ulbi_limbs(src);
+  static ul_constexpr const float B = ul_cast(float, ULBN__LIMB_SIGNBIT) * 2.0F;
+  const ulbn_usize_t n = ulbi__abs_size(src->len);
+  const ulbn_limb_t* p = ulbi__limbs(src);
   float r;
   ulbn_usize_t i = n;
 
@@ -8678,34 +8678,34 @@ ULBN_PUBLIC int ulbi_fit_float(const ulbi_t* src) {
 
 
 #if ULBN_CONF_HAS_DOUBLE
-ULBN_PRIVATE int _ulbn_feq(double a, double b) {
+ULBN_PRIVATE int ulbn__feq(double a, double b) {
   return a >= b && a <= b;
 }
 ULBN_PUBLIC int ulbi_set_double(const ulbn_alloc_t* alloc, ulbi_t* dst, double x) {
-  static ul_constexpr const double B = ul_cast(double, _ULBN_LIMB_SIGNBIT) * 2.0;
-  static ul_constexpr const double Bi = 1.0 / (ul_cast(double, _ULBN_LIMB_SIGNBIT) * 2.0);
+  static ul_constexpr const double B = ul_cast(double, ULBN__LIMB_SIGNBIT) * 2.0;
+  static ul_constexpr const double Bi = 1.0 / (ul_cast(double, ULBN__LIMB_SIGNBIT) * 2.0);
   ulbn_usize_t rn;
   ulbn_limb_t* rp;
   double xl;
   int positive;
 
   /* NaN, +Inf, -Inf or 0 */
-  if(x != x || _ulbn_feq(x, x * 0.5)) {
-    _ulbi_set_zero(dst);
-    return _ulbn_feq(x, 0.0) ? 0 : ULBN_ERR_INVALID;
+  if(x != x || ulbn__feq(x, x * 0.5)) {
+    ulbi__set_zero(dst);
+    return ulbn__feq(x, 0.0) ? 0 : ULBN_ERR_INVALID;
   }
   positive = x >= 0.0;
   if(!positive) x = -x;
   if(x < 1.0) {
-    _ulbi_set_zero(dst);
+    ulbi__set_zero(dst);
     return ULBN_ERR_INEXACT;
   }
   for(rn = 1; x >= B; ++rn) x *= Bi;
   ULBI_RETURN_IF_SSIZE_OVERFLOW(rn, ULBN_ERR_EXCEED_RANGE);
 
-  rp = _ulbi_res(alloc, dst, rn);
+  rp = ulbi__res(alloc, dst, rn);
   ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
-  dst->len = _ulbi_make_ssize(positive, rn);
+  dst->len = ulbi__make_ssize(positive, rn);
   while(rn) {
     xl = floor(x);
     x -= xl;
@@ -8715,9 +8715,9 @@ ULBN_PUBLIC int ulbi_set_double(const ulbn_alloc_t* alloc, ulbi_t* dst, double x
   return x <= 0 ? 0 : ULBN_ERR_INEXACT;
 }
 ULBN_PUBLIC double ulbi_to_double(const ulbi_t* src) {
-  static ul_constexpr const double B = ul_cast(double, _ULBN_LIMB_SIGNBIT) * 2.0;
-  const ulbn_usize_t n = _ulbi_abs_size(src->len);
-  const ulbn_limb_t* p = _ulbi_limbs(src);
+  static ul_constexpr const double B = ul_cast(double, ULBN__LIMB_SIGNBIT) * 2.0;
+  const ulbn_usize_t n = ulbi__abs_size(src->len);
+  const ulbn_limb_t* p = ulbi__limbs(src);
   double r;
   ulbn_usize_t i = n;
 
@@ -8735,34 +8735,34 @@ ULBN_PUBLIC int ulbi_fit_double(const ulbi_t* src) {
 
 
 #if ULBN_CONF_HAS_LONG_DOUBLE
-ULBN_PRIVATE int _ulbn_feql(long double a, long double b) {
+ULBN_PRIVATE int ulbn__feql(long double a, long double b) {
   return a >= b && a <= b;
 }
 ULBN_PUBLIC int ulbi_set_long_double(const ulbn_alloc_t* alloc, ulbi_t* dst, long double x) {
-  static ul_constexpr const long double B = ul_cast(long double, _ULBN_LIMB_SIGNBIT) * 2.0L;
-  static ul_constexpr const long double Bi = 1.0L / (ul_cast(long double, _ULBN_LIMB_SIGNBIT) * 2.0L);
+  static ul_constexpr const long double B = ul_cast(long double, ULBN__LIMB_SIGNBIT) * 2.0L;
+  static ul_constexpr const long double Bi = 1.0L / (ul_cast(long double, ULBN__LIMB_SIGNBIT) * 2.0L);
   ulbn_usize_t rn;
   ulbn_limb_t* rp;
   long double xl;
   int positive;
 
   /* NaN, +Inf, -Inf or 0 */
-  if(x != x || _ulbn_feql(x, x * 0.5L)) {
-    _ulbi_set_zero(dst);
-    return _ulbn_feql(x, 0.0L) ? 0 : ULBN_ERR_INVALID;
+  if(x != x || ulbn__feql(x, x * 0.5L)) {
+    ulbi__set_zero(dst);
+    return ulbn__feql(x, 0.0L) ? 0 : ULBN_ERR_INVALID;
   }
   positive = x >= 0.0L;
   if(!positive) x = -x;
   if(x < 1.0L) {
-    _ulbi_set_zero(dst);
+    ulbi__set_zero(dst);
     return ULBN_ERR_INEXACT;
   }
   for(rn = 1; x >= B; ++rn) x *= Bi;
   ULBI_RETURN_IF_SSIZE_OVERFLOW(rn, ULBN_ERR_EXCEED_RANGE);
 
-  rp = _ulbi_res(alloc, dst, rn);
+  rp = ulbi__res(alloc, dst, rn);
   ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
-  dst->len = _ulbi_make_ssize(positive, rn);
+  dst->len = ulbi__make_ssize(positive, rn);
   while(rn) {
     xl = floorl(x);
     x -= xl;
@@ -8772,9 +8772,9 @@ ULBN_PUBLIC int ulbi_set_long_double(const ulbn_alloc_t* alloc, ulbi_t* dst, lon
   return x <= 0.0L ? 0 : ULBN_ERR_INEXACT;
 }
 ULBN_PUBLIC long double ulbi_to_long_double(const ulbi_t* src) {
-  static ul_constexpr const long double B = ul_cast(long double, _ULBN_LIMB_SIGNBIT) * 2.0L;
-  const ulbn_usize_t n = _ulbi_abs_size(src->len);
-  const ulbn_limb_t* p = _ulbi_limbs(src);
+  static ul_constexpr const long double B = ul_cast(long double, ULBN__LIMB_SIGNBIT) * 2.0L;
+  const ulbn_usize_t n = ulbi__abs_size(src->len);
+  const ulbn_limb_t* p = ulbi__limbs(src);
   long double r;
   ulbn_usize_t i = n;
 
@@ -8795,8 +8795,8 @@ ULBN_PUBLIC int ulbi_fit_long_double(const ulbi_t* src) {
  *******************/
 
 ULBN_PUBLIC void ulbi_to_bytes_signed(const ulbi_t* ao, void* dst, size_t size, int is_big_endian) {
-  const ulbn_limb_t* ap = _ulbi_limbs(ao);
-  const ulbn_usize_t an = _ulbi_abs_size(ao->len);
+  const ulbn_limb_t* ap = ulbi__limbs(ao);
+  const ulbn_usize_t an = ulbi__abs_size(ao->len);
 
   if(ao->len >= 0) {
     if(!is_big_endian) ulbn_to_bytes_le(ul_reptr(unsigned char*, dst), size, ap, an);
@@ -8807,12 +8807,12 @@ ULBN_PUBLIC void ulbi_to_bytes_signed(const ulbi_t* ao, void* dst, size_t size, 
   }
 }
 ULBN_PUBLIC void ulbi_to_bytes_signed_le(const ulbi_t* ao, void* dst, size_t size) {
-  const ulbn_limb_t* ap = _ulbi_limbs(ao);
+  const ulbn_limb_t* ap = ulbi__limbs(ao);
   if(ao->len >= 0) ulbn_to_bytes_le(ul_reptr(unsigned char*, dst), size, ap, ulbn_cast_usize(ao->len));
   else ulbn_to_bytes_neg_le(ul_reptr(unsigned char*, dst), size, ap, ulbn_cast_usize(-ao->len));
 }
 ULBN_PUBLIC void ulbi_to_bytes_signed_be(const ulbi_t* ao, void* dst, size_t size) {
-  const ulbn_limb_t* ap = _ulbi_limbs(ao);
+  const ulbn_limb_t* ap = ulbi__limbs(ao);
   if(ao->len >= 0) ulbn_to_bytes_be(ul_reptr(unsigned char*, dst), size, ap, ulbn_cast_usize(ao->len));
   else ulbn_to_bytes_neg_be(ul_reptr(unsigned char*, dst), size, ap, ulbn_cast_usize(-ao->len));
 }
@@ -8825,7 +8825,7 @@ ULBN_PUBLIC int ulbi_print_ex(
   const ulbn_alloc_t* alloc, ulbn_printer_t* printer, void* opaque, const ulbi_t* ao, int base
 ) {
   const char* char_table;
-  ulbn_limb_t shrt_ap[_ULBN_SHORT_LIMB_SIZE];
+  ulbn_limb_t shrt_ap[ULBN__SHORT_LIMB_SIZE];
   ulbn_limb_t* ap = shrt_ap;
   ulbn_usize_t an;
   int err;
@@ -8833,15 +8833,15 @@ ULBN_PUBLIC int ulbi_print_ex(
   if(ul_unlikely(!((base >= 2 && base <= 36) || (base >= -36 && base <= -2)))) return ULBN_ERR_BAD_ARGUMENT;
   if(ao->len == 0) return ul_unlikely(printer(opaque, "0", 1)) ? ULBN_ERR_EXTERNAL : 0;
   if(ao->len < 0 && ul_unlikely(printer(opaque, "-", 1))) return ULBN_ERR_EXTERNAL;
-  an = _ulbi_abs_size(ao->len);
+  an = ulbi__abs_size(ao->len);
   if(an > ULBN_SHORT_LIMB_SIZE) {
     ap = ulbn_allocT(ulbn_limb_t, alloc, an);
     ULBN_RETURN_IF_ALLOC_FAILED(ap, ULBN_ERR_NOMEM);
   }
-  ulbn_copy(ap, _ulbi_limbs(ao), an);
-  if(base > 0) char_table = _ulbn_upper_table;
+  ulbn_copy(ap, ulbi__limbs(ao), an);
+  if(base > 0) char_table = ulbn__upper_table;
   else {
-    char_table = _ulbn_lower_table;
+    char_table = ulbn__lower_table;
     base = -base;
   }
   err = ulbn_conv2print(alloc, 0, printer, opaque, ap, an, char_table, ulbn_cast_limb(base));
@@ -8849,15 +8849,15 @@ ULBN_PUBLIC int ulbi_print_ex(
   return err;
 }
 ULBN_PUBLIC int ulbi_print(const ulbn_alloc_t* alloc, FILE* fp, const ulbi_t* ao, int base) {
-  return ulbi_print_ex(alloc, _ulbn_fileprinter, fp, ao, base);
+  return ulbi_print_ex(alloc, ulbn__fileprinter, fp, ao, base);
 }
 ULBN_PUBLIC char* ulbi_to_string_alloc(
   const ulbn_alloc_t* alloc, size_t* p_len, size_t* p_alloced, /* */
   ulbn_alloc_func_t* alloc_func, void* alloc_opaque,           /* */
   const ulbi_t* ao, int base                                   /* */
 ) {
-  const ulbn_usize_t an = _ulbi_abs_size(ao->len);
-  _ulbn_strprinter_t printer;
+  const ulbn_usize_t an = ulbi__abs_size(ao->len);
+  ulbn__strprinter_t printer;
   int err;
 
   *p_len = 0;
@@ -8874,12 +8874,12 @@ ULBN_PUBLIC char* ulbi_to_string_alloc(
   ULBN_RETURN_IF_ALLOC_FAILED(printer.data, ul_nullptr);
   printer.len = 0;
   printer.cap = an + 1;
-  err = ulbi_print_ex(alloc, _ulbn_strprinter, &printer, ao, base);
+  err = ulbi_print_ex(alloc, ulbn__strprinter, &printer, ao, base);
   ULBN_DO_IF_ALLOC_COND(err < 0, {
     alloc_func(alloc_opaque, printer.data, printer.cap, 0);
     return ul_nullptr;
   });
-  err = _ulbn_strprinter(&printer, "", 1);
+  err = ulbn__strprinter(&printer, "", 1);
   ULBN_DO_IF_ALLOC_COND(err < 0, {
     alloc_func(alloc_opaque, printer.data, printer.cap, 0);
     return ul_nullptr;
@@ -8894,15 +8894,15 @@ ULBN_PUBLIC char* ulbi_to_string_alloc(
  ***********************************/
 
 #if ULBN_CONF_USE_RAND
-ULBN_PRIVATE int _ulbi_set_rand(const ulbn_alloc_t* alloc, ulbn_rand_t* rng, ulbi_t* dst, ulbn_usize_t idx, int shift) {
+ULBN_PRIVATE int ulbi__set_rand(const ulbn_alloc_t* alloc, ulbn_rand_t* rng, ulbi_t* dst, ulbn_usize_t idx, int shift) {
   ulbn_usize_t n = idx + (shift != 0);
   ulbn_limb_t* p;
   if(ul_unlikely(n == 0)) {
-    _ulbi_set_zero(dst);
+    ulbi__set_zero(dst);
     return 0;
   }
 
-  p = _ulbi_res(alloc, dst, n);
+  p = ulbi__res(alloc, dst, n);
   ULBN_RETURN_IF_ALLOC_FAILED(p, ULBN_ERR_NOMEM);
   ulbn_rand_multi(rng, p, idx);
   if(shift != 0) p[idx] = ulbn_randx(rng, ulbn_cast_uint(shift));
@@ -8915,7 +8915,7 @@ ULBN_PUBLIC int ulbi_set_rand_bits(const ulbn_alloc_t* alloc, ulbn_rand_t* rng, 
   const ulbn_bits_t idx = n / ULBN_LIMB_BITS;
   const int shift = ulbn_cast_int(n % ULBN_LIMB_BITS);
   if(ul_unlikely(idx > ULBI_SSIZE_LIMIT - (shift != 0))) return ULBN_ERR_EXCEED_RANGE;
-  return _ulbi_set_rand(alloc, rng, dst, ulbn_cast_usize(idx), shift);
+  return ulbi__set_rand(alloc, rng, dst, ulbn_cast_usize(idx), shift);
 }
 ULBN_PUBLIC int ulbi_set_rand_sbits(const ulbn_alloc_t* alloc, ulbn_rand_t* rng, ulbi_t* dst, ulbn_sbits_t n) {
   if(n < 0) return ULBN_ERR_BAD_ARGUMENT;
@@ -8925,9 +8925,9 @@ ULBN_PUBLIC int ulbi_set_rand(const ulbn_alloc_t* alloc, ulbn_rand_t* rng, ulbi_
   ulbn_usize_t idx;
   int shift;
   if(ul_unlikely(n->len < 0)) return ULBN_ERR_BAD_ARGUMENT;
-  shift = ulbn_to_bit_info(_ulbi_limbs(n), ulbn_cast_usize(n->len), &idx);
+  shift = ulbn_to_bit_info(ulbi__limbs(n), ulbn_cast_usize(n->len), &idx);
   if(ul_unlikely(shift < 0 || idx > ULBI_SSIZE_LIMIT - (shift != 0))) return ULBN_ERR_EXCEED_RANGE;
-  return _ulbi_set_rand(alloc, rng, dst, idx, shift);
+  return ulbi__set_rand(alloc, rng, dst, idx, shift);
 }
 
 ULBN_PUBLIC int ulbi_set_rand_range(const ulbn_alloc_t* alloc, ulbn_rand_t* rng, ulbi_t* dst, const ulbi_t* limit) {
@@ -8937,7 +8937,7 @@ ULBN_PUBLIC int ulbi_set_rand_range(const ulbn_alloc_t* alloc, ulbn_rand_t* rng,
   int err;
 
   if(ul_unlikely(limit->len <= 0)) {
-    _ulbi_set_zero(dst);
+    ulbi__set_zero(dst);
     return ULBN_ERR_BAD_ARGUMENT;
   }
   bits = ulbi_abs_bit_width(limit);
@@ -8983,7 +8983,7 @@ ULBN_PUBLIC int ulbi_set_rand_range2(
     err = ulbi_set_copy(alloc, dst, lo);
     return err;
   }
-  if(cmp < 0) _ulbn_swap_(const ulbi_t*, lo, hi);
+  if(cmp < 0) ulbn__swap_(const ulbi_t*, lo, hi);
 
   err = ulbi_sub(alloc, &limit, hi, lo);
   ulbn_assert(err != ULBN_ERR_EXCEED_RANGE);
@@ -9015,18 +9015,18 @@ ULBN_PUBLIC int ulbi_gcd(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
   ulbn_limb_t *ap, *bp;
   ulbn_usize_t an, bn;
 
-  an = _ulbi_abs_size(ao->len);
-  bn = _ulbi_abs_size(bo->len);
+  an = ulbi__abs_size(ao->len);
+  bn = ulbi__abs_size(bo->len);
   if(ul_unlikely(an == 0)) return ulbi_abs(alloc, ro, bo);
   if(ul_unlikely(bn == 0)) return ulbi_abs(alloc, ro, ao);
 
-  ap = _ulbi_res(alloc, ro, an);
+  ap = ulbi__res(alloc, ro, an);
   ULBN_RETURN_IF_ALLOC_FAILED(ap, ULBN_ERR_NOMEM);
-  if(ro != ao) ulbn_copy(ap, _ulbi_limbs(ao), an);
+  if(ro != ao) ulbn_copy(ap, ulbi__limbs(ao), an);
 
   bp = ulbn_allocT(ulbn_limb_t, alloc, bn);
   ULBN_RETURN_IF_ALLOC_FAILED(bp, ULBN_ERR_NOMEM);
-  ulbn_copy(bp, _ulbi_limbs(bo), bn);
+  ulbn_copy(bp, ulbi__limbs(bo), bn);
 
   ro->len = ulbn_cast_ssize(ulbn_gcd(ap, an, bp, bn));
   ulbn_deallocT(ulbn_limb_t, alloc, bp, bn);
@@ -9036,16 +9036,16 @@ ULBN_PUBLIC int ulbi_gcd_limb(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_
   ulbn_limb_t* ap;
   ulbn_usize_t an;
 
-  an = _ulbi_abs_size(ao->len);
+  an = ulbi__abs_size(ao->len);
   if(ul_unlikely(an == 0)) {
     ulbi_set_limb(ro, b);
     return 0;
   }
   if(ul_unlikely(b == 0)) return ulbi_abs(alloc, ro, ao);
 
-  ap = _ulbi_res(alloc, ro, an);
+  ap = ulbi__res(alloc, ro, an);
   ULBN_RETURN_IF_ALLOC_FAILED(ap, ULBN_ERR_NOMEM);
-  if(ro != ao) ulbn_copy(ap, _ulbi_limbs(ao), an);
+  if(ro != ao) ulbn_copy(ap, ulbi__limbs(ao), an);
 
   ro->len = ulbn_cast_ssize(ulbn_gcd(ap, an, &b, 1));
   return 0;
@@ -9062,7 +9062,7 @@ ULBN_PUBLIC int ulbi_lcm(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
   err = ulbi_divmod(alloc, ro, ul_nullptr, ao, ro);
   ULBN_RETURN_IF_ALLOC_COND(err < 0, err);
   err = ulbi_mul(alloc, ro, ro, bo);
-  ro->len = ulbn_cast_ssize(_ulbi_abs_size(ro->len));
+  ro->len = ulbn_cast_ssize(ulbi__abs_size(ro->len));
   return err;
 }
 

@@ -196,9 +196,9 @@ ulbn - Big Number Library
  * @brief Concatenates two identifiers.
  */
 #ifndef UL_JOIN
-  #define __UL_JOIN2(X, Y) X##Y
-  #define __UL_JOIN(X, Y) __UL_JOIN2(X, Y)
-  #define UL_JOIN(X, Y) __UL_JOIN(X, Y)
+  #define UL__JOIN2_(X, Y) X##Y
+  #define UL__JOIN_(X, Y) UL__JOIN2_(X, Y)
+  #define UL_JOIN(X, Y) UL__JOIN_(X, Y)
 #endif /* UL_JOIN */
 
 /**
@@ -213,17 +213,17 @@ ulbn - Big Number Library
 #elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
   #define ul_static_assert(cond, msg) _Static_assert(cond, msg)
 #elif defined(__cplusplus)
-  namespace __ul_static_assert {
-    template<bool x> struct __UL_STATIC_ASSERT_FAILURE;
-    template<> struct __UL_STATIC_ASSERT_FAILURE<true> { enum { value = 1 }; };
+  namespace ul__static_assert_ {
+    template<bool x> struct UL__STATIC_ASSERT_FAILURE_;
+    template<> struct UL__STATIC_ASSERT_FAILURE_<true> { enum { value = 1 }; };
   }
   #define ul_static_assert(cond, msg)                                                        \
-    enum { UL_JOIN(___UL_STATIC_ASSERT_, __LINE__) =                                         \
-      sizeof(::__ul_static_assert::__UL_STATIC_ASSERT_FAILURE<static_cast<bool>(cond)>::value) \
+    enum { UL_JOIN(UL__STATIC_ASSERT__, __LINE__) =                                         \
+      sizeof(::ul__static_assert_::UL__STATIC_ASSERT_FAILURE_<static_cast<bool>(cond)>::value) \
     }
 #else
   #define ul_static_assert(cond, msg) \
-    typedef struct { int __error_if_negative: (cond) ? 1 : -1; } UL_JOIN(___UL_STATIC_ASSERT_, __LINE__)
+    typedef struct { int __error_if_negative: (cond) ? 1 : -1; } UL_JOIN(UL__STATIC_ASSERT__, __LINE__)
 #endif /* ul_static_assert */
 /* clang-format on */
 
@@ -453,8 +453,8 @@ ulbn - Big Number Library
 extern "C" {
 #endif
 
-#define _ulbn_max_(a, b) ((a) > (b) ? (a) : (b))
-#define _ulbn_min_(a, b) ((a) < (b) ? (a) : (b))
+#define ulbn__max_(a, b) ((a) > (b) ? (a) : (b))
+#define ulbn__min_(a, b) ((a) < (b) ? (a) : (b))
 
 #define ulbn_cast_int(v) ul_cast(int, (v))
 #define ulbn_cast_uint(v) ul_cast(unsigned, (v))
@@ -615,7 +615,7 @@ typedef signed long ulbn_slong_t;
 #define ulbn_from_neg_slong(v) ulbn_cast_ulong(ulbn_cast_ulong(-((v) + 1)) + 1u)
 
 #define ULBN_ULONG_BITS (sizeof(ulbn_ulong_t) * CHAR_BIT)
-#define _ULBN_ULONG_LIMB_LEN ((sizeof(ulbn_ulong_t) + sizeof(ulbn_limb_t) - 1) / sizeof(ulbn_limb_t))
+#define ULBN__ULONG_LIMB_LEN ((sizeof(ulbn_ulong_t) + sizeof(ulbn_limb_t) - 1) / sizeof(ulbn_limb_t))
 
 
 #if ULBN_LIMB_MAX > ULBN_ULONG_MAX
@@ -879,11 +879,11 @@ ULBN_PUBLIC void ulbn_rand_fill(ulbn_rand_t* rng, void* dst, size_t n);
  */
 ULBN_PUBLIC ulbn_usize_t ulbn_usize_limit(void);
 
-#define _ULBN_SHORT_LIMB_SIZE                                                                              \
-  _ulbn_max_(                                                                                              \
+#define ULBN__SHORT_LIMB_SIZE                                                                              \
+  ulbn__max_(                                                                                              \
     sizeof(void*) / sizeof(ulbn_limb_t), /* same size as `void*` */                                        \
-    _ulbn_max_(                                                                                            \
-      _ULBN_ULONG_LIMB_LEN, /* able to hold `ulbn_ulong_t` */                                              \
+    ulbn__max_(                                                                                            \
+      ULBN__ULONG_LIMB_LEN, /* able to hold `ulbn_ulong_t` */                                              \
       2u                    /* make operations on a single `ulbn_limb_t` not to cause memory allocation */ \
     )                                                                                                      \
   )
@@ -898,12 +898,12 @@ typedef struct ulbi_t {
   ulbn_ssize_t len;
   ulbn_usize_t cap;
   union {
-    ulbn_limb_t shrt[_ULBN_SHORT_LIMB_SIZE];
+    ulbn_limb_t shrt[ULBN__SHORT_LIMB_SIZE];
     ulbn_limb_t* ul_restrict lng;
   } u;
 } ulbi_t;
 /* clang-format off */
-#define ULBI_INIT { 0, _ULBN_SHORT_LIMB_SIZE, { { 0 } } }
+#define ULBI_INIT { 0, ULBN__SHORT_LIMB_SIZE, { { 0 } } }
 /* clang-format on */
 
 /**

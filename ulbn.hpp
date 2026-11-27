@@ -153,7 +153,7 @@ struct FormatHelper {
 
     size_t w = 0;
     for(; first != last && (*first >= ZERO && *first <= NINE); ++first) {
-      if(w >= _SIZE_LIMIT)
+      if(w >= SIZE_LIMIT_)
         throw FormatError("width is too large");
       w = w * 10 + static_cast<size_t>(*first - ZERO);
     }
@@ -169,7 +169,7 @@ struct FormatHelper {
 
       w = 0;
       for(; first != last && (*first >= ZERO && *first <= NINE); ++first) {
-        if(w >= _SIZE_LIMIT)
+        if(w >= SIZE_LIMIT_)
           throw FormatError("precision is too large");
         w = w * 10 + static_cast<size_t>(*first - ZERO);
       }
@@ -206,7 +206,7 @@ struct FormatHelper {
   static constexpr const CharT RIGHT_BRACKET = static_cast<CharT>('}');
 
 private:
-  static constexpr const size_t _SIZE_LIMIT = (std::numeric_limits<size_t>::max() - 9) / 10;
+  static constexpr const size_t SIZE_LIMIT_ = (std::numeric_limits<size_t>::max() - 9) / 10;
   static constexpr bool _isIllegal(CharT c) {
     return c == LEFT_BRACKET || c == RIGHT_BRACKET;
   }
@@ -563,22 +563,22 @@ class BigInt {
 public:
   BigInt() noexcept = default;
   ~BigInt() noexcept {
-    ulbi_deinit(_ctx(), &_val);
+    ulbi_deinit(_ctx(), &val_);
   }
 
   BigInt(const BigInt& other) {
-    _check(ulbi_init_copy(_ctx(), &_val, &other._val));
+    _check(ulbi_init_copy(_ctx(), &val_, &other.val_));
   }
   BigInt(BigInt&& other) noexcept {
-    ulbi_init_move(_ctx(), &_val, &other._val);
+    ulbi_init_move(_ctx(), &val_, &other.val_);
   }
   BigInt& operator=(const BigInt& other) {
     if(this != &other)  // avoid warnings
-      _check(ulbi_set_copy(_ctx(), &_val, &other._val));
+      _check(ulbi_set_copy(_ctx(), &val_, &other.val_));
     return *this;
   }
   BigInt& operator=(BigInt&& other) noexcept {
-    ulbi_set_move(_ctx(), &_val, &other._val);
+    ulbi_set_move(_ctx(), &val_, &other.val_);
     return *this;
   }
 
@@ -586,34 +586,34 @@ public:
   template<IsCharType CharT>
     requires(sizeof(CharT) == 1)                                   // char8_t, signed char, char, unsigned char
   BigInt(const CharT* str, size_t len = SIZE_MAX, int base = 0) {  // for C-style string, we needn't know length
-    _checkSetString(ulbi_set_string_len(_ctx(), &_val, reinterpret_cast<const char*>(str), len, base));
+    _checkSetString(ulbi_set_string_len(_ctx(), &val_, reinterpret_cast<const char*>(str), len, base));
   }
   template<IsCharType CharT, class StringAllocator>
     requires(sizeof(CharT) == 1)  // char8_t, signed char, char, unsigned char
   BigInt(const std::basic_string<CharT, std::char_traits<CharT>, StringAllocator>& str, int base = 0) {
-    _checkSetString(ulbi_set_string_len(_ctx(), &_val, reinterpret_cast<const char*>(str.data()), str.size(), base));
+    _checkSetString(ulbi_set_string_len(_ctx(), &val_, reinterpret_cast<const char*>(str.data()), str.size(), base));
   }
   template<IsCharType CharT>
     requires(sizeof(CharT) == 1)  // char8_t, signed char, char, unsigned char
   BigInt(std::basic_string_view<CharT> str, int base = 0) {
-    _checkSetString(ulbi_set_string_len(_ctx(), &_val, reinterpret_cast<const char*>(str.data()), str.size(), base));
+    _checkSetString(ulbi_set_string_len(_ctx(), &val_, reinterpret_cast<const char*>(str.data()), str.size(), base));
   }
   template<IsCharType CharT>
     requires(sizeof(CharT) == 1)         // char8_t, signed char, char, unsigned char
   BigInt& operator=(const CharT* str) {  // for C-style string, we needn't know length
-    _checkSetString(ulbi_set_string(_ctx(), &_val, reinterpret_cast<const char*>(str), 0));
+    _checkSetString(ulbi_set_string(_ctx(), &val_, reinterpret_cast<const char*>(str), 0));
     return *this;
   }
   template<IsCharType CharT, class StringAllocator>
     requires(sizeof(CharT) == 1)  // char8_t, signed char, char, unsigned char
   BigInt& operator=(const std::basic_string<CharT, std::char_traits<CharT>, StringAllocator>& str) {
-    _checkSetString(ulbi_set_string_len(_ctx(), &_val, reinterpret_cast<const char*>(str.data()), str.size(), 0));
+    _checkSetString(ulbi_set_string_len(_ctx(), &val_, reinterpret_cast<const char*>(str.data()), str.size(), 0));
     return *this;
   }
   template<IsCharType CharT>
     requires(sizeof(CharT) == 1)  // char8_t, signed char, char, unsigned char
   BigInt& operator=(std::basic_string_view<CharT> str) {
-    _checkSetString(ulbi_set_string_len(_ctx(), &_val, reinterpret_cast<const char*>(str.data()), str.size(), 0));
+    _checkSetString(ulbi_set_string_len(_ctx(), &val_, reinterpret_cast<const char*>(str.data()), str.size(), 0));
     return *this;
   }
 
@@ -623,7 +623,7 @@ public:
     std::string str2;
     for(; *str != 0 && len-- != 0; ++str)
       str2.push_back(*str >= 0x7F ? static_cast<char>(0xFF) : static_cast<char>(*str));
-    _checkSetString(ulbi_set_string_len(_ctx(), &_val, str2.c_str(), str2.size(), base));
+    _checkSetString(ulbi_set_string_len(_ctx(), &val_, str2.c_str(), str2.size(), base));
   }
   template<IsCharType CharT, class StringAllocator>
     requires(sizeof(CharT) != 1)  // wchar_t, char16_t, char32_t
@@ -631,7 +631,7 @@ public:
     std::string str2;
     for(auto ch: str)
       str2.push_back(ch >= 0x7F ? static_cast<char>(0xFF) : static_cast<char>(ch));
-    _checkSetString(ulbi_set_string_len(_ctx(), &_val, str2.data(), str2.size(), base));
+    _checkSetString(ulbi_set_string_len(_ctx(), &val_, str2.data(), str2.size(), base));
   }
   template<IsCharType CharT>
     requires(sizeof(CharT) != 1)  // wchar_t, char16_t, char32_t
@@ -639,7 +639,7 @@ public:
     std::string str2;
     for(auto ch: str)
       str2.push_back(ch >= 0x7F ? static_cast<char>(0xFF) : static_cast<char>(ch));
-    _checkSetString(ulbi_set_string_len(_ctx(), &_val, str2.data(), str2.size(), base));
+    _checkSetString(ulbi_set_string_len(_ctx(), &val_, str2.data(), str2.size(), base));
   }
   template<IsCharType CharT>
     requires(sizeof(CharT) != 1)         // wchar_t, char16_t, char32_t
@@ -647,7 +647,7 @@ public:
     std::string str2;
     for(; *str != 0; ++str)
       str2.push_back(*str >= 0x7F ? static_cast<char>(0xFF) : static_cast<char>(*str));
-    _checkSetString(ulbi_set_string_len(_ctx(), &_val, str2.c_str(), str2.size(), 0));
+    _checkSetString(ulbi_set_string_len(_ctx(), &val_, str2.c_str(), str2.size(), 0));
     return *this;
   }
   template<IsCharType CharT, class StringAllocator>
@@ -656,7 +656,7 @@ public:
     std::string str2;
     for(auto ch: str)
       str2.push_back(ch >= 0x7F ? static_cast<char>(0xFF) : static_cast<char>(ch));
-    _checkSetString(ulbi_set_string_len(_ctx(), &_val, str2.data(), str2.size(), 0));
+    _checkSetString(ulbi_set_string_len(_ctx(), &val_, str2.data(), str2.size(), 0));
     return *this;
   }
   template<IsCharType CharT>
@@ -665,91 +665,91 @@ public:
     std::string str2;
     for(auto ch: str)
       str2.push_back(ch >= 0x7F ? static_cast<char>(0xFF) : static_cast<char>(ch));
-    _checkSetString(ulbi_set_string_len(_ctx(), &_val, str2.data(), str2.size(), 0));
+    _checkSetString(ulbi_set_string_len(_ctx(), &val_, str2.data(), str2.size(), 0));
     return *this;
   }
 
 
   BigInt(const ulbi_t* src) {
     if(src)
-      _check(ulbi_init_copy(_ctx(), &_val, src));
+      _check(ulbi_init_copy(_ctx(), &val_, src));
     else
-      ulbi_init(&_val);
+      ulbi_init(&val_);
   }
   BigInt(const ulbi_t& src) {
-    _check(ulbi_init_copy(_ctx(), &_val, &src));
+    _check(ulbi_init_copy(_ctx(), &val_, &src));
   }
   BigInt& operator=(const ulbi_t* src) {
     if(src)
-      _check(ulbi_set_copy(_ctx(), &_val, src));
+      _check(ulbi_set_copy(_ctx(), &val_, src));
     else
-      ulbi_set_zero(&_val);
+      ulbi_set_zero(&val_);
     return *this;
   }
   BigInt& operator=(const ulbi_t& src) {
-    _check(ulbi_set_copy(_ctx(), &_val, &src));
+    _check(ulbi_set_copy(_ctx(), &val_, &src));
     return *this;
   }
 
   template<FitSlimb T>
   BigInt(T value) noexcept {
-    ulbi_init_slimb(&_val, static_cast<ulbn_slimb_t>(value));
+    ulbi_init_slimb(&val_, static_cast<ulbn_slimb_t>(value));
   }
   template<FitLimb T>
   BigInt(T value) noexcept {
-    ulbi_init_limb(&_val, static_cast<ulbn_limb_t>(value));
+    ulbi_init_limb(&val_, static_cast<ulbn_limb_t>(value));
   }
   template<FitSlimb T>
   BigInt& operator=(T value) noexcept {
-    ulbi_set_slimb(&_val, static_cast<ulbn_slimb_t>(value));
+    ulbi_set_slimb(&val_, static_cast<ulbn_slimb_t>(value));
     return *this;
   }
   template<FitLimb T>
   BigInt& operator=(T value) noexcept {
-    ulbi_set_limb(&_val, static_cast<ulbn_limb_t>(value));
+    ulbi_set_limb(&val_, static_cast<ulbn_limb_t>(value));
     return *this;
   }
 
   template<FitSlongCase T>
   BigInt(T value) noexcept {
-    ulbi_init_slong(&_val, static_cast<ulbn_slong_t>(value));
+    ulbi_init_slong(&val_, static_cast<ulbn_slong_t>(value));
   }
   template<FitUlongCase T>
   BigInt(T value) noexcept {
-    ulbi_init_ulong(&_val, static_cast<ulbn_ulong_t>(value));
+    ulbi_init_ulong(&val_, static_cast<ulbn_ulong_t>(value));
   }
   template<FitSlongCase T>
   BigInt& operator=(T value) noexcept {
-    ulbi_set_slong(&_val, static_cast<ulbn_slong_t>(value));
+    ulbi_set_slong(&val_, static_cast<ulbn_slong_t>(value));
     return *this;
   }
   template<FitUlongCase T>
   BigInt& operator=(T value) noexcept {
-    ulbi_set_ulong(&_val, static_cast<ulbn_ulong_t>(value));
+    ulbi_set_ulong(&val_, static_cast<ulbn_ulong_t>(value));
     return *this;
   }
 
 
   BigInt& moveFrom(ulbi_t* src) noexcept {
     if(src)
-      ulbi_set_move(_ctx(), &_val, src);
+      ulbi_set_move(_ctx(), &val_, src);
     else
-      ulbi_init(&_val);
+      ulbi_init(&val_);
     return *this;
   }
   BigInt& moveFrom(ulbi_t& src) noexcept {
-    ulbi_set_move(_ctx(), &_val, &src);
+    ulbi_set_move(_ctx(), &val_, &src);
     return *this;
   }
   BigInt& moveFrom(BigInt& src) noexcept {
-    ulbi_set_move(_ctx(), &_val, &src._val);
+    ulbi_set_move(_ctx(), &val_, &src.val_);
     return *this;
   }
 
 
   static BigInt fromReserve(ulbn_usize_t n) {
     BigInt ret;
-    _check(ulbi_reserve(_ctx(), &ret._val, n));
+    _check(ulbi_reserve(_ctx(), &ret.val_, n));
     return ret;
   }
 
@@ -757,18 +757,18 @@ public:
   template<FitBits T>
   static BigInt from2Exp(T n) {
     BigInt ret;
-    _check(ulbi_set_2exp_bits(_ctx(), &ret._val, static_cast<ulbn_bits_t>(n)));
+    _check(ulbi_set_2exp_bits(_ctx(), &ret.val_, static_cast<ulbn_bits_t>(n)));
     return ret;
   }
   template<FitSbits T>
   static BigInt from2Exp(T n) {
     BigInt ret;
-    _check(ulbi_set_2exp_sbits(_ctx(), &ret._val, static_cast<ulbn_sbits_t>(n)));
+    _check(ulbi_set_2exp_sbits(_ctx(), &ret.val_, static_cast<ulbn_sbits_t>(n)));
     return ret;
   }
   static BigInt from2Exp(const BigInt& n) {
     BigInt ret;
-    _check(ulbi_set_2exp(_ctx(), &ret._val, &n._val));
+    _check(ulbi_set_2exp(_ctx(), &ret.val_, &n.val_));
     return ret;
   }
 
@@ -777,30 +777,30 @@ public:
   template<FitBits T>
   static BigInt fromRandom(T n) {
     BigInt ret;
-    _check(ulbi_set_rand_bits(_ctx(), Rand::current().get(), &ret._val, static_cast<ulbn_bits_t>(n)));
+    _check(ulbi_set_rand_bits(_ctx(), Rand::current().get(), &ret.val_, static_cast<ulbn_bits_t>(n)));
     return ret;
   }
   template<FitSbits T>
   static BigInt fromRandom(T n) {
     BigInt ret;
-    _check(ulbi_set_rand_sbits(_ctx(), Rand::current().get(), &ret._val, static_cast<ulbn_sbits_t>(n)));
+    _check(ulbi_set_rand_sbits(_ctx(), Rand::current().get(), &ret.val_, static_cast<ulbn_sbits_t>(n)));
     return ret;
   }
   static BigInt fromRandom(const BigInt& n) {
     BigInt ret;
-    _check(ulbi_set_rand(_ctx(), Rand::current().get(), &ret._val, &n._val));
+    _check(ulbi_set_rand(_ctx(), Rand::current().get(), &ret.val_, &n.val_));
     return ret;
   }
 
 
   static BigInt fromRandomRange(const BigInt& limit) {
     BigInt ret;
-    _check(ulbi_set_rand_range(_ctx(), Rand::current().get(), &ret._val, &limit._val));
+    _check(ulbi_set_rand_range(_ctx(), Rand::current().get(), &ret.val_, &limit.val_));
     return ret;
   }
   static BigInt fromRandomRange(const BigInt& lo, const BigInt& hi) {
     BigInt ret;
-    _check(ulbi_set_rand_range2(_ctx(), Rand::current().get(), &ret._val, &lo._val, &hi._val));
+    _check(ulbi_set_rand_range2(_ctx(), Rand::current().get(), &ret.val_, &lo.val_, &hi.val_));
     return ret;
   }
 #endif
@@ -812,7 +812,7 @@ public:
   );
   static BigInt fromBytesUnsigned(const void* bytes, size_t n, bool is_big_endian) {
     BigInt ret;
-    _check(ulbi_set_bytes_unsigned(_ctx(), &ret._val, bytes, n, is_big_endian));
+    _check(ulbi_set_bytes_unsigned(_ctx(), &ret.val_, bytes, n, is_big_endian));
     return ret;
   }
   static BigInt fromBytesUnsigned(const void* bytes, size_t n, std::endian endian = std::endian::native) {
@@ -821,18 +821,18 @@ public:
 
   static BigInt fromBytesUnsignedLE(const void* bytes, size_t n) {
     BigInt ret;
-    _check(ulbi_set_bytes_unsigned_le(_ctx(), &ret._val, bytes, n));
+    _check(ulbi_set_bytes_unsigned_le(_ctx(), &ret.val_, bytes, n));
     return ret;
   }
   static BigInt fromBytesUnsignedBE(const void* bytes, size_t n) {
     BigInt ret;
-    _check(ulbi_set_bytes_unsigned_be(_ctx(), &ret._val, bytes, n));
+    _check(ulbi_set_bytes_unsigned_be(_ctx(), &ret.val_, bytes, n));
     return ret;
   }
 
   static BigInt fromBytesSigned(const void* bytes, size_t n, bool is_big_endian) {
     BigInt ret;
-    _check(ulbi_set_bytes_signed(_ctx(), &ret._val, bytes, n, is_big_endian));
+    _check(ulbi_set_bytes_signed(_ctx(), &ret.val_, bytes, n, is_big_endian));
     return ret;
   }
   static BigInt fromBytesSigned(const void* bytes, size_t n, std::endian endian = std::endian::native) {
@@ -841,47 +841,47 @@ public:
 
   static BigInt fromBytesSignedLE(const void* bytes, size_t n) {
     BigInt ret;
-    _check(ulbi_set_bytes_signed_le(_ctx(), &ret._val, bytes, n));
+    _check(ulbi_set_bytes_signed_le(_ctx(), &ret.val_, bytes, n));
     return ret;
   }
   static BigInt fromBytesSignedBE(const void* bytes, size_t n) {
     BigInt ret;
-    _check(ulbi_set_bytes_signed_be(_ctx(), &ret._val, bytes, n));
+    _check(ulbi_set_bytes_signed_be(_ctx(), &ret.val_, bytes, n));
     return ret;
   }
 
 
   void toBytesSigned(void* bytes, size_t n, bool is_big_endian) const noexcept {
-    ulbi_to_bytes_signed(&_val, bytes, n, is_big_endian);
+    ulbi_to_bytes_signed(&val_, bytes, n, is_big_endian);
   }
   void toBytesSigned(void* bytes, size_t n, std::endian endian = std::endian::native) const noexcept {
     if(endian == std::endian::little)
-      ulbi_to_bytes_signed_le(&_val, bytes, n);
+      ulbi_to_bytes_signed_le(&val_, bytes, n);
     else
-      ulbi_to_bytes_signed_be(&_val, bytes, n);
+      ulbi_to_bytes_signed_be(&val_, bytes, n);
   }
 
   void toBytesSignedLE(void* bytes, size_t n) const noexcept {
-    ulbi_to_bytes_signed_le(&_val, bytes, n);
+    ulbi_to_bytes_signed_le(&val_, bytes, n);
   }
   void toBytesSignedBE(void* bytes, size_t n) const noexcept {
-    ulbi_to_bytes_signed_be(&_val, bytes, n);
+    ulbi_to_bytes_signed_be(&val_, bytes, n);
   }
 
 
   std::span<const ulbn_limb_t> limbs() const noexcept {
-    return { ulbi_get_limbs(&_val), ulbi_get_limbs_len(&_val) };
+    return { ulbi_get_limbs(&val_), ulbi_get_limbs_len(&val_) };
   }
 
   template<size_t Extent>
   static BigInt fromLimbs(std::span<const ulbn_limb_t, Extent> limbs) {
     BigInt ret;
-    _check(ulbi_set_limbs(_ctx(), &ret._val, limbs.data(), limbs.size()));
+    _check(ulbi_set_limbs(_ctx(), &ret.val_, limbs.data(), limbs.size()));
     return ret;
   }
   BigInt fromLimbs(const ulbn_limb_t* limbs, size_t len) {
     BigInt ret;
-    _check(ulbi_set_limbs(_ctx(), &ret._val, limbs, len));
+    _check(ulbi_set_limbs(_ctx(), &ret.val_, limbs, len));
     return ret;
   }
 
@@ -893,7 +893,7 @@ public:
   ) {
     BigInt ret;
     const char* ptr = reinterpret_cast<const char*>(str);
-    _check(ulbi_set_string_ex(_ctx(), &ret._val, &ptr, len, base, flags));
+    _check(ulbi_set_string_ex(_ctx(), &ret.val_, &ptr, len, base, flags));
     return ret;
   }
   template<IsCharType CharT, class StringAllocator>
@@ -929,7 +929,7 @@ public:
     for(; *str != 0 && len-- != 0; ++str)
       str2.push_back(*str >= 0x7F ? static_cast<char>(0xFF) : static_cast<char>(*str));
     const char* ptr = str2.c_str();
-    _check(ulbi_set_string_ex(_ctx(), &ret._val, &ptr, str2.size(), base, flags));
+    _check(ulbi_set_string_ex(_ctx(), &ret.val_, &ptr, str2.size(), base, flags));
     return ret;
   }
   template<IsCharType CharT, class StringAllocator>
@@ -957,113 +957,113 @@ public:
 
 
   BigInt& operator+=(const BigInt& other) {
-    _check(ulbi_add(_ctx(), &_val, &_val, &other._val));
+    _check(ulbi_add(_ctx(), &val_, &val_, &other.val_));
     return *this;
   }
   template<FitLimb T>
   BigInt& operator+=(T value) {
-    _check(ulbi_add_limb(_ctx(), &_val, &_val, static_cast<ulbn_limb_t>(value)));
+    _check(ulbi_add_limb(_ctx(), &val_, &val_, static_cast<ulbn_limb_t>(value)));
     return *this;
   }
   template<FitSlimb T>
   BigInt& operator+=(T value) {
-    _check(ulbi_add_slimb(_ctx(), &_val, &_val, static_cast<ulbn_slimb_t>(value)));
+    _check(ulbi_add_slimb(_ctx(), &val_, &val_, static_cast<ulbn_slimb_t>(value)));
     return *this;
   }
 
   friend BigInt operator+(const BigInt& lhs, const BigInt& rhs) {
     BigInt ret;
-    _check(ulbi_add(_ctx(), &ret._val, &lhs._val, &rhs._val));
+    _check(ulbi_add(_ctx(), &ret.val_, &lhs.val_, &rhs.val_));
     return ret;
   }
   template<FitLimb T>
   friend BigInt operator+(const BigInt& lhs, T rhs) {
     BigInt ret;
-    _check(ulbi_add_limb(_ctx(), &ret._val, &lhs._val, static_cast<ulbn_limb_t>(rhs)));
+    _check(ulbi_add_limb(_ctx(), &ret.val_, &lhs.val_, static_cast<ulbn_limb_t>(rhs)));
     return ret;
   }
   template<FitSlimb T>
   friend BigInt operator+(const BigInt& lhs, T rhs) {
     BigInt ret;
-    _check(ulbi_add_slimb(_ctx(), &ret._val, &lhs._val, static_cast<ulbn_slimb_t>(rhs)));
+    _check(ulbi_add_slimb(_ctx(), &ret.val_, &lhs.val_, static_cast<ulbn_slimb_t>(rhs)));
     return ret;
   }
   template<FitLimb T>
   friend BigInt operator+(T lhs, const BigInt& rhs) {
     BigInt ret;
-    _check(ulbi_add_limb(_ctx(), &ret._val, &rhs._val, static_cast<ulbn_limb_t>(lhs)));
+    _check(ulbi_add_limb(_ctx(), &ret.val_, &rhs.val_, static_cast<ulbn_limb_t>(lhs)));
     return ret;
   }
   template<FitSlimb T>
   friend BigInt operator+(T lhs, const BigInt& rhs) {
     BigInt ret;
-    _check(ulbi_add_slimb(_ctx(), &ret._val, &rhs._val, static_cast<ulbn_slimb_t>(lhs)));
+    _check(ulbi_add_slimb(_ctx(), &ret.val_, &rhs.val_, static_cast<ulbn_slimb_t>(lhs)));
     return ret;
   }
 
 
   BigInt& operator-=(const BigInt& other) {
-    _check(ulbi_sub(_ctx(), &_val, &_val, &other._val));
+    _check(ulbi_sub(_ctx(), &val_, &val_, &other.val_));
     return *this;
   }
   template<FitLimb T>
   BigInt& operator-=(T value) {
-    _check(ulbi_sub_limb(_ctx(), &_val, &_val, static_cast<ulbn_limb_t>(value)));
+    _check(ulbi_sub_limb(_ctx(), &val_, &val_, static_cast<ulbn_limb_t>(value)));
     return *this;
   }
   template<FitSlimb T>
   BigInt& operator-=(T value) {
-    _check(ulbi_sub_slimb(_ctx(), &_val, &_val, static_cast<ulbn_slimb_t>(value)));
+    _check(ulbi_sub_slimb(_ctx(), &val_, &val_, static_cast<ulbn_slimb_t>(value)));
     return *this;
   }
 
   friend BigInt operator-(const BigInt& lhs, const BigInt& rhs) {
     BigInt ret;
-    _check(ulbi_sub(_ctx(), &ret._val, &lhs._val, &rhs._val));
+    _check(ulbi_sub(_ctx(), &ret.val_, &lhs.val_, &rhs.val_));
     return ret;
   }
   template<FitLimb T>
   friend BigInt operator-(const BigInt& lhs, T rhs) {
     BigInt ret;
-    _check(ulbi_sub_limb(_ctx(), &ret._val, &lhs._val, static_cast<ulbn_limb_t>(rhs)));
+    _check(ulbi_sub_limb(_ctx(), &ret.val_, &lhs.val_, static_cast<ulbn_limb_t>(rhs)));
     return ret;
   }
   template<FitSlimb T>
   friend BigInt operator-(const BigInt& lhs, T rhs) {
     BigInt ret;
-    _check(ulbi_sub_slimb(_ctx(), &ret._val, &lhs._val, static_cast<ulbn_slimb_t>(rhs)));
+    _check(ulbi_sub_slimb(_ctx(), &ret.val_, &lhs.val_, static_cast<ulbn_slimb_t>(rhs)));
     return ret;
   }
   template<FitLimb T>
   friend BigInt operator-(T lhs, const BigInt& rhs) {
     BigInt ret;
-    _check(ulbi_limb_sub(_ctx(), &ret._val, static_cast<ulbn_limb_t>(lhs), &rhs._val));
+    _check(ulbi_limb_sub(_ctx(), &ret.val_, static_cast<ulbn_limb_t>(lhs), &rhs.val_));
     return ret;
   }
   template<FitSlimb T>
   friend BigInt operator-(T lhs, const BigInt& rhs) {
     BigInt ret;
-    _check(ulbi_slimb_sub(_ctx(), &ret._val, static_cast<ulbn_slimb_t>(lhs), &rhs._val));
+    _check(ulbi_slimb_sub(_ctx(), &ret.val_, static_cast<ulbn_slimb_t>(lhs), &rhs.val_));
     return ret;
   }
 
 
   BigInt& operator++() {
-    _check(ulbi_add_limb(_ctx(), &_val, &_val, 1));
+    _check(ulbi_add_limb(_ctx(), &val_, &val_, 1));
     return *this;
   }
   BigInt operator++(int) {
     BigInt ret(*this);
-    _check(ulbi_add_limb(_ctx(), &_val, &_val, 1));
+    _check(ulbi_add_limb(_ctx(), &val_, &val_, 1));
     return ret;
   }
   BigInt& operator--() {
-    _check(ulbi_sub_limb(_ctx(), &_val, &_val, 1));
+    _check(ulbi_sub_limb(_ctx(), &val_, &val_, 1));
     return *this;
   }
   BigInt operator--(int) {
     BigInt ret(*this);
-    _check(ulbi_sub_limb(_ctx(), &_val, &_val, 1));
+    _check(ulbi_sub_limb(_ctx(), &val_, &val_, 1));
     return ret;
   }
 
@@ -1073,144 +1073,144 @@ public:
   }
   BigInt operator-() const {
     BigInt ret;
-    _check(ulbi_neg(_ctx(), &ret._val, &_val));
+    _check(ulbi_neg(_ctx(), &ret.val_, &val_));
     return ret;
   }
   BigInt abs() const {
     BigInt ret;
-    _check(ulbi_abs(_ctx(), &ret._val, &_val));
+    _check(ulbi_abs(_ctx(), &ret.val_, &val_));
     return ret;
   }
 
   BigInt& negLoc() {
-    _check(ulbi_neg(_ctx(), &_val, &_val));
+    _check(ulbi_neg(_ctx(), &val_, &val_));
     return *this;
   }
   BigInt& absLoc() {
-    _check(ulbi_abs(_ctx(), &_val, &_val));
+    _check(ulbi_abs(_ctx(), &val_, &val_));
     return *this;
   }
 
 
   BigInt& operator*=(const BigInt& other) {
-    _check(ulbi_mul(_ctx(), &_val, &_val, &other._val));
+    _check(ulbi_mul(_ctx(), &val_, &val_, &other.val_));
     return *this;
   }
   friend BigInt operator*(const BigInt& lhs, const BigInt& rhs) {
     BigInt ret;
-    _check(ulbi_mul(_ctx(), &ret._val, &lhs._val, &rhs._val));
+    _check(ulbi_mul(_ctx(), &ret.val_, &lhs.val_, &rhs.val_));
     return ret;
   }
 
   template<FitLimb T>
   BigInt& operator*=(T value) {
-    _check(ulbi_mul_limb(_ctx(), &_val, &_val, static_cast<ulbn_limb_t>(value)));
+    _check(ulbi_mul_limb(_ctx(), &val_, &val_, static_cast<ulbn_limb_t>(value)));
     return *this;
   }
   template<FitSlimb T>
   BigInt& operator*=(T value) {
-    _check(ulbi_mul_slimb(_ctx(), &_val, &_val, static_cast<ulbn_slimb_t>(value)));
+    _check(ulbi_mul_slimb(_ctx(), &val_, &val_, static_cast<ulbn_slimb_t>(value)));
     return *this;
   }
   template<FitLimb T>
   friend BigInt operator*(const BigInt& lhs, T rhs) {
     BigInt ret;
-    _check(ulbi_mul_limb(_ctx(), &ret._val, &lhs._val, static_cast<ulbn_limb_t>(rhs)));
+    _check(ulbi_mul_limb(_ctx(), &ret.val_, &lhs.val_, static_cast<ulbn_limb_t>(rhs)));
     return ret;
   }
   template<FitSlimb T>
   friend BigInt operator*(const BigInt& lhs, T rhs) {
     BigInt ret;
-    _check(ulbi_mul_slimb(_ctx(), &ret._val, &lhs._val, static_cast<ulbn_slimb_t>(rhs)));
+    _check(ulbi_mul_slimb(_ctx(), &ret.val_, &lhs.val_, static_cast<ulbn_slimb_t>(rhs)));
     return ret;
   }
   template<FitLimb T>
   friend BigInt operator*(T lhs, const BigInt& rhs) {
     BigInt ret;
-    _check(ulbi_mul_limb(_ctx(), &ret._val, &rhs._val, static_cast<ulbn_limb_t>(lhs)));
+    _check(ulbi_mul_limb(_ctx(), &ret.val_, &rhs.val_, static_cast<ulbn_limb_t>(lhs)));
     return ret;
   }
   template<FitSlimb T>
   friend BigInt operator*(T lhs, const BigInt& rhs) {
     BigInt ret;
-    _check(ulbi_mul_slimb(_ctx(), &ret._val, &rhs._val, static_cast<ulbn_slimb_t>(lhs)));
+    _check(ulbi_mul_slimb(_ctx(), &ret.val_, &rhs.val_, static_cast<ulbn_slimb_t>(lhs)));
     return ret;
   }
 
 
   BigInt& operator/=(const BigInt& other) {
-    _check(ulbi_divmod(_ctx(), &_val, nullptr, &_val, &other._val));
+    _check(ulbi_divmod(_ctx(), &val_, nullptr, &val_, &other.val_));
     return *this;
   }
   template<FitLimb T>
   BigInt& operator/=(T value) {
-    _check(ulbi_divmod_limb(_ctx(), &_val, nullptr, &_val, static_cast<ulbn_limb_t>(value)));
+    _check(ulbi_divmod_limb(_ctx(), &val_, nullptr, &val_, static_cast<ulbn_limb_t>(value)));
     return *this;
   }
   template<FitSlimb T>
   BigInt& operator/=(T value) {
-    _check(ulbi_divmod_slimb(_ctx(), &_val, nullptr, &_val, static_cast<ulbn_slimb_t>(value)));
+    _check(ulbi_divmod_slimb(_ctx(), &val_, nullptr, &val_, static_cast<ulbn_slimb_t>(value)));
     return *this;
   }
   friend BigInt operator/(const BigInt& lhs, const BigInt& rhs) {
     BigInt ret;
-    _check(ulbi_divmod(_ctx(), &ret._val, nullptr, &lhs._val, &rhs._val));
+    _check(ulbi_divmod(_ctx(), &ret.val_, nullptr, &lhs.val_, &rhs.val_));
     return ret;
   }
   template<FitLimb T>
   friend BigInt operator/(const BigInt& lhs, T rhs) {
     BigInt ret;
-    _check(ulbi_divmod_limb(_ctx(), &ret._val, nullptr, &lhs._val, static_cast<ulbn_limb_t>(rhs)));
+    _check(ulbi_divmod_limb(_ctx(), &ret.val_, nullptr, &lhs.val_, static_cast<ulbn_limb_t>(rhs)));
     return ret;
   }
   template<FitSlimb T>
   friend BigInt operator/(const BigInt& lhs, T rhs) {
     BigInt ret;
-    _check(ulbi_divmod_slimb(_ctx(), &ret._val, nullptr, &lhs._val, static_cast<ulbn_slimb_t>(rhs)));
+    _check(ulbi_divmod_slimb(_ctx(), &ret.val_, nullptr, &lhs.val_, static_cast<ulbn_slimb_t>(rhs)));
     return ret;
   }
 
   BigInt& operator%=(const BigInt& other) {
-    _check(ulbi_divmod(_ctx(), nullptr, &_val, &_val, &other._val));
+    _check(ulbi_divmod(_ctx(), nullptr, &val_, &val_, &other.val_));
     return *this;
   }
   template<FitSlimb T>
   BigInt& operator%=(T value) noexcept {
     ulbn_slimb_t r;
-    ulbi_divmod_slimb(_ctx(), nullptr, &r, &_val, static_cast<ulbn_slimb_t>(value));
-    ulbi_set_slimb(&_val, r);
+    ulbi_divmod_slimb(_ctx(), nullptr, &r, &val_, static_cast<ulbn_slimb_t>(value));
+    ulbi_set_slimb(&val_, r);
     return *this;
   }
   friend BigInt operator%(const BigInt& lhs, const BigInt& rhs) {
     BigInt ret;
-    _check(ulbi_divmod(_ctx(), nullptr, &ret._val, &lhs._val, &rhs._val));
+    _check(ulbi_divmod(_ctx(), nullptr, &ret.val_, &lhs.val_, &rhs.val_));
     return ret;
   }
   template<FitSlimb T>
   friend BigInt operator%(const BigInt& lhs, T rhs) {
     ulbn_slimb_t r;
-    _check(ulbi_divmod_slimb(_ctx(), nullptr, &r, &lhs._val, static_cast<ulbn_slimb_t>(rhs)));
+    _check(ulbi_divmod_slimb(_ctx(), nullptr, &r, &lhs.val_, static_cast<ulbn_slimb_t>(rhs)));
     return r;
   }
 
   std::pair<BigInt, BigInt> divmod(const BigInt& other, RoundMode round_mode = RoundMode::BIG_INT_DEFAULT) const {
     BigInt q, r;
     const int err =
-      ulbi_divmod_ex(_ctx(), &q._val, &r._val, &_val, &other._val, static_cast<enum ULBN_ROUND_ENUM>(round_mode));
+      ulbi_divmod_ex(_ctx(), &q.val_, &r.val_, &val_, &other.val_, static_cast<enum ULBN_ROUND_ENUM>(round_mode));
     _checkDivmodEx(err);
     return { q, r };
   }
   BigInt div(const BigInt& other, RoundMode round_mode = RoundMode::BIG_INT_DEFAULT) const {
     BigInt q;
     const int err =
-      ulbi_divmod_ex(_ctx(), &q._val, nullptr, &_val, &other._val, static_cast<enum ULBN_ROUND_ENUM>(round_mode));
+      ulbi_divmod_ex(_ctx(), &q.val_, nullptr, &val_, &other.val_, static_cast<enum ULBN_ROUND_ENUM>(round_mode));
     _checkDivmodEx(err);
     return q;
   }
   BigInt mod(const BigInt& other, RoundMode round_mode = RoundMode::BIG_INT_DEFAULT) const {
     BigInt r;
     const int err =
-      ulbi_divmod_ex(_ctx(), nullptr, &r._val, &_val, &other._val, static_cast<enum ULBN_ROUND_ENUM>(round_mode));
+      ulbi_divmod_ex(_ctx(), nullptr, &r.val_, &val_, &other.val_, static_cast<enum ULBN_ROUND_ENUM>(round_mode));
     _checkDivmodEx(err);
     return r;
   }
@@ -1220,7 +1220,7 @@ public:
     BigInt q;
     ulbn_slimb_t rl;
     _checkDivmodEx(ulbi_divmod_slimb_ex(
-      _ctx(), &q._val, &rl, &_val, static_cast<ulbn_slimb_t>(other), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
+      _ctx(), &q.val_, &rl, &val_, static_cast<ulbn_slimb_t>(other), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
     ));
     return { q, BigInt(rl) };
   }
@@ -1228,7 +1228,7 @@ public:
   BigInt div(T other, RoundMode round_mode = RoundMode::BIG_INT_DEFAULT) const {
     BigInt q;
     _checkDivmodEx(ulbi_divmod_slimb_ex(
-      _ctx(), &q._val, nullptr, &_val, static_cast<ulbn_slimb_t>(other), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
+      _ctx(), &q.val_, nullptr, &val_, static_cast<ulbn_slimb_t>(other), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
     ));
     return q;
   }
@@ -1236,21 +1236,21 @@ public:
   BigInt mod(T other, RoundMode round_mode = RoundMode::BIG_INT_DEFAULT) const {
     ulbn_slimb_t rl;
     _checkDivmodEx(ulbi_divmod_slimb_ex(
-      _ctx(), nullptr, &rl, &_val, static_cast<ulbn_slimb_t>(other), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
+      _ctx(), nullptr, &rl, &val_, static_cast<ulbn_slimb_t>(other), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
     ));
     return rl;
   }
 
   bool isDivisible(const BigInt& other) const noexcept {
-    return ulbi_divmod(_ctx(), nullptr, nullptr, &_val, &other._val) != ULBN_ERR_INEXACT;
+    return ulbi_divmod(_ctx(), nullptr, nullptr, &val_, &other.val_) != ULBN_ERR_INEXACT;
   }
   template<FitLimb T>
   bool isDivisible(T value) const noexcept {
-    return ulbi_divmod_limb(_ctx(), nullptr, nullptr, &_val, static_cast<ulbn_limb_t>(value)) != ULBN_ERR_INEXACT;
+    return ulbi_divmod_limb(_ctx(), nullptr, nullptr, &val_, static_cast<ulbn_limb_t>(value)) != ULBN_ERR_INEXACT;
   }
   template<FitSlimb T>
   bool isDivisible(T value) const noexcept {
-    return ulbi_divmod_slimb(_ctx(), nullptr, nullptr, &_val, static_cast<ulbn_slimb_t>(value)) != ULBN_ERR_INEXACT;
+    return ulbi_divmod_slimb(_ctx(), nullptr, nullptr, &val_, static_cast<ulbn_slimb_t>(value)) != ULBN_ERR_INEXACT;
   }
 
 
@@ -1258,7 +1258,7 @@ public:
   std::pair<BigInt, BigInt> divmod2Exp(T n, RoundMode round_mode = RoundMode::BIG_INT_DEFAULT) const {
     BigInt q, r;
     _checkDivmodEx(ulbi_divmod_2exp_bits_ex(
-      _ctx(), &q._val, &r._val, &_val, static_cast<ulbn_bits_t>(n), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
+      _ctx(), &q.val_, &r.val_, &val_, static_cast<ulbn_bits_t>(n), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
     ));
     return { q, r };
   }
@@ -1266,14 +1266,14 @@ public:
   std::pair<BigInt, BigInt> divmod2Exp(T n, RoundMode round_mode = RoundMode::BIG_INT_DEFAULT) const {
     BigInt q, r;
     _checkDivmodEx(ulbi_divmod_2exp_sbits_ex(
-      _ctx(), &q._val, &r._val, &_val, static_cast<ulbn_sbits_t>(n), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
+      _ctx(), &q.val_, &r.val_, &val_, static_cast<ulbn_sbits_t>(n), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
     ));
     return { q, r };
   }
   std::pair<BigInt, BigInt> divmod2Exp(const BigInt& other, RoundMode round_mode = RoundMode::BIG_INT_DEFAULT) const {
     BigInt q, r;
     _checkDivmodEx(
-      ulbi_divmod_2exp_ex(_ctx(), &q._val, &r._val, &_val, &other._val, static_cast<enum ULBN_ROUND_ENUM>(round_mode))
+      ulbi_divmod_2exp_ex(_ctx(), &q.val_, &r.val_, &val_, &other.val_, static_cast<enum ULBN_ROUND_ENUM>(round_mode))
     );
     return { q, r };
   }
@@ -1282,7 +1282,7 @@ public:
   BigInt div2Exp(T n, RoundMode round_mode = RoundMode::BIG_INT_DEFAULT) const {
     BigInt q;
     _checkDivmodEx(ulbi_divmod_2exp_bits_ex(
-      _ctx(), &q._val, ul_nullptr, &_val, static_cast<ulbn_bits_t>(n), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
+      _ctx(), &q.val_, ul_nullptr, &val_, static_cast<ulbn_bits_t>(n), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
     ));
     return q;
   }
@@ -1290,14 +1290,14 @@ public:
   BigInt div2Exp(T n, RoundMode round_mode = RoundMode::BIG_INT_DEFAULT) const {
     BigInt q;
     _checkDivmodEx(ulbi_divmod_2exp_sbits_ex(
-      _ctx(), &q._val, ul_nullptr, &_val, static_cast<ulbn_sbits_t>(n), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
+      _ctx(), &q.val_, ul_nullptr, &val_, static_cast<ulbn_sbits_t>(n), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
     ));
     return q;
   }
   BigInt div2Exp(const BigInt& other, RoundMode round_mode = RoundMode::BIG_INT_DEFAULT) const {
     BigInt q;
     _checkDivmodEx(ulbi_divmod_2exp_ex(
-      _ctx(), &q._val, ul_nullptr, &_val, &other._val, static_cast<enum ULBN_ROUND_ENUM>(round_mode)
+      _ctx(), &q.val_, ul_nullptr, &val_, &other.val_, static_cast<enum ULBN_ROUND_ENUM>(round_mode)
     ));
     return q;
   }
@@ -1306,7 +1306,7 @@ public:
   BigInt mod2Exp(T n, RoundMode round_mode = RoundMode::BIG_INT_DEFAULT) const {
     BigInt r;
     _checkDivmodEx(ulbi_divmod_2exp_bits_ex(
-      _ctx(), ul_nullptr, &r._val, &_val, static_cast<ulbn_bits_t>(n), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
+      _ctx(), ul_nullptr, &r.val_, &val_, static_cast<ulbn_bits_t>(n), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
     ));
     return r;
   }
@@ -1314,14 +1314,14 @@ public:
   BigInt mod2Exp(T n, RoundMode round_mode = RoundMode::BIG_INT_DEFAULT) const {
     BigInt r;
     _checkDivmodEx(ulbi_divmod_2exp_sbits_ex(
-      _ctx(), ul_nullptr, &r._val, &_val, static_cast<ulbn_sbits_t>(n), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
+      _ctx(), ul_nullptr, &r.val_, &val_, static_cast<ulbn_sbits_t>(n), static_cast<enum ULBN_ROUND_ENUM>(round_mode)
     ));
     return r;
   }
   BigInt mod2Exp(const BigInt& other, RoundMode round_mode = RoundMode::BIG_INT_DEFAULT) const {
     BigInt r;
     _checkDivmodEx(ulbi_divmod_2exp_ex(
-      _ctx(), ul_nullptr, &r._val, &_val, &other._val, static_cast<enum ULBN_ROUND_ENUM>(round_mode)
+      _ctx(), ul_nullptr, &r.val_, &val_, &other.val_, static_cast<enum ULBN_ROUND_ENUM>(round_mode)
     ));
     return r;
   }
@@ -1329,198 +1329,198 @@ public:
 
   template<FitBits T>
   bool is2ExpDivisible(T n) const {
-    return ulbi_divmod_2exp_bits(_ctx(), nullptr, nullptr, &_val, static_cast<ulbn_bits_t>(n)) != ULBN_ERR_INEXACT;
+    return ulbi_divmod_2exp_bits(_ctx(), nullptr, nullptr, &val_, static_cast<ulbn_bits_t>(n)) != ULBN_ERR_INEXACT;
   }
   template<FitSbits T>
   bool is2ExpDivisible(T n) const {
-    return ulbi_divmod_2exp_sbits(_ctx(), nullptr, nullptr, &_val, static_cast<ulbn_sbits_t>(n)) != ULBN_ERR_INEXACT;
+    return ulbi_divmod_2exp_sbits(_ctx(), nullptr, nullptr, &val_, static_cast<ulbn_sbits_t>(n)) != ULBN_ERR_INEXACT;
   }
   bool is2ExpDivisible(const BigInt& other) const {
-    return ulbi_divmod_2exp(_ctx(), nullptr, nullptr, &_val, &other._val) != ULBN_ERR_INEXACT;
+    return ulbi_divmod_2exp(_ctx(), nullptr, nullptr, &val_, &other.val_) != ULBN_ERR_INEXACT;
   }
 
 
   friend std::strong_ordering operator<=>(const BigInt& lhs, const BigInt& rhs) noexcept {
-    return ulbi_comp(&lhs._val, &rhs._val) <=> 0;
+    return ulbi_comp(&lhs.val_, &rhs.val_) <=> 0;
   }
 
   template<FitLimb T>
   friend std::strong_ordering operator<=>(const BigInt& lhs, T rhs) noexcept {
-    return ulbi_comp_limb(&lhs._val, static_cast<ulbn_limb_t>(rhs)) <=> 0;
+    return ulbi_comp_limb(&lhs.val_, static_cast<ulbn_limb_t>(rhs)) <=> 0;
   }
   template<FitSlimb T>
   friend std::strong_ordering operator<=>(const BigInt& lhs, T rhs) noexcept {
-    return ulbi_comp_slimb(&lhs._val, static_cast<ulbn_slimb_t>(rhs)) <=> 0;
+    return ulbi_comp_slimb(&lhs.val_, static_cast<ulbn_slimb_t>(rhs)) <=> 0;
   }
   template<FitUlongCase T>
   friend std::strong_ordering operator<=>(const BigInt& lhs, T rhs) noexcept {
-    return ulbi_comp_ulong(&lhs._val, static_cast<ulbn_ulong_t>(rhs)) <=> 0;
+    return ulbi_comp_ulong(&lhs.val_, static_cast<ulbn_ulong_t>(rhs)) <=> 0;
   }
   template<FitSlongCase T>
   friend std::strong_ordering operator<=>(const BigInt& lhs, T rhs) noexcept {
-    return ulbi_comp_slong(&lhs._val, static_cast<ulbn_slong_t>(rhs)) <=> 0;
+    return ulbi_comp_slong(&lhs.val_, static_cast<ulbn_slong_t>(rhs)) <=> 0;
   }
 
   template<FitLimb T>
   friend std::strong_ordering operator<=>(T lhs, const BigInt& rhs) noexcept {
-    return (-ulbi_comp_limb(&rhs._val, static_cast<ulbn_limb_t>(lhs))) <=> 0;
+    return (-ulbi_comp_limb(&rhs.val_, static_cast<ulbn_limb_t>(lhs))) <=> 0;
   }
   template<FitSlimb T>
   friend std::strong_ordering operator<=>(T lhs, const BigInt& rhs) noexcept {
-    return (-ulbi_comp_slimb(&rhs._val, static_cast<ulbn_slimb_t>(lhs))) <=> 0;
+    return (-ulbi_comp_slimb(&rhs.val_, static_cast<ulbn_slimb_t>(lhs))) <=> 0;
   }
   template<FitUlongCase T>
   friend std::strong_ordering operator<=>(T lhs, const BigInt& rhs) noexcept {
-    return (-ulbi_comp_ulong(&rhs._val, static_cast<ulbn_ulong_t>(lhs))) <=> 0;
+    return (-ulbi_comp_ulong(&rhs.val_, static_cast<ulbn_ulong_t>(lhs))) <=> 0;
   }
   template<FitSlongCase T>
   friend std::strong_ordering operator<=>(T lhs, const BigInt& rhs) noexcept {
-    return (-ulbi_comp_slong(&rhs._val, static_cast<ulbn_slong_t>(lhs))) <=> 0;
+    return (-ulbi_comp_slong(&rhs.val_, static_cast<ulbn_slong_t>(lhs))) <=> 0;
   }
 
 
   friend bool operator==(const BigInt& lhs, const BigInt& rhs) noexcept {
-    return ulbi_eq(&lhs._val, &rhs._val) != 0;
+    return ulbi_eq(&lhs.val_, &rhs.val_) != 0;
   }
 
   template<FitLimb T>
   friend bool operator==(const BigInt& lhs, T rhs) noexcept {
-    return ulbi_eq_limb(&lhs._val, static_cast<ulbn_limb_t>(rhs)) != 0;
+    return ulbi_eq_limb(&lhs.val_, static_cast<ulbn_limb_t>(rhs)) != 0;
   }
   template<FitSlimb T>
   friend bool operator==(const BigInt& lhs, T rhs) noexcept {
-    return ulbi_eq_slimb(&lhs._val, static_cast<ulbn_slimb_t>(rhs)) != 0;
+    return ulbi_eq_slimb(&lhs.val_, static_cast<ulbn_slimb_t>(rhs)) != 0;
   }
   template<FitUlongCase T>
   friend bool operator==(const BigInt& lhs, T rhs) noexcept {
-    return ulbi_eq_ulong(&lhs._val, static_cast<ulbn_ulong_t>(rhs)) != 0;
+    return ulbi_eq_ulong(&lhs.val_, static_cast<ulbn_ulong_t>(rhs)) != 0;
   }
   template<FitSlongCase T>
   friend bool operator==(const BigInt& lhs, T rhs) noexcept {
-    return ulbi_eq_slong(&lhs._val, static_cast<ulbn_slong_t>(rhs)) != 0;
+    return ulbi_eq_slong(&lhs.val_, static_cast<ulbn_slong_t>(rhs)) != 0;
   }
 
   template<FitLimb T>
   friend bool operator==(T lhs, const BigInt& rhs) noexcept {
-    return ulbi_eq_limb(&rhs._val, static_cast<ulbn_limb_t>(lhs)) != 0;
+    return ulbi_eq_limb(&rhs.val_, static_cast<ulbn_limb_t>(lhs)) != 0;
   }
   template<FitSlimb T>
   friend bool operator==(T lhs, const BigInt& rhs) noexcept {
-    return ulbi_eq_slimb(&rhs._val, static_cast<ulbn_slimb_t>(lhs)) != 0;
+    return ulbi_eq_slimb(&rhs.val_, static_cast<ulbn_slimb_t>(lhs)) != 0;
   }
   template<FitUlongCase T>
   friend bool operator==(T lhs, const BigInt& rhs) noexcept {
-    return ulbi_eq_ulong(&rhs._val, static_cast<ulbn_ulong_t>(lhs)) != 0;
+    return ulbi_eq_ulong(&rhs.val_, static_cast<ulbn_ulong_t>(lhs)) != 0;
   }
   template<FitSlongCase T>
   friend bool operator==(T lhs, const BigInt& rhs) noexcept {
-    return ulbi_eq_slong(&rhs._val, static_cast<ulbn_slong_t>(lhs)) != 0;
+    return ulbi_eq_slong(&rhs.val_, static_cast<ulbn_slong_t>(lhs)) != 0;
   }
 
 
   explicit operator bool() const noexcept {
-    return !ulbi_is_zero(&_val);
+    return !ulbi_is_zero(&val_);
   }
   bool operator!() const noexcept {
-    return ulbi_is_zero(&_val) != 0;
+    return ulbi_is_zero(&val_) != 0;
   }
 
 
   BigInt& operator&=(const BigInt& other) {
-    _check(ulbi_and(_ctx(), &_val, &_val, &other._val));
+    _check(ulbi_and(_ctx(), &val_, &val_, &other.val_));
     return *this;
   }
   BigInt& operator|=(const BigInt& other) {
-    _check(ulbi_or(_ctx(), &_val, &_val, &other._val));
+    _check(ulbi_or(_ctx(), &val_, &val_, &other.val_));
     return *this;
   }
   BigInt& operator^=(const BigInt& other) {
-    _check(ulbi_xor(_ctx(), &_val, &_val, &other._val));
+    _check(ulbi_xor(_ctx(), &val_, &val_, &other.val_));
     return *this;
   }
   friend BigInt operator&(const BigInt& lhs, const BigInt& rhs) {
     BigInt ret;
-    _check(ulbi_and(_ctx(), &ret._val, &lhs._val, &rhs._val));
+    _check(ulbi_and(_ctx(), &ret.val_, &lhs.val_, &rhs.val_));
     return ret;
   }
   friend BigInt operator|(const BigInt& lhs, const BigInt& rhs) {
     BigInt ret;
-    _check(ulbi_or(_ctx(), &ret._val, &lhs._val, &rhs._val));
+    _check(ulbi_or(_ctx(), &ret.val_, &lhs.val_, &rhs.val_));
     return ret;
   }
   friend BigInt operator^(const BigInt& lhs, const BigInt& rhs) {
     BigInt ret;
-    _check(ulbi_xor(_ctx(), &ret._val, &lhs._val, &rhs._val));
+    _check(ulbi_xor(_ctx(), &ret.val_, &lhs.val_, &rhs.val_));
     return ret;
   }
 
   BigInt operator~() const {
     BigInt ret;
-    _check(ulbi_com(_ctx(), &ret._val, &_val));
+    _check(ulbi_com(_ctx(), &ret.val_, &val_));
     return ret;
   }
 
   template<FitBits T>
   BigInt& operator<<=(T shift) {
-    _check(ulbi_sal_bits(_ctx(), &_val, &_val, static_cast<ulbn_bits_t>(shift)));
+    _check(ulbi_sal_bits(_ctx(), &val_, &val_, static_cast<ulbn_bits_t>(shift)));
     return *this;
   }
   template<FitSbits T>
   BigInt& operator<<=(T shift) {
-    _check(ulbi_sal_sbits(_ctx(), &_val, &_val, static_cast<ulbn_sbits_t>(shift)));
+    _check(ulbi_sal_sbits(_ctx(), &val_, &val_, static_cast<ulbn_sbits_t>(shift)));
     return *this;
   }
   BigInt& operator<<=(const BigInt& shift) {
-    _check(ulbi_sal(_ctx(), &_val, &_val, &shift._val));
+    _check(ulbi_sal(_ctx(), &val_, &val_, &shift.val_));
     return *this;
   }
   template<FitBits T>
   friend BigInt operator<<(const BigInt& lhs, T shift) {
     BigInt ret;
-    _check(ulbi_sal_bits(_ctx(), &ret._val, &lhs._val, static_cast<ulbn_bits_t>(shift)));
+    _check(ulbi_sal_bits(_ctx(), &ret.val_, &lhs.val_, static_cast<ulbn_bits_t>(shift)));
     return ret;
   }
   template<FitSbits T>
   friend BigInt operator<<(const BigInt& lhs, T shift) {
     BigInt ret;
-    _check(ulbi_sal_sbits(_ctx(), &ret._val, &lhs._val, static_cast<ulbn_sbits_t>(shift)));
+    _check(ulbi_sal_sbits(_ctx(), &ret.val_, &lhs.val_, static_cast<ulbn_sbits_t>(shift)));
     return ret;
   }
   friend BigInt operator<<(const BigInt& lhs, const BigInt& shift) {
     BigInt ret;
-    _check(ulbi_sal(_ctx(), &ret._val, &lhs._val, &shift._val));
+    _check(ulbi_sal(_ctx(), &ret.val_, &lhs.val_, &shift.val_));
     return ret;
   }
 
   template<FitBits T>
   BigInt& operator>>=(T shift) {
-    _check(ulbi_sar_bits(_ctx(), &_val, &_val, static_cast<ulbn_bits_t>(shift)));
+    _check(ulbi_sar_bits(_ctx(), &val_, &val_, static_cast<ulbn_bits_t>(shift)));
     return *this;
   }
   template<FitSbits T>
   BigInt& operator>>=(T shift) {
-    _check(ulbi_sar_sbits(_ctx(), &_val, &_val, static_cast<ulbn_sbits_t>(shift)));
+    _check(ulbi_sar_sbits(_ctx(), &val_, &val_, static_cast<ulbn_sbits_t>(shift)));
     return *this;
   }
   BigInt& operator>>=(const BigInt& shift) {
-    _check(ulbi_sar(_ctx(), &_val, &_val, &shift._val));
+    _check(ulbi_sar(_ctx(), &val_, &val_, &shift.val_));
     return *this;
   }
   template<FitBits T>
   friend BigInt operator>>(const BigInt& lhs, T shift) {
     BigInt ret;
-    _check(ulbi_sar_bits(_ctx(), &ret._val, &lhs._val, static_cast<ulbn_bits_t>(shift)));
+    _check(ulbi_sar_bits(_ctx(), &ret.val_, &lhs.val_, static_cast<ulbn_bits_t>(shift)));
     return ret;
   }
   template<FitSbits T>
   friend BigInt operator>>(const BigInt& lhs, T shift) {
     BigInt ret;
-    _check(ulbi_sar_sbits(_ctx(), &ret._val, &lhs._val, static_cast<ulbn_sbits_t>(shift)));
+    _check(ulbi_sar_sbits(_ctx(), &ret.val_, &lhs.val_, static_cast<ulbn_sbits_t>(shift)));
     return ret;
   }
   friend BigInt operator>>(const BigInt& lhs, const BigInt& shift) {
     BigInt ret;
-    _check(ulbi_sar(_ctx(), &ret._val, &lhs._val, &shift._val));
+    _check(ulbi_sar(_ctx(), &ret.val_, &lhs.val_, &shift.val_));
     return ret;
   }
 
@@ -1528,23 +1528,23 @@ public:
   template<FitUlong T>
   BigInt pow(T e) const {
     BigInt ret;
-    _check(ulbi_pow_ulong(_ctx(), &ret._val, &_val, static_cast<ulbn_ulong_t>(e)));
+    _check(ulbi_pow_ulong(_ctx(), &ret.val_, &val_, static_cast<ulbn_ulong_t>(e)));
     return ret;
   }
   template<FitSlong T>
   BigInt pow(T e) const {
     BigInt ret;
-    _check(ulbi_pow_slong(_ctx(), &ret._val, &_val, static_cast<ulbn_slong_t>(e)));
+    _check(ulbi_pow_slong(_ctx(), &ret.val_, &val_, static_cast<ulbn_slong_t>(e)));
     return ret;
   }
   BigInt pow(const BigInt& e) const {
     BigInt ret;
-    _check(ulbi_pow(_ctx(), &ret._val, &_val, &e._val));
+    _check(ulbi_pow(_ctx(), &ret.val_, &val_, &e.val_));
     return ret;
   }
   BigInt sqrt() const {
     BigInt ret;
-    const int err = ulbi_sqrt(_ctx(), &ret._val, &_val);
+    const int err = ulbi_sqrt(_ctx(), &ret.val_, &val_);
     if(err == ULBN_ERR_INVALID)
       throw Exception(ULBN_ERR_INVALID, "the value is negative");
     _check(err);
@@ -1552,7 +1552,7 @@ public:
   }
   std::pair<BigInt, BigInt> sqrtrem() const {
     BigInt q, r;
-    const int err = ulbi_sqrtrem(_ctx(), &q._val, &r._val, &_val);
+    const int err = ulbi_sqrtrem(_ctx(), &q.val_, &r.val_, &val_);
     if(err == ULBN_ERR_INVALID)
       throw Exception(ULBN_ERR_INVALID, "the value is negative");
     _check(err);
@@ -1560,7 +1560,7 @@ public:
   }
   BigInt root(const BigInt& e) const {
     BigInt ret;
-    const int err = ulbi_root(_ctx(), &ret._val, &_val, &e._val);
+    const int err = ulbi_root(_ctx(), &ret.val_, &val_, &e.val_);
     if(err == ULBN_ERR_INVALID)
       throw Exception(ULBN_ERR_INVALID, "the result is illegal");
     _check(err);
@@ -1568,7 +1568,7 @@ public:
   }
   std::pair<BigInt, BigInt> rootrem(const BigInt& e) const {
     BigInt q, r;
-    const int err = ulbi_rootrem(_ctx(), &q._val, &r._val, &_val, &e._val);
+    const int err = ulbi_rootrem(_ctx(), &q.val_, &r.val_, &val_, &e.val_);
     if(err == ULBN_ERR_INVALID)
       throw Exception(ULBN_ERR_INVALID, "the result is illegal");
     _check(err);
@@ -1577,60 +1577,60 @@ public:
 
 
   BigInt& shrink() {
-    _check(ulbi_shrink(_ctx(), &_val));
+    _check(ulbi_shrink(_ctx(), &val_));
     return *this;
   }
   BigInt& reserve(ulbn_usize_t n) {
-    _check(ulbi_reserve(_ctx(), &_val, n));
+    _check(ulbi_reserve(_ctx(), &val_, n));
     return *this;
   }
 
 
   BigInt& swap(BigInt& other) noexcept {
-    ulbi_swap(&_val, &other._val);
+    ulbi_swap(&val_, &other.val_);
     return *this;
   }
 
 
   bool isZero() const noexcept {
-    return ulbi_is_zero(&_val) != 0;
+    return ulbi_is_zero(&val_) != 0;
   }
   bool isOdd() const noexcept {
-    return ulbi_is_odd(&_val) != 0;
+    return ulbi_is_odd(&val_) != 0;
   }
   bool isEven() const noexcept {
-    return ulbi_is_even(&_val) != 0;
+    return ulbi_is_even(&val_) != 0;
   }
   int sign() const noexcept {
-    return ulbi_sign(&_val);
+    return ulbi_sign(&val_);
   }
 
 
   bool fitSlimb() const noexcept {
-    return ulbi_fit_slimb(&_val) != 0;
+    return ulbi_fit_slimb(&val_) != 0;
   }
   bool fitLimb() const noexcept {
-    return ulbi_fit_limb(&_val) != 0;
+    return ulbi_fit_limb(&val_) != 0;
   }
   bool fitSlong() const noexcept {
-    return ulbi_fit_slong(&_val) != 0;
+    return ulbi_fit_slong(&val_) != 0;
   }
   bool fitUlong() const noexcept {
-    return ulbi_fit_ulong(&_val) != 0;
+    return ulbi_fit_ulong(&val_) != 0;
   }
 
 
   ulbn_slimb_t toSlimb() const noexcept {
-    return ulbi_to_slimb(&_val);
+    return ulbi_to_slimb(&val_);
   }
   ulbn_limb_t toLimb() const noexcept {
-    return ulbi_to_limb(&_val);
+    return ulbi_to_limb(&val_);
   }
   ulbn_slong_t toSlong() const noexcept {
-    return ulbi_to_slong(&_val);
+    return ulbi_to_slong(&val_);
   }
   ulbn_ulong_t toUlong() const noexcept {
-    return ulbi_to_ulong(&_val);
+    return ulbi_to_ulong(&val_);
   }
 
 
@@ -1671,7 +1671,7 @@ public:
           s.append(reinterpret_cast<std::add_const_t<CharT>*>(str), len);
         });
       },
-      &wrapper, &_val, base
+      &wrapper, &val_, base
     );
     return wrapper.check(err);
   }
@@ -1689,7 +1689,7 @@ public:
             s.push_back(static_cast<CharT>(*str++));
         });
       },
-      &wrapper, &_val, base
+      &wrapper, &val_, base
     );
     return wrapper.check(err);
   }
@@ -1701,7 +1701,7 @@ public:
   }
 
   void print(FILE* fp, int base = 10) const {
-    _check(ulbi_print(_ctx(), fp, &_val, base));
+    _check(ulbi_print(_ctx(), fp, &val_, base));
   }
   template<IsCharType CharT = char>
   std::basic_ostream<CharT>& print(std::basic_ostream<CharT>& ost, int base = 0) const {
@@ -1719,125 +1719,125 @@ public:
       [](void* opaque, const char* ptr, size_t len) -> int {
         return reinterpret_cast<Wrapper<Iter&>*>(opaque)->call([&](Iter& itr) { std::copy_n(ptr, len, itr); });
       },
-      &wrapper, &_val, base
+      &wrapper, &val_, base
     );
     return wrapper.check(err);
   }
 
 
   ulbi_t* get() noexcept {
-    return &_val;
+    return &val_;
   }
   const ulbi_t* get() const noexcept {
-    return &_val;
+    return &val_;
   }
 
 
   template<FitBits T>
   bool testBit(T n) const noexcept {
-    return ulbi_testbit_bits(&_val, static_cast<ulbn_bits_t>(n)) != 0;
+    return ulbi_testbit_bits(&val_, static_cast<ulbn_bits_t>(n)) != 0;
   }
   template<FitSbits T>
   bool testBit(T n) const noexcept {
-    return ulbi_testbit_sbits(&_val, static_cast<ulbn_sbits_t>(n)) != 0;
+    return ulbi_testbit_sbits(&val_, static_cast<ulbn_sbits_t>(n)) != 0;
   }
   bool testBit(const BigInt& n) const noexcept {
-    return ulbi_testbit(&_val, &n._val) != 0;
+    return ulbi_testbit(&val_, &n.val_) != 0;
   }
 
 
   template<FitBits T>
   BigInt& setBit(T n) {
-    _check(ulbi_setbit_bits(_ctx(), &_val, static_cast<ulbn_bits_t>(n)));
+    _check(ulbi_setbit_bits(_ctx(), &val_, static_cast<ulbn_bits_t>(n)));
     return *this;
   }
   template<FitSbits T>
   BigInt& setBit(T n) {
-    _check(ulbi_setbit_sbits(_ctx(), &_val, static_cast<ulbn_sbits_t>(n)));
+    _check(ulbi_setbit_sbits(_ctx(), &val_, static_cast<ulbn_sbits_t>(n)));
     return *this;
   }
   BigInt& setBit(const BigInt& n) {
-    _check(ulbi_setbit(_ctx(), &_val, &n._val));
+    _check(ulbi_setbit(_ctx(), &val_, &n.val_));
     return *this;
   }
 
   template<FitBits T, FitOutBit OutBit>
   BigInt& setBit(T n, OutBit& oldValue) {
-    oldValue = static_cast<bool>(_check(ulbi_setbit_bits(_ctx(), &_val, static_cast<ulbn_bits_t>(n))));
+    oldValue = static_cast<bool>(_check(ulbi_setbit_bits(_ctx(), &val_, static_cast<ulbn_bits_t>(n))));
     return *this;
   }
   template<FitSbits T, FitOutBit OutBit>
   BigInt& setBit(T n, OutBit& oldValue) {
-    oldValue = static_cast<bool>(_check(ulbi_setbit_sbits(_ctx(), &_val, static_cast<ulbn_sbits_t>(n))));
+    oldValue = static_cast<bool>(_check(ulbi_setbit_sbits(_ctx(), &val_, static_cast<ulbn_sbits_t>(n))));
     return *this;
   }
   template<FitOutBit OutBit>
   BigInt& setBit(const BigInt& n, OutBit& oldValue) {
-    oldValue = static_cast<bool>(_check(ulbi_setbit(_ctx(), &_val, &n._val)));
+    oldValue = static_cast<bool>(_check(ulbi_setbit(_ctx(), &val_, &n.val_)));
     return *this;
   }
 
 
   template<FitBits T>
   BigInt& resetBit(T n) {
-    _check(ulbi_resetbit_bits(_ctx(), &_val, static_cast<ulbn_bits_t>(n)));
+    _check(ulbi_resetbit_bits(_ctx(), &val_, static_cast<ulbn_bits_t>(n)));
     return *this;
   }
   template<FitSbits T>
   BigInt& resetBit(T n) {
-    _check(ulbi_resetbit_sbits(_ctx(), &_val, static_cast<ulbn_sbits_t>(n)));
+    _check(ulbi_resetbit_sbits(_ctx(), &val_, static_cast<ulbn_sbits_t>(n)));
     return *this;
   }
   BigInt& resetBit(const BigInt& n) {
-    _check(ulbi_resetbit(_ctx(), &_val, &n._val));
+    _check(ulbi_resetbit(_ctx(), &val_, &n.val_));
     return *this;
   }
 
   template<FitBits T, FitOutBit OutBit>
   BigInt& resetBit(T n, OutBit& oldValue) {
-    oldValue = static_cast<bool>(_check(ulbi_resetbit_bits(_ctx(), &_val, static_cast<ulbn_bits_t>(n))));
+    oldValue = static_cast<bool>(_check(ulbi_resetbit_bits(_ctx(), &val_, static_cast<ulbn_bits_t>(n))));
     return *this;
   }
   template<FitSbits T, FitOutBit OutBit>
   BigInt& resetBit(T n, OutBit& oldValue) {
-    oldValue = static_cast<bool>(_check(ulbi_resetbit_sbits(_ctx(), &_val, static_cast<ulbn_sbits_t>(n))));
+    oldValue = static_cast<bool>(_check(ulbi_resetbit_sbits(_ctx(), &val_, static_cast<ulbn_sbits_t>(n))));
     return *this;
   }
   template<FitOutBit OutBit>
   BigInt& resetBit(const BigInt& n, OutBit& oldValue) {
-    oldValue = static_cast<bool>(_check(ulbi_resetbit(_ctx(), &_val, &n._val)));
+    oldValue = static_cast<bool>(_check(ulbi_resetbit(_ctx(), &val_, &n.val_)));
     return *this;
   }
 
 
   template<FitBits T>
   BigInt& comBit(T n) {
-    _check(ulbi_combit_bits(_ctx(), &_val, static_cast<ulbn_bits_t>(n)));
+    _check(ulbi_combit_bits(_ctx(), &val_, static_cast<ulbn_bits_t>(n)));
     return *this;
   }
   template<FitSbits T>
   BigInt& comBit(T n) {
-    _check(ulbi_combit_sbits(_ctx(), &_val, static_cast<ulbn_sbits_t>(n)));
+    _check(ulbi_combit_sbits(_ctx(), &val_, static_cast<ulbn_sbits_t>(n)));
     return *this;
   }
   BigInt& comBit(const BigInt& n) {
-    _check(ulbi_combit(_ctx(), &_val, &n._val));
+    _check(ulbi_combit(_ctx(), &val_, &n.val_));
     return *this;
   }
 
   template<FitBits T, FitOutBit OutBit>
   BigInt& comBit(T n, OutBit& oldValue) {
-    oldValue = static_cast<bool>(_check(ulbi_combit_bits(_ctx(), &_val, static_cast<ulbn_bits_t>(n))));
+    oldValue = static_cast<bool>(_check(ulbi_combit_bits(_ctx(), &val_, static_cast<ulbn_bits_t>(n))));
     return *this;
   }
   template<FitSbits T, FitOutBit OutBit>
   BigInt& comBit(T n, OutBit& oldValue) {
-    oldValue = static_cast<bool>(_check(ulbi_combit_sbits(_ctx(), &_val, static_cast<ulbn_sbits_t>(n))));
+    oldValue = static_cast<bool>(_check(ulbi_combit_sbits(_ctx(), &val_, static_cast<ulbn_sbits_t>(n))));
     return *this;
   }
   template<FitOutBit OutBit>
   BigInt& comBit(const BigInt& n, OutBit& oldValue) {
-    oldValue = static_cast<bool>(_check(ulbi_combit(_ctx(), &_val, &n._val)));
+    oldValue = static_cast<bool>(_check(ulbi_combit(_ctx(), &val_, &n.val_)));
     return *this;
   }
 
@@ -1845,59 +1845,59 @@ public:
   template<FitUsize T>
   BigInt asUint(T n) const {
     BigInt ret;
-    _check(ulbi_as_uint_usize(_ctx(), &ret._val, &_val, static_cast<ulbn_usize_t>(n)));
+    _check(ulbi_as_uint_usize(_ctx(), &ret.val_, &val_, static_cast<ulbn_usize_t>(n)));
     return ret;
   }
   template<FitSsize T>
   BigInt asUint(T n) const {
     BigInt ret;
-    _check(ulbi_as_uint_ssize(_ctx(), &ret._val, &_val, static_cast<ulbn_ssize_t>(n)));
+    _check(ulbi_as_uint_ssize(_ctx(), &ret.val_, &val_, static_cast<ulbn_ssize_t>(n)));
     return ret;
   }
   template<FitBits T>
     requires(!FitUsize<T>)
   BigInt asUint(T n) const {
     BigInt ret;
-    _check(ulbi_as_uint_bits(_ctx(), &ret._val, &_val, static_cast<ulbn_bits_t>(n)));
+    _check(ulbi_as_uint_bits(_ctx(), &ret.val_, &val_, static_cast<ulbn_bits_t>(n)));
     return ret;
   }
   template<FitSbits T>
     requires(!FitSsize<T>)
   BigInt asUint(T n) const {
     BigInt ret;
-    _check(ulbi_as_uint_sbits(_ctx(), &ret._val, &_val, static_cast<ulbn_sbits_t>(n)));
+    _check(ulbi_as_uint_sbits(_ctx(), &ret.val_, &val_, static_cast<ulbn_sbits_t>(n)));
     return ret;
   }
   BigInt asUint(const BigInt& n) const {
     BigInt ret;
-    _check(ulbi_as_uint(_ctx(), &ret._val, &_val, &n._val));
+    _check(ulbi_as_uint(_ctx(), &ret.val_, &val_, &n.val_));
     return ret;
   }
 
   template<FitUsize T>
   BigInt& asUintLoc(T n) {
-    _check(ulbi_as_uint_usize(_ctx(), &_val, &_val, static_cast<ulbn_usize_t>(n)));
+    _check(ulbi_as_uint_usize(_ctx(), &val_, &val_, static_cast<ulbn_usize_t>(n)));
     return *this;
   }
   template<FitSsize T>
   BigInt& asUintLoc(T n) {
-    _check(ulbi_as_uint_ssize(_ctx(), &_val, &_val, static_cast<ulbn_ssize_t>(n)));
+    _check(ulbi_as_uint_ssize(_ctx(), &val_, &val_, static_cast<ulbn_ssize_t>(n)));
     return *this;
   }
   template<FitBits T>
     requires(!FitUsize<T>)
   BigInt& asUintLoc(T n) {
-    _check(ulbi_as_uint_bits(_ctx(), &_val, &_val, static_cast<ulbn_bits_t>(n)));
+    _check(ulbi_as_uint_bits(_ctx(), &val_, &val_, static_cast<ulbn_bits_t>(n)));
     return *this;
   }
   template<FitSbits T>
     requires(!FitSsize<T>)
   BigInt& asUintLoc(T n) {
-    _check(ulbi_as_uint_sbits(_ctx(), &_val, &_val, static_cast<ulbn_sbits_t>(n)));
+    _check(ulbi_as_uint_sbits(_ctx(), &val_, &val_, static_cast<ulbn_sbits_t>(n)));
     return *this;
   }
   BigInt& asUintLoc(const BigInt& n) {
-    _check(ulbi_as_uint(_ctx(), &_val, &_val, &n._val));
+    _check(ulbi_as_uint(_ctx(), &val_, &val_, &n.val_));
     return *this;
   }
 
@@ -1905,95 +1905,95 @@ public:
   template<FitUsize T>
   BigInt asInt(T n) const {
     BigInt ret;
-    _check(ulbi_as_int_usize(_ctx(), &ret._val, &_val, static_cast<ulbn_usize_t>(n)));
+    _check(ulbi_as_int_usize(_ctx(), &ret.val_, &val_, static_cast<ulbn_usize_t>(n)));
     return ret;
   }
   template<FitSsize T>
   BigInt asInt(T n) const {
     BigInt ret;
-    _check(ulbi_as_int_ssize(_ctx(), &ret._val, &_val, static_cast<ulbn_ssize_t>(n)));
+    _check(ulbi_as_int_ssize(_ctx(), &ret.val_, &val_, static_cast<ulbn_ssize_t>(n)));
     return ret;
   }
   template<FitBits T>
     requires(!FitUsize<T>)
   BigInt asInt(T n) const {
     BigInt ret;
-    _check(ulbi_as_int_bits(_ctx(), &ret._val, &_val, static_cast<ulbn_bits_t>(n)));
+    _check(ulbi_as_int_bits(_ctx(), &ret.val_, &val_, static_cast<ulbn_bits_t>(n)));
     return ret;
   }
   template<FitSbits T>
     requires(!FitSsize<T>)
   BigInt asInt(T n) const {
     BigInt ret;
-    _check(ulbi_as_int_sbits(_ctx(), &ret._val, &_val, static_cast<ulbn_sbits_t>(n)));
+    _check(ulbi_as_int_sbits(_ctx(), &ret.val_, &val_, static_cast<ulbn_sbits_t>(n)));
     return ret;
   }
   BigInt asInt(const BigInt& n) const {
     BigInt ret;
-    _check(ulbi_as_int(_ctx(), &ret._val, &_val, &n._val));
+    _check(ulbi_as_int(_ctx(), &ret.val_, &val_, &n.val_));
     return ret;
   }
 
   template<FitUsize T>
   BigInt& asIntLoc(T n) {
-    _check(ulbi_as_int_usize(_ctx(), &_val, &_val, static_cast<ulbn_usize_t>(n)));
+    _check(ulbi_as_int_usize(_ctx(), &val_, &val_, static_cast<ulbn_usize_t>(n)));
     return *this;
   }
   template<FitSsize T>
   BigInt& asIntLoc(T n) {
-    _check(ulbi_as_int_ssize(_ctx(), &_val, &_val, static_cast<ulbn_ssize_t>(n)));
+    _check(ulbi_as_int_ssize(_ctx(), &val_, &val_, static_cast<ulbn_ssize_t>(n)));
     return *this;
   }
   template<FitBits T>
     requires(!FitUsize<T>)
   BigInt& asIntLoc(T n) {
-    _check(ulbi_as_int_bits(_ctx(), &_val, &_val, static_cast<ulbn_bits_t>(n)));
+    _check(ulbi_as_int_bits(_ctx(), &val_, &val_, static_cast<ulbn_bits_t>(n)));
     return *this;
   }
   template<FitSbits T>
     requires(!FitSsize<T>)
   BigInt& asIntLoc(T n) {
-    _check(ulbi_as_int_sbits(_ctx(), &_val, &_val, static_cast<ulbn_sbits_t>(n)));
+    _check(ulbi_as_int_sbits(_ctx(), &val_, &val_, static_cast<ulbn_sbits_t>(n)));
     return *this;
   }
   BigInt& asIntLoc(const BigInt& n) {
-    _check(ulbi_as_int(_ctx(), &_val, &_val, &n._val));
+    _check(ulbi_as_int(_ctx(), &val_, &val_, &n.val_));
     return *this;
   }
 
 
   bool is2Pow() const noexcept {
-    return ulbi_is_2pow(&_val) != 0;
+    return ulbi_is_2pow(&val_) != 0;
   }
   ulbn_bits_t ctz() const noexcept {
-    return ulbi_ctz(&_val);
+    return ulbi_ctz(&val_);
   }
   ulbn_bits_t cto() const noexcept {
-    return ulbi_cto(&_val);
+    return ulbi_cto(&val_);
   }
   ulbn_bits_t absPopcount() const noexcept {
-    return ulbi_abs_popcount(&_val);
+    return ulbi_abs_popcount(&val_);
   }
   ulbn_bits_t absBitWidth() const noexcept {
-    return ulbi_abs_bit_width(&_val);
+    return ulbi_abs_bit_width(&val_);
   }
 
 
 #if ULBN_CONF_HAS_FLOAT
   template<FitFloat T>
   explicit BigInt(T value) {
-    _check(ulbi_set_float(_ctx(), &_val, static_cast<float>(value)));
+    _check(ulbi_set_float(_ctx(), &val_, static_cast<float>(value)));
   }
   template<FitFloat T>
   BigInt& operator=(T value) {
-    _check(ulbi_set_float(_ctx(), &_val, static_cast<float>(value)));
+    _check(ulbi_set_float(_ctx(), &val_, static_cast<float>(value)));
     return *this;
   }
   float toFloat() const noexcept {
-    return ulbi_to_float(&_val);
+    return ulbi_to_float(&val_);
   }
   bool fitFloat() const noexcept {
-    return ulbi_fit_float(&_val) != 0;
+    return ulbi_fit_float(&val_) != 0;
   }
   explicit operator float() const noexcept {
     return toFloat();
@@ -2004,18 +2004,18 @@ public:
 #if ULBN_CONF_HAS_DOUBLE
   template<FitDoubleCase T>
   explicit BigInt(T value) {
-    _check(ulbi_set_double(_ctx(), &_val, static_cast<double>(value)));
+    _check(ulbi_set_double(_ctx(), &val_, static_cast<double>(value)));
   }
   template<FitDoubleCase T>
   BigInt& operator=(T value) {
-    _check(ulbi_set_double(_ctx(), &_val, static_cast<double>(value)));
+    _check(ulbi_set_double(_ctx(), &val_, static_cast<double>(value)));
     return *this;
   }
   double toDouble() const noexcept {
-    return ulbi_to_double(&_val);
+    return ulbi_to_double(&val_);
   }
   bool fitDouble() const noexcept {
-    return ulbi_fit_double(&_val) != 0;
+    return ulbi_fit_double(&val_) != 0;
   }
   explicit operator double() const noexcept {
     return toDouble();
@@ -2026,18 +2026,18 @@ public:
 #if ULBN_CONF_HAS_LONG_DOUBLE
   template<FitLongDoubleCase T>
   explicit BigInt(T value) {
-    _check(ulbi_set_long_double(_ctx(), &_val, static_cast<long double>(value)));
+    _check(ulbi_set_long_double(_ctx(), &val_, static_cast<long double>(value)));
   }
   template<FitLongDoubleCase T>
   BigInt& operator=(T value) {
-    _check(ulbi_set_long_double(_ctx(), &_val, static_cast<long double>(value)));
+    _check(ulbi_set_long_double(_ctx(), &val_, static_cast<long double>(value)));
     return *this;
   }
   long double toLongDouble() const noexcept {
-    return ulbi_to_long_double(&_val);
+    return ulbi_to_long_double(&val_);
   }
   bool fitLongDouble() const noexcept {
-    return ulbi_fit_long_double(&_val) != 0;
+    return ulbi_fit_long_double(&val_) != 0;
   }
   explicit operator long double() const noexcept {
     return toLongDouble();
@@ -2047,43 +2047,43 @@ public:
 
   BigInt gcd(const BigInt& other) {
     BigInt ret;
-    _check(ulbi_gcd(_ctx(), &ret._val, &_val, &other._val));
+    _check(ulbi_gcd(_ctx(), &ret.val_, &val_, &other.val_));
     return ret;
   }
   template<FitLimb T>
   BigInt gcd(T other) {
     BigInt ret;
-    _check(ulbi_gcd_limb(_ctx(), &ret._val, &_val, static_cast<ulbn_limb_t>(other)));
+    _check(ulbi_gcd_limb(_ctx(), &ret.val_, &val_, static_cast<ulbn_limb_t>(other)));
     return ret;
   }
   template<FitSlimb T>
   BigInt gcd(T other) {
     BigInt ret;
-    _check(ulbi_gcd_slimb(_ctx(), &ret._val, &_val, static_cast<ulbn_slimb_t>(other)));
+    _check(ulbi_gcd_slimb(_ctx(), &ret.val_, &val_, static_cast<ulbn_slimb_t>(other)));
     return ret;
   }
   BigInt lcm(const BigInt& other) {
     BigInt ret;
-    _check(ulbi_lcm(_ctx(), &ret._val, &_val, &other._val));
+    _check(ulbi_lcm(_ctx(), &ret.val_, &val_, &other.val_));
     return ret;
   }
 
 
   std::tuple<BigInt, BigInt, BigInt> gcdext(const BigInt& other) {
     BigInt g, x, y;
-    _check(ulbi_gcdext(_ctx(), &g._val, &x._val, &y._val, &_val, &other._val));
+    _check(ulbi_gcdext(_ctx(), &g.val_, &x.val_, &y.val_, &val_, &other.val_));
     return { g, x, y };
   }
   BigInt invert(const BigInt& m) {
     BigInt ret;
-    _check(ulbi_invert(_ctx(), &ret._val, &_val, &m._val));
+    _check(ulbi_invert(_ctx(), &ret.val_, &val_, &m.val_));
     return ret;
   }
 
 
 private:
-  inline static constexpr const ulbi_t _INIT = ULBI_INIT;
-  ulbi_t _val = _INIT;
+  inline static constexpr const ulbi_t INIT_ = ULBI_INIT;
+  ulbi_t val_ = INIT_;
 
   static const ulbn_alloc_t* _ctx() noexcept {
     return getCurrentAllocator();
@@ -2245,7 +2245,7 @@ private:
               std::copy_n(reinterpret_cast<const SameSignCharType<CharT>*>(ptr), len, itr);
             });
           },
-          &wrapper, &obj._val, base
+          &wrapper, &obj.val_, base
         );
         return wrapper.check(err);
       }

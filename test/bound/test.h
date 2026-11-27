@@ -26,19 +26,19 @@ typedef signed char ulbn_ssize_t;
 #else
   #define T_FUNC "<unknown>"
 #endif
-T_API void __t_assert(const char* file, int line, const char* func) {
+T_API void t_assert__(const char* file, int line, const char* func) {
   fprintf(stderr, "Assetion failed on %s:%d (%s): ", file, line, func);
 }
-#define __T_ASSERT_ARG const char *file, int line, const char *func
-#define __T_ASSERT_MACRO __FILE__, __LINE__, T_FUNC
-#define __T_ASSERT __t_assert(file, line, func)
+#define T_ASSERT_ARG__ const char *file, int line, const char *func
+#define T_ASSERT_MACRO__ __FILE__, __LINE__, T_FUNC
+#define T_ASSERT__ t_assert__(file, line, func)
 
-T_API void _t_assert(const char* msg, __T_ASSERT_ARG) {
-  __T_ASSERT;
+T_API void _t_assert(const char* msg, T_ASSERT_ARG__) {
+  T_ASSERT__;
   fprintf(stderr, "%s\n", msg);
   abort();
 }
-#define t_assert(cond) (ul_unlikely(!(cond)) ? _t_assert(#cond, __T_ASSERT_MACRO) : (void)0)
+#define t_assert(cond) (ul_unlikely(!(cond)) ? _t_assert(#cond, T_ASSERT_MACRO__) : (void)0)
 
 T_API const char* _t_bn_err(int err) {
   switch(err) {
@@ -64,10 +64,10 @@ T_API const char* _t_bn_err(int err) {
     return ul_nullptr;
   }
 }
-T_API void _t_assert_err(int run_err, int expect_err, __T_ASSERT_ARG) {
+T_API void _t_assert_err(int run_err, int expect_err, T_ASSERT_ARG__) {
   if(run_err != expect_err) {
     const char* msg;
-    __T_ASSERT;
+    T_ASSERT__;
     fprintf(stderr, "expect error [");
     msg = _t_bn_err(expect_err);
     if(msg)
@@ -84,7 +84,7 @@ T_API void _t_assert_err(int run_err, int expect_err, __T_ASSERT_ARG) {
     abort();
   }
 }
-#define t_assert_err(run_err, expect_err) _t_assert_err(run_err, expect_err, __T_ASSERT_MACRO)
+#define t_assert_err(run_err, expect_err) _t_assert_err(run_err, expect_err, T_ASSERT_MACRO__)
 
 
 static const size_t t_sizet_max = ~ul_cast(size_t, 0);
