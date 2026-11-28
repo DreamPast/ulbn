@@ -160,6 +160,7 @@ if(BUILD_TEST)
     enable_testing()
     add_subdirectory(test/cxx20)
     add_subdirectory(test/bound)
+    add_subdirectory(test/regression)
 
     if(BUILD_SHORT_LIMB_TEST)
         add_subdirectory(test/cxx20-limb8)

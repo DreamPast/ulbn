@@ -7,8 +7,9 @@ void testPower() {
     while(e) {
       if(e & 1)
         r *= a;
-      a *= a;
       e >>= 1;
+      if(e)
+        a *= a;
     }
     return r;
   };

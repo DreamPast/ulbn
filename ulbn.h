@@ -677,6 +677,7 @@ enum ULBN_ERROR_ENUM {
   /**
    * @brief Result is not a finite number
    * @details Use infinite precision to calculate a infinite number.
+   * @details Reserved for compatibility with IEEE754 error codes.
    */
   ULBN_ERR_NOT_FINITE = -5,
   /**
@@ -1349,19 +1350,23 @@ ULBN_PUBLIC int ulbi_mul(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
 
 
 /**
- * @brief `qo` = `ao` // `bo`, `ro` = `ao` % `bo`.
+ * @brief `qo` = `ao` / `bo`, truncated toward zero; `ro` = `ao` - `qo` * `bo`.
+ * @note The quotient is rounded toward zero, so the remainder has the same
+ * sign as `ao` (it is not the floor-modulo remainder).
  * @note `qo` and `ro` is allowed to be `NULL`.
+ * @return `ULBN_ERR_DIV_BY_ZERO` if `bo` is zero (in this case, `qo` and `ro` are set to 0);
  * @return `ULBN_ERR_NOMEM` if out of memory;
  * @return `ULBN_ERR_INEXACT` if `ro` is NULL and the remainder is not zero;
  * @return `0` otherwise.
  */
 ULBN_PUBLIC int ulbi_divmod(const ulbn_alloc_t* alloc, ulbi_t* qo, ulbi_t* ro, const ulbi_t* ao, const ulbi_t* bo);
 /**
- * @brief `qo` = `ao` // `bo`, `ro` = `ao` % `bo`.
+ * @brief `qo` = `ao` / `bo` rounded with `round_mode`; `ro` = `ao` - `qo` * `bo`.
  * @note `qo` and `ro` are allowed to be `NULL`.
+ * @return `ULBN_ERR_DIV_BY_ZERO` if `bo` is zero (in this case, `qo` and `ro` are set to 0);
+ * @return `ULBN_ERR_BAD_ARGUMENT` if `round_mode` is illegal;
  * @return `ULBN_ERR_NOMEM` if out of memory;
- * @return `ULBN_ERR_INVALID` if `round_mode` is illegal;
- * @return `ULBN_ERR_INEXACT` if the remainder is not zero and (`ro` is NULL or `round_mode` is `ULBN_ROUND_FAIL`);
+ * @return `ULBN_ERR_INEXACT` if the remainder is not zero and `ro` is NULL;
  * @return `0` otherwise.
  */
 ULBN_PUBLIC int ulbi_divmod_ex(
@@ -1370,9 +1375,11 @@ ULBN_PUBLIC int ulbi_divmod_ex(
 );
 
 /**
- * @brief `qo` = `ao` // `b`, `ro` = The smallest non-negative number congruent to (`ao` % `b`) under modulo `b`.
+ * @brief `qo` = `ao` / `b` (truncated toward zero), `ro` = the smallest non-negative
+ * number congruent to `ao` modulo `b`.
  * @note `qo` and `ro` are allowed to be `NULL`;
  * @note The representation of `ro` is different from `ulbi_divmod` because `ro` cannot store negative values
+ * @return `ULBN_ERR_DIV_BY_ZERO` if `b` is zero (in this case, `qo` and `ro` are set to 0);
  * @return `ULBN_ERR_NOMEM` if out of memory;
  * @return `ULBN_ERR_INEXACT` if the remainder is not zero and `ro` is NULL;
  * @return `ULBN_ERR_INEXACT` if `ro` is not NULL but the remainder is negative;
@@ -1382,12 +1389,14 @@ ULBN_PUBLIC int ulbi_divmod_limb(
   const ulbn_alloc_t* alloc, ulbi_t* qo, ulbn_limb_t* ro, const ulbi_t* ao, ulbn_limb_t b
 );
 /**
- * @brief `qo` = `ao` // `b`, `ro` = The smallest non-negative number congruent to (`ao` % `b`) under modulo `b`.
+ * @brief `qo` = `ao` / `b` rounded with `round_mode`, `ro` = the smallest non-negative
+ * number congruent to `ao` modulo `b`.
  * @note `qo` and `ro` are allowed to be `NULL`;
  * @note The representation of `ro` is different from `ulbi_divmod` because `ro` cannot store negative values
+ * @return `ULBN_ERR_DIV_BY_ZERO` if `b` is zero (in this case, `qo` and `ro` are set to 0);
+ * @return `ULBN_ERR_BAD_ARGUMENT` if `round_mode` is illegal;
  * @return `ULBN_ERR_NOMEM` if out of memory;
- * @return `ULBN_ERR_INVALID` if `round_mode` is illegal;
- * @return `ULBN_ERR_INEXACT` if the remainder is not zero and (`ro` is NULL or `round_mode` is `ULBN_ROUND_FAIL`);
+ * @return `ULBN_ERR_INEXACT` if the remainder is not zero and `ro` is NULL;
  * @return `ULBN_ERR_INEXACT` if `ro` is not NULL but the remainder is negative;
  * @return `0` otherwise.
  */
@@ -1397,8 +1406,10 @@ ULBN_PUBLIC int ulbi_divmod_limb_ex(
 );
 
 /**
- * @brief `qo` = `ao` // `b`, `ro` = `ao` % `b`.
+ * @brief `qo` = `ao` / `b` (truncated toward zero), `ro` = `ao` - `qo` * `b`.
  * @note `qo` and `ro` is allowed to be `NULL`;
+ * @note The remainder has the same sign as `ao`.
+ * @return `ULBN_ERR_DIV_BY_ZERO` if `b` is zero (in this case, `qo` and `ro` are set to 0);
  * @return `ULBN_ERR_NOMEM` if out of memory;
  * @return `ULBN_ERR_INEXACT` if the remainder is not zero and `ro` is NULL;
  * @return `0` otherwise.
@@ -1407,11 +1418,12 @@ ULBN_PUBLIC int ulbi_divmod_slimb(
   const ulbn_alloc_t* alloc, ulbi_t* qo, ulbn_slimb_t* ro, const ulbi_t* ao, ulbn_slimb_t b
 );
 /**
- * @brief `qo` = `ao` // `b`, `ro` = `ao` % `b`.
+ * @brief `qo` = `ao` / `b` rounded with `round_mode`, `ro` = `ao` - `qo` * `b`.
  * @note `qo` and `ro` is allowed to be `NULL`;
- * @return `ULBN_ERR_NOMEM` if out of memory;
+ * @return `ULBN_ERR_DIV_BY_ZERO` if `b` is zero (in this case, `qo` and `ro` are set to 0);
  * @return `ULBN_ERR_BAD_ARGUMENT` if `round_mode` is illegal;
- * @return `ULBN_ERR_INEXACT` if the ramainder is not zero and (`ro` is NULL or `round_mode` is `ULBN_ROUND_FAIL`);
+ * @return `ULBN_ERR_NOMEM` if out of memory;
+ * @return `ULBN_ERR_INEXACT` if the remainder is not zero and `ro` is NULL;
  * @return `0` otherwise.
  */
 ULBN_PUBLIC int ulbi_divmod_slimb_ex(
@@ -1421,7 +1433,8 @@ ULBN_PUBLIC int ulbi_divmod_slimb_ex(
 
 
 /**
- * @brief `qo` = `ao` // (2**`e`), `ro` = `ao` % (2**`e`).
+ * @brief `qo` = `ao` / (2**`e`) (truncated toward zero), `ro` = `ao` - `qo` * (2**`e`).
+ * @note The remainder has the same sign as `ao`.
  * @note `qo` and `ro` are allowed to be `NULL`.
  * @note If `qo` and `ro` are NULL, this function won't allocate any memory.
  * @return `ULBN_ERR_NOMEM` if out of memory;
@@ -1432,7 +1445,8 @@ ULBN_PUBLIC int ulbi_divmod_2exp_bits(
   const ulbn_alloc_t* alloc, ulbi_t* qo, ulbi_t* ro, const ulbi_t* ao, ulbn_bits_t e
 );
 /**
- * @brief `qo` = `ao` / (2**`e`), `ro` = `ao` % (2**`e`).
+ * @brief `qo` = `ao` / (2**`e`) (truncated toward zero), `ro` = `ao` - `qo` * (2**`e`).
+ * @note A negative `e` means a left shift; the result is exact and `ro` is zero.
  * @note `qo` and `ro` are allowed to be `NULL`.
  * @note If `qo` and `ro` are NULL, this function won't allocate any memory.
  * @return `ULBN_ERR_NOMEM` if out of memory;
@@ -1444,7 +1458,8 @@ ULBN_PUBLIC int ulbi_divmod_2exp_sbits(
   const ulbn_alloc_t* alloc, ulbi_t* qo, ulbi_t* ro, const ulbi_t* ao, ulbn_sbits_t e
 );
 /**
- * @brief `qo` = `ao` / (2**`e`), `ro` = `ao` % (2**`e`).
+ * @brief `qo` = `ao` / (2**`e`) (truncated toward zero), `ro` = `ao` - `qo` * (2**`e`).
+ * @note A negative `e` means a left shift; the result is exact and `ro` is zero.
  * @note `qo` and `ro` are allowed to be `NULL`.
  * @note If `qo` and `ro` are NULL, this function won't allocate any memory.
  * @return `ULBN_ERR_NOMEM` if out of memory;
@@ -1455,12 +1470,12 @@ ULBN_PUBLIC int ulbi_divmod_2exp_sbits(
 ULBN_PUBLIC int ulbi_divmod_2exp(const ulbn_alloc_t* alloc, ulbi_t* qo, ulbi_t* ro, const ulbi_t* ao, const ulbi_t* eo);
 
 /**
- * @brief `qo` = `ao` // (2**`e`), `ro` = `ao` % (2**`e`).
+ * @brief `qo` = `ao` / (2**`e`) rounded with `round_mode`, `ro` = `ao` - `qo` * (2**`e`).
  * @note `qo` and `ro` are allowed to be `NULL`.
  * @note If `qo` and `ro` are NULL, this function won't allocate any memory.
  * @return `ULBN_ERR_NOMEM` if out of memory;
  * @return `ULBN_ERR_BAD_ARGUMENT` if `round_mode` is illegal;
- * @return `ULBN_ERR_INEXACT` if the ramainder is not zero and (`ro` is NULL or `round_mode` is `ULBN_ROUND_FAIL`);
+ * @return `ULBN_ERR_INEXACT` if the remainder is not zero and `ro` is NULL;
  * @return `0` otherwise.
  */
 ULBN_PUBLIC int ulbi_divmod_2exp_bits_ex(
@@ -1468,12 +1483,12 @@ ULBN_PUBLIC int ulbi_divmod_2exp_bits_ex(
   const ulbi_t* ao, ulbn_bits_t e, enum ULBN_ROUND_ENUM round_mode /* */
 );
 /**
- * @brief `qo` = `ao` / (2**`e`), `ro` = `ao` % (2**`e`).
+ * @brief `qo` = `ao` / (2**`e`) rounded with `round_mode`, `ro` = `ao` - `qo` * (2**`e`).
  * @note `qo` and `ro` are allowed to be `NULL`.
  * @note If `qo` and `ro` are NULL, this function won't allocate any memory.
  * @return `ULBN_ERR_NOMEM` if out of memory;
  * @return `ULBN_ERR_BAD_ARGUMENT` if `round_mode` is illegal;
- * @return `ULBN_ERR_INEXACT` if the ramainder is not zero and (`ro` is NULL or `round_mode` is `ULBN_ROUND_FAIL`);
+ * @return `ULBN_ERR_INEXACT` if the remainder is not zero and `ro` is NULL;
  * @return `ULBN_ERR_EXCEED_RANGE` if `e` is negative and very large;
  * @return `0` otherwise.
  */
@@ -1482,12 +1497,12 @@ ULBN_PUBLIC int ulbi_divmod_2exp_sbits_ex(
   const ulbi_t* ao, ulbn_sbits_t e, enum ULBN_ROUND_ENUM round_mode /* */
 );
 /**
- * @brief `qo` = `ao` / (2**`e`), `ro` = `ao` % (2**`e`).
+ * @brief `qo` = `ao` / (2**`e`) rounded with `round_mode`, `ro` = `ao` - `qo` * (2**`e`).
  * @note `qo` and `ro` are allowed to be `NULL`.
  * @note If `qo` and `ro` are NULL, this function won't allocate any memory.
  * @return `ULBN_ERR_NOMEM` if out of memory;
  * @return `ULBN_ERR_BAD_ARGUMENT` if `round_mode` is illegal;
- * @return `ULBN_ERR_INEXACT` if the ramainder is not zero and (`ro` is NULL or `round_mode` is `ULBN_ROUND_FAIL`);
+ * @return `ULBN_ERR_INEXACT` if the remainder is not zero and `ro` is NULL;
  * @return `ULBN_ERR_EXCEED_RANGE` if `e` is negative and very large;
  * @return `0` otherwise.
  */
@@ -1499,6 +1514,7 @@ ULBN_PUBLIC int ulbi_divmod_2exp_ex(
 
 /**
  * @brief `ro` = `ao` ** b.
+ * @note `0 ** 0` is defined as 1 (this applies to all three pow variants).
  * @return `0` if successful;
  * @return `ULBN_ERR_EXCEED_RANGE` if the result is too large;
  * @return `ULBN_ERR_NOMEM` if out of memory.
@@ -1506,6 +1522,7 @@ ULBN_PUBLIC int ulbi_divmod_2exp_ex(
 ULBN_PUBLIC int ulbi_pow_ulong(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_ulong_t b);
 /**
  * @brief `ro` = `ao` ** b.
+ * @note `0 ** 0` is defined as 1 (this applies to all three pow variants).
  * @return `0` if successful;
  * @return `ULBN_ERR_DIV_BY_ZERO` if `ao` = 0 and `b` < 0 (in this case, `ro` is set to 0);
  * @return `ULBN_ERR_INEXACT` if `b` < 0 (in this case, `ro` is set to 0);
@@ -1515,6 +1532,7 @@ ULBN_PUBLIC int ulbi_pow_ulong(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi
 ULBN_PUBLIC int ulbi_pow_slong(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao, ulbn_slong_t b);
 /**
  * @brief `ro` = `ao` ** b.
+ * @note `0 ** 0` is defined as 1 (this applies to all three pow variants).
  * @return `0` if successful;
  * @return `ULBN_ERR_DIV_BY_ZERO` if `ao` = 0 and `b` < 0 (in this case, `ro` is set to 0);
  * @return `ULBN_ERR_INEXACT` if `b` < 0 (in this case, `ro` is set to 0);
@@ -1542,6 +1560,10 @@ ULBN_PUBLIC int ulbi_sqrtrem(const ulbn_alloc_t* alloc, ulbi_t* so, ulbi_t* ro, 
 ULBN_PUBLIC int ulbi_sqrt(const ulbn_alloc_t* alloc, ulbi_t* so, const ulbi_t* ao);
 /**
  * @brief Calculates the k-th root of `ao` (round to zero), and store the result in `so` and the remainder in `ro`.
+ * @note If `|ao|` = 1 and `eo` != 0, `so` is set to +1/-1 and `ro` is set to 0.
+ * @note If `eo` < 0 and `|ao|` > 1, the root is not an integer: `so` is set to 0,
+ * `ro` is set to `ao` (when not NULL), and the return value is 0 when `ro` is not
+ * NULL, or `ULBN_ERR_INEXACT` when `ro` is NULL.
  * @return `ULBN_ERR_NOMEM` if out of memory;
  * @return `ULBN_ERR_INVALID` if `eo` = 0 (and `so` and `ro` will be set to 0);
  * @return `ULBN_ERR_DIV_BY_ZERO` if `ao` = 0 and `eo` < 0 (and `so` and `ro` will be set to 0);
@@ -1552,6 +1574,8 @@ ULBN_PUBLIC int ulbi_sqrt(const ulbn_alloc_t* alloc, ulbi_t* so, const ulbi_t* a
 ULBN_PUBLIC int ulbi_rootrem(const ulbn_alloc_t* alloc, ulbi_t* so, ulbi_t* ro, const ulbi_t* ao, const ulbi_t* eo);
 /**
  * @brief Calculates the k-th root of `ao` (round to zero), and store the result in `so`.
+ * @note If `|ao|` = 1 and `eo` != 0, `so` is set to +1/-1.
+ * @note If `eo` < 0 and `|ao|` > 1, `so` is set to 0 and `ULBN_ERR_INEXACT` is returned.
  * @return `ULBN_ERR_NOMEM` if out of memory;
  * @return `ULBN_ERR_INVALID` if `eo` = 0 (and `so` will be set to 0);
  * @return `ULBN_ERR_DIV_BY_ZERO` if `ao` = 0 and `eo` < 0 (and `so` will be set to 0);
@@ -1869,18 +1893,22 @@ ULBN_PUBLIC ulbn_slong_t ulbi_to_slong(const ulbi_t* src);
 
 /**
  * @brief Checks if `src` can be represented as `ulbn_limb_t`.
+ * @return 1 if representable, 0 otherwise.
  */
 ULBN_PUBLIC int ulbi_fit_limb(const ulbi_t* src);
 /**
  * @brief Checks if `src` can be represented as `ulbn_slimb_t`.
+ * @return 1 if representable, 0 otherwise.
  */
 ULBN_PUBLIC int ulbi_fit_slimb(const ulbi_t* src);
 /**
  * @brief Checks if `src` can be represented as `ulbn_ulong_t`.
+ * @return 1 if representable, 0 otherwise.
  */
 ULBN_PUBLIC int ulbi_fit_ulong(const ulbi_t* src);
 /**
  * @brief Checks if `src` can be represented as `ulbn_slong_t`.
+ * @return 1 if representable, 0 otherwise.
  */
 ULBN_PUBLIC int ulbi_fit_slong(const ulbi_t* src);
 
@@ -1951,6 +1979,7 @@ ULBN_PUBLIC int ulbi_print(const ulbn_alloc_t* alloc, FILE* fp, const ulbi_t* ao
  * @brief Sets `dst` to `x`.
  * @return `0` if `x` can be exactly represented as an integer;
  * @return `ULBN_ERR_INEXACT` if `x` cannot be exactly represented as an integer (in this case `x` will be truncated);
+ * @return `ULBN_ERR_INVALID` if `x` is infinite or NaN (in this case `dst` is set to 0);
  * @return `ULBN_ERR_NOMEM` if out of memory.
  */
 ULBN_PUBLIC int ulbi_set_float(const ulbn_alloc_t* alloc, ulbi_t* dst, float x);
@@ -1960,6 +1989,7 @@ ULBN_PUBLIC int ulbi_set_float(const ulbn_alloc_t* alloc, ulbi_t* dst, float x);
 ULBN_PUBLIC float ulbi_to_float(const ulbi_t* src);
 /**
  * @brief Checks if `src` can be represented as `float`.
+ * @return 1 if representable, 0 otherwise.
  */
 ULBN_PUBLIC int ulbi_fit_float(const ulbi_t* src);
 #endif /* ULBN_CONF_HAS_FLOAT */
@@ -1970,6 +2000,7 @@ ULBN_PUBLIC int ulbi_fit_float(const ulbi_t* src);
  * @brief Sets `dst` to `x`.
  * @return `0` if `x` can be exactly represented as an integer;
  * @return `ULBN_ERR_INEXACT` if `x` cannot be exactly represented as an integer (in this case `x` will be truncated);
+ * @return `ULBN_ERR_INVALID` if `x` is infinite or NaN (in this case `dst` is set to 0);
  * @return `ULBN_ERR_NOMEM` if out of memory.
  */
 ULBN_PUBLIC int ulbi_set_double(const ulbn_alloc_t* alloc, ulbi_t* dst, double x);
@@ -1979,6 +2010,7 @@ ULBN_PUBLIC int ulbi_set_double(const ulbn_alloc_t* alloc, ulbi_t* dst, double x
 ULBN_PUBLIC double ulbi_to_double(const ulbi_t* src);
 /**
  * @brief Checks if `src` can be represented as `double`.
+ * @return 1 if representable, 0 otherwise.
  */
 ULBN_PUBLIC int ulbi_fit_double(const ulbi_t* src);
 #endif /* ULBN_CONF_HAS_DOUBLE */
@@ -2090,6 +2122,7 @@ ULBN_PUBLIC int ulbi_gcdext(
 );
 /**
  * @brief Calculates the modular inverse of `a` modulo `m` (`a*b = 1 (mod m)`).
+ * @note If there is no modular inverse, `ro` is set to 0.
  * @return `0` if successful;
  * @return `ULBN_ERR_NOMEM` if out of memory;
  * @return `ULBN_ERR_EXCEED_RANGE` if overflow when calculating;

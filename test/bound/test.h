@@ -27,7 +27,7 @@ typedef signed char ulbn_ssize_t;
   #define T_FUNC "<unknown>"
 #endif
 T_API void t_assert__(const char* file, int line, const char* func) {
-  fprintf(stderr, "Assetion failed on %s:%d (%s): ", file, line, func);
+  fprintf(stderr, "Assertion failed on %s:%d (%s): ", file, line, func);
 }
 #define T_ASSERT_ARG__ const char *file, int line, const char *func
 #define T_ASSERT_MACRO__ __FILE__, __LINE__, T_FUNC
@@ -42,6 +42,10 @@ T_API void _t_assert(const char* msg, T_ASSERT_ARG__) {
 
 T_API const char* _t_bn_err(int err) {
   switch(err) {
+  case ULBN_ERR_NOT_FINITE:
+    return "not finite (-5)";
+  case ULBN_ERR_BAD_ARGUMENT:
+    return "bad argument (-4)";
   case ULBN_ERR_EXTERNAL:
     return "external error (-3)";
   case ULBN_ERR_EXCEED_RANGE:
@@ -50,16 +54,16 @@ T_API const char* _t_bn_err(int err) {
     return "out of memory (-1)";
   case ULBN_ERR_SUCCESS:
     return "success (0)";
-  case ULBN_ERR_DIV_BY_ZERO:
-    return "div by zero (2)";
   case ULBN_ERR_INEXACT:
-    return "inexact (4)";
-  case ULBN_ERR_INVALID:
-    return "invalid (8)";
+    return "inexact (2)";
   case ULBN_ERR_OVERFLOW:
-    return "overflow (16)";
+    return "overflow (4)";
   case ULBN_ERR_UNDERFLOW:
-    return "underflow (32)";
+    return "underflow (8)";
+  case ULBN_ERR_DIV_BY_ZERO:
+    return "div by zero (16)";
+  case ULBN_ERR_INVALID:
+    return "invalid (32)";
   default:
     return ul_nullptr;
   }
