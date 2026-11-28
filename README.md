@@ -33,7 +33,7 @@ Requires the following C++20 features:
 - Three-way comparison
 - std::endian
 - std::span
-- std::format (optional)
+- std::format (enabled automatically when available)
 
 According to [cppreference](https://en.cppreference.com/), the common minimum compiler requirements is:
 - GCC 10 (May, 7, 2020)
@@ -51,7 +51,7 @@ Requires the following assumptions for modern platforms:
 - `int64_t` exists
 - The platform is little-endian or big-endian
 - \<bit\>
-- std::format (optional)
+- std::format (enabled automatically when available)
 
 ## How to use
 

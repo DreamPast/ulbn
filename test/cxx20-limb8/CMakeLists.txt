@@ -33,6 +33,7 @@ set(TEST_LIST
     other
     pow_root
     random
+    robustness
 )
 
 foreach(TEST_ENTRY ${TEST_LIST})

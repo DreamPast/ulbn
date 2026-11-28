@@ -7,7 +7,7 @@ ulbn - Big Number Library (C++ Wrapper)
     - Three-way comparison
     - std::endian
     - std::span
-    - std::format (optional)
+    - std::format (enabled automatically when available)
   - "ulbn.h"
 
   According to [cppreference](https://en.cppreference.com/), the common minimum compiler requirements is:
@@ -63,8 +63,13 @@ ulbn - Big Number Library (C++ Wrapper)
 #include <type_traits>
 #include <utility>
 
-#if defined(__cpp_lib_format) && __cpp_lib_format >= 201907L
-  #include <format>
+/* `__cpp_lib_format` is only defined after <format> has been included, so probe
+ * the header first; otherwise including this header before <format> silently
+ * disables the std::formatter specialization. */
+#if defined(__has_include)
+  #if __has_include(<format>)
+    #include <format>
+  #endif
 #endif
 
 #include "ulbn.h"
@@ -78,9 +83,10 @@ namespace ul {
 template<class CharT = char>
 struct FormatHelper {
   enum class Align : signed char {
-    DEFUALT,
+    DEFAULT,
     LEFT,
     RIGHT,
+    CENTER,
     INTERNAL,
   };
   enum class Sign : signed char {
@@ -95,9 +101,10 @@ struct FormatHelper {
 #endif
 
   CharT fill = SPACE;
-  Align align = Align::DEFUALT;
+  Align align = Align::DEFAULT;
   Sign sign = Sign::ONLY_NEGATIVE;
   bool use_alter = false;
+  bool zero_pad = false;
   size_t width = 0;
   bool has_precision = false;
   size_t precision = 0;
@@ -125,7 +132,7 @@ struct FormatHelper {
       align = Align::RIGHT;
       ++first;
     } else if(*first == CARET) {
-      align = Align::INTERNAL;
+      align = Align::CENTER;
       ++first;
     }
     if(first == last || _isIllegal(*first))
@@ -151,6 +158,16 @@ struct FormatHelper {
         return first;
     }
 
+    if(*first == ZERO) {
+      zero_pad = true;
+      ++first;
+      if(first == last || _isIllegal(*first))
+        return first;
+    }
+
+    /* Nested replacement fields for dynamic width/precision (e.g. "{:>{}}")
+     * are not supported: parsing stops at the '{' and the format-string
+     * scanner reports an unmatched brace. */
     size_t w = 0;
     for(; first != last && (*first >= ZERO && *first <= NINE); ++first) {
       if(w >= SIZE_LIMIT_)
@@ -621,7 +638,7 @@ public:
     requires(sizeof(CharT) != 1)                                   // wchar_t, char16_t, char32_t
   BigInt(const CharT* str, size_t len = SIZE_MAX, int base = 0) {  // for C-style string, we needn't know length
     std::string str2;
-    for(; *str != 0 && len-- != 0; ++str)
+    for(; len != 0 && *str != 0; --len, ++str)
       str2.push_back(*str >= 0x7F ? static_cast<char>(0xFF) : static_cast<char>(*str));
     _checkSetString(ulbi_set_string_len(_ctx(), &val_, str2.c_str(), str2.size(), base));
   }
@@ -733,8 +750,11 @@ public:
   BigInt& moveFrom(ulbi_t* src) noexcept {
     if(src)
       ulbi_set_move(_ctx(), &val_, src);
-    else
+    else {
+      /* `ulbi_init` does not release the old limbs, so deinit first. */
+      ulbi_deinit(_ctx(), &val_);
       ulbi_init(&val_);
+    }
     return *this;
   }
   BigInt& moveFrom(ulbi_t& src) noexcept {
@@ -879,7 +899,7 @@ public:
     _check(ulbi_set_limbs(_ctx(), &ret.val_, limbs.data(), limbs.size()));
     return ret;
   }
-  BigInt fromLimbs(const ulbn_limb_t* limbs, size_t len) {
+  static BigInt fromLimbs(const ulbn_limb_t* limbs, size_t len) {
     BigInt ret;
     _check(ulbi_set_limbs(_ctx(), &ret.val_, limbs, len));
     return ret;
@@ -926,7 +946,7 @@ public:
   ) {
     BigInt ret;
     std::string str2;
-    for(; *str != 0 && len-- != 0; ++str)
+    for(; len != 0 && *str != 0; --len, ++str)
       str2.push_back(*str >= 0x7F ? static_cast<char>(0xFF) : static_cast<char>(*str));
     const char* ptr = str2.c_str();
     _check(ulbi_set_string_ex(_ctx(), &ret.val_, &ptr, str2.size(), base, flags));
@@ -1175,9 +1195,9 @@ public:
     return *this;
   }
   template<FitSlimb T>
-  BigInt& operator%=(T value) noexcept {
+  BigInt& operator%=(T value) {
     ulbn_slimb_t r;
-    ulbi_divmod_slimb(_ctx(), nullptr, &r, &val_, static_cast<ulbn_slimb_t>(value));
+    _check(ulbi_divmod_slimb(_ctx(), nullptr, &r, &val_, static_cast<ulbn_slimb_t>(value)));
     ulbi_set_slimb(&val_, r);
     return *this;
   }
@@ -1242,15 +1262,18 @@ public:
   }
 
   bool isDivisible(const BigInt& other) const noexcept {
-    return ulbi_divmod(_ctx(), nullptr, nullptr, &val_, &other.val_) != ULBN_ERR_INEXACT;
+    /* 0 = exactly divisible; ULBN_ERR_INEXACT = not divisible; a negative
+     * error code (division by zero, out of memory, ...) must not be reported
+     * as "divisible". */
+    return ulbi_divmod(_ctx(), nullptr, nullptr, &val_, &other.val_) == 0;
   }
   template<FitLimb T>
   bool isDivisible(T value) const noexcept {
-    return ulbi_divmod_limb(_ctx(), nullptr, nullptr, &val_, static_cast<ulbn_limb_t>(value)) != ULBN_ERR_INEXACT;
+    return ulbi_divmod_limb(_ctx(), nullptr, nullptr, &val_, static_cast<ulbn_limb_t>(value)) == 0;
   }
   template<FitSlimb T>
   bool isDivisible(T value) const noexcept {
-    return ulbi_divmod_slimb(_ctx(), nullptr, nullptr, &val_, static_cast<ulbn_slimb_t>(value)) != ULBN_ERR_INEXACT;
+    return ulbi_divmod_slimb(_ctx(), nullptr, nullptr, &val_, static_cast<ulbn_slimb_t>(value)) == 0;
   }
 
 
@@ -1707,6 +1730,10 @@ public:
   std::basic_ostream<CharT>& print(std::basic_ostream<CharT>& ost, int base = 0) const {
     Formatter<CharT> formatter;
     formatter.parse(ost, base);
+    /* the formatter already emitted the padding; clear the stream width so the
+     * insertion performed by `ostream_iterator` does not pad every character
+     * again. */
+    ost.width(0);
     formatter.format(std::ostream_iterator<CharT, CharT>(ost), *this);
     return ost;
   }
@@ -2168,14 +2195,22 @@ private:
       sign = helper.sign;
       show_base = helper.use_alter;
       width = helper.width;
-      if(helper.target_type.empty()) {
-        base = 10;
-        return;
-      }
       if(helper.has_precision)
         throw std::format_error("precision is not supported");
       if(helper.use_locale)
         throw std::format_error("locale is not supported");
+      if(helper.zero_pad && align == FormatHelper::Align::DEFAULT) {
+        /* `0` selects zero fill and sign-aware padding; an explicit alignment
+         * takes precedence over it. */
+        fill = FormatHelper::ZERO;
+        align = FormatHelper::Align::INTERNAL;
+      }
+      if(align == FormatHelper::Align::DEFAULT)
+        align = FormatHelper::Align::RIGHT;
+      if(helper.target_type.empty()) {
+        base = 10;
+        return;
+      }
       if(helper.target_type.size() != 1)
         throw std::format_error("invalid type");
       switch(helper.target_type[0]) {
@@ -2208,10 +2243,11 @@ private:
       fill = ost.fill();
       if((flags & std::ios_base::adjustfield) == std::ios_base::internal)
         align = FormatHelper::Align::INTERNAL;
-      else if((flags & std::ios_base::adjustfield) == std::ios_base::right)
-        align = FormatHelper::Align::RIGHT;
-      else
+      else if((flags & std::ios_base::adjustfield) == std::ios_base::left)
         align = FormatHelper::Align::LEFT;
+      else
+        /* `right` and the unset default both pad before the value. */
+        align = FormatHelper::Align::RIGHT;
 
       if((flags & std::ios_base::showpos) != 0)
         sign = FormatHelper::Sign::ALWAYS;
@@ -2228,7 +2264,7 @@ private:
           base = 16;
         else
           base = 10;
-        if((flags & std::ios_base::uppercase) != 0)
+        if((flags & std::ios_base::uppercase) == 0)
           base = -base;
       } else
         base = _base;
@@ -2236,7 +2272,7 @@ private:
 
     template<class Iter>
     Iter format(Iter iter, const BigInt& obj) const {
-      if(align == FormatHelper::Align::LEFT && sign == FormatHelper::Sign::ONLY_NEGATIVE && !show_base && width <= 1) {
+      if(sign == FormatHelper::Sign::ONLY_NEGATIVE && !show_base && width <= 1) {
         Wrapper<Iter&> wrapper(iter);
         const int err = ulbi_print_ex(
           obj._ctx(),
@@ -2254,47 +2290,67 @@ private:
       if(str[0] == '-')
         str.erase(0, 1);
 
-      {
-        std::string preffix;
-        if(sign == FormatHelper::Sign::ALWAYS)
-          preffix += (obj.sign() >= 0 ? "+" : "-");
-        else if(sign == FormatHelper::Sign::ONLY_NEGATIVE) {
-          if(obj.sign() < 0)
-            preffix += "-";
-        } else /* if(sign == FormatHelper::Sign::SPACE_ON_NONNEGATIVE) */
-          preffix += (obj.sign() >= 0 ? " " : "-");
-        if(show_base) {
-          if(base == 2)
-            preffix += "0B";
-          else if(base == -2)
-            preffix += "0b";
-          else if(base == 8 || base == -8) {
-            if(!obj.isZero())
-              preffix += "0";
-          } else if(base == 16)
-            preffix += "0x";
-          else if(base == -16)
-            preffix += "0X";
-        }
-        str.insert(0, preffix);
+      std::string preffix;
+      if(sign == FormatHelper::Sign::ALWAYS)
+        preffix += (obj.sign() >= 0 ? "+" : "-");
+      else if(sign == FormatHelper::Sign::ONLY_NEGATIVE) {
+        if(obj.sign() < 0)
+          preffix += "-";
+      } else /* if(sign == FormatHelper::Sign::SPACE_ON_NONNEGATIVE) */
+        preffix += (obj.sign() >= 0 ? " " : "-");
+      if(show_base) {
+        if(base == 2)
+          preffix += "0B";
+        else if(base == -2)
+          preffix += "0b";
+        else if(base == 8 || base == -8) {
+          if(!obj.isZero())
+            preffix += "0";
+        } else if(base == 16)
+          preffix += "0X";
+        else if(base == -16)
+          preffix += "0x";
       }
 
-      size_t lpad = 0, rpad = 0;
-      if(width > str.size()) {
-        if(align == FormatHelper::Align::INTERNAL) {
-          lpad = (width - str.size()) >> 1;
-          rpad = width - str.size() - lpad;
-        } else if(align == FormatHelper::Align::RIGHT)
-          lpad = width - str.size();
-        else
-          rpad = width - str.size();
+      const size_t len = preffix.size() + str.size();
+      const size_t pad = width > len ? width - len : 0;
+
+      auto put = [&](const std::string& s) {
+        if(!s.empty())
+          iter = std::copy_n(reinterpret_cast<const SameSignCharType<CharT>*>(s.c_str()), s.size(), iter);
+      };
+      auto putFill = [&](size_t n) {
+        if(n != 0) {
+          std::basic_string<CharT> fill_str(n, fill);
+          iter = std::copy(fill_str.begin(), fill_str.end(), iter);
+        }
+      };
+
+      switch(align) {
+      case FormatHelper::Align::INTERNAL:
+        /* `0` fill / `std::internal`: keep sign and base prefix to the left,
+         * insert the padding before the digits. */
+        put(preffix);
+        putFill(pad);
+        put(str);
+        break;
+      case FormatHelper::Align::RIGHT:
+        putFill(pad);
+        put(preffix);
+        put(str);
+        break;
+      case FormatHelper::Align::CENTER:
+        putFill(pad >> 1);
+        put(preffix);
+        put(str);
+        putFill(pad - (pad >> 1));
+        break;
+      default:
+        put(preffix);
+        put(str);
+        putFill(pad);
+        break;
       }
-      std::basic_string<CharT> pad;
-      pad.resize(lpad, fill);
-      iter = std::copy(pad.begin(), pad.end(), iter);
-      iter = std::copy_n(reinterpret_cast<const SameSignCharType<CharT>*>(str.c_str()), str.size(), iter);
-      pad.resize(rpad, fill);
-      iter = std::copy(pad.begin(), pad.end(), iter);
       return iter;
     }
   };
