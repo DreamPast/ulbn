@@ -411,6 +411,40 @@ static void test_sal_oom(void) {
   pool_clear();
 }
 
+static void test_resetbit_oom(void) {
+  ulbn_alloc_t fa;
+  ulbi_t* a;
+  int err;
+
+  fa.alloc_func = fail_alloc;
+  fa.alloc_opaque = ul_nullptr;
+
+  /* -2^64 has bit 64 set; clearing it needs a third limb because the
+     magnitude already occupies two limbs. */
+  pool_clear();
+  a = slot();
+  CK(ulbi_set_2exp_bits(A, a, (ulbn_bits_t)64) == 0);
+  CK(ulbi_neg(A, a, a) == 0);
+  fail_alloc_reset(1);
+  err = ulbi_resetbit_bits(&fa, a, (ulbn_bits_t)64);
+  CK(err == ULBN_ERR_NOMEM);
+  CK(g_live == 0);
+  ck_dec(a, "-18446744073709551616");
+  pool_clear();
+
+  /* ulbi_combit_bits reaches the same branch: the bit is set, so it
+     resets it instead of setting it. */
+  a = slot();
+  CK(ulbi_set_2exp_bits(A, a, (ulbn_bits_t)64) == 0);
+  CK(ulbi_neg(A, a, a) == 0);
+  fail_alloc_reset(1);
+  err = ulbi_combit_bits(&fa, a, (ulbn_bits_t)64);
+  CK(err == ULBN_ERR_NOMEM);
+  CK(g_live == 0);
+  ck_dec(a, "-18446744073709551616");
+  pool_clear();
+}
+
 static void test_to_string_oom(void) {
   ulbn_alloc_t fa;
   ulbi_t* x;
@@ -470,6 +504,7 @@ int main(void) {
   test_set_double_nonfinite();
 #endif
   test_sal_oom();
+  test_resetbit_oom();
   test_to_string_oom();
 
   if(g_failures != 0) {

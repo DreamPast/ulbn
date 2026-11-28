@@ -8121,6 +8121,7 @@ ULBN_PRIVATE int ulbi__resetbit(const ulbn_alloc_t* alloc, ulbi_t* o, ulbn_usize
       ULBI_RETURN_IF_SSIZE_OVERFLOW(n, ULBN_ERR_EXCEED_RANGE);
     } else {
       op = ulbi__res(alloc, o, n + 1);
+      ULBN_RETURN_IF_ALLOC_FAILED(op, ULBN_ERR_NOMEM);
       op[n] = ulbn_add1(op + idx, op + idx, n - idx, ULBN_LIMB_SHL(1, shift));
       if(op[n] != 0) {
         ++n;
