@@ -3896,7 +3896,8 @@ ULBN__CLEANUP_LABEL(cleanup_fft)
  *******************/
 
 /* qp[0:an] = ap[0:an] // (d>>shift), rp[0] = ap[0:an] % (d>>shift),
-  ensuring `d` is normalized and `di` is `ulbn_divinv1(d)` */
+  ensuring `d` is normalized and `di` is `ulbn_divinv1(d)`.
+  `qp` can be NULL, in which case the quotient is not stored */
 ULBN_INTERNAL void ulbn_divmod_inv1(
   ulbn_limb_t* qp, ulbn_limb_t* rp,        /* */
   const ulbn_limb_t* ap, ulbn_usize_t an,  /* */
@@ -3904,10 +3905,10 @@ ULBN_INTERNAL void ulbn_divmod_inv1(
 ) {
   int rshift;
   ulbn_usize_t i;
-  ulbn_limb_t a1, a0, ai;
+  ulbn_limb_t a1, a0, ai, q;
 
   ulbn_assert(an >= 1);
-  ulbn_assert_backward_overlap(qp, an, ap, an);
+  ulbn_assert(qp == ul_nullptr || ulbn_safe_backward_overlap(qp, an, ap, an));
   ulbn_assert_forward_overlap(rp, an, ap, an);
 
   ulbn_assert(d != 0);
@@ -3924,15 +3925,18 @@ ULBN_INTERNAL void ulbn_divmod_inv1(
     a0 = ulbn_cast_limb(ai << shift);
     ai = ap[i - 1];
     a0 |= ulbn_cast_limb((ai >> rshift) >> 1);
-    ulbn__udiv_2by1_(qp[i], a1, a1, a0, d, di);
+    ulbn__udiv_2by1_(q, a1, a1, a0, d, di);
+    if(qp) qp[i] = q;
   }
 
   a0 = ulbn_cast_limb(ai << shift);
-  ulbn__udiv_2by1_(qp[0], a1, a1, a0, d, di);
+  ulbn__udiv_2by1_(q, a1, a1, a0, d, di);
+  if(qp) qp[0] = q;
   rp[0] = ulbn_cast_limb(a1 >> shift);
 }
 /* qp[0:an-1] = ap[0:an] // ((d1*B+d0)>>shift), rp[0:2] = ap[0:an] % ((d1*B+d0) >> shift),
-  ensuring `d1` is normalized and `di` is `ulbn_divinv2(d1,d0)` */
+  ensuring `d1` is normalized and `di` is `ulbn_divinv2(d1,d0)`.
+  `qp` can be NULL, in which case the quotient is not stored */
 ULBN_INTERNAL void ulbn_divmod_inv2(
   ulbn_limb_t* qp, ulbn_limb_t* rp,                         /* */
   const ulbn_limb_t* ap, ulbn_usize_t an,                   /* */
@@ -3940,10 +3944,10 @@ ULBN_INTERNAL void ulbn_divmod_inv2(
 ) {
   int rshift;
   ulbn_usize_t i;
-  ulbn_limb_t a2, a1, a0, ai;
+  ulbn_limb_t a2, a1, a0, ai, q;
 
   ulbn_assert(an >= 2);
-  ulbn_assert_backward_overlap(qp, an, ap, an);
+  ulbn_assert(qp == ul_nullptr || ulbn_safe_backward_overlap(qp, an, ap, an));
   ulbn_assert_forward_overlap(rp, an, ap, an);
 
   ulbn_assert(d1 != 0);
@@ -3957,16 +3961,19 @@ ULBN_INTERNAL void ulbn_divmod_inv2(
     a0 = ulbn_cast_limb(ai << shift);
     ai = ap[i - 1];
     a0 |= ulbn_cast_limb((ai >> rshift) >> 1);
-    ulbn__udiv_3by2_(qp[i], a2, a1, a2, a1, a0, d1, d0, di);
+    ulbn__udiv_3by2_(q, a2, a1, a2, a1, a0, d1, d0, di);
+    if(qp) qp[i] = q;
   }
 
   a0 = ulbn_cast_limb(ai << shift);
-  ulbn__udiv_3by2_(qp[0], a2, a1, a2, a1, a0, d1, d0, di);
+  ulbn__udiv_3by2_(q, a2, a1, a2, a1, a0, d1, d0, di);
+  if(qp) qp[0] = q;
   rp[1] = ulbn_cast_limb(a2 >> shift);
   rp[0] = ulbn_cast_limb(((a2 << rshift) << 1) | (a1 >> shift));
 }
 /* qp[0:an-dn+1] = ap[0:an] // dp[0:dn], rp[0:dn] = ap[0:an] % dp[0:dn],
-  ensuring `dp` is normalized and `di` is `ulbn_divinv2(dp[dn-1],dp[dn-2])` */
+  ensuring `dp` is normalized and `di` is `ulbn_divinv2(dp[dn-1],dp[dn-2])`.
+  `qp` can be NULL, in which case the quotient is not stored */
 ULBN_INTERNAL void ulbn_divmod_inv(
   ulbn_limb_t* ul_restrict qp,                                       /* */
   ulbn_limb_t* ul_restrict rp, ulbn_usize_t rn, ulbn_limb_t a2,      /* */
@@ -3983,8 +3990,8 @@ ULBN_INTERNAL void ulbn_divmod_inv(
   ulbn_assert(rn >= dn);
   ulbn_assert(d1 & ULBN_LIMB_SIGNBIT);
 
-  ulbn_assert_overlap(qp, rn - dn + 1, rp, dn);
-  ulbn_assert_overlap(qp, rn - dn + 1, dp, dn);
+  ulbn_assert(qp == ul_nullptr || ulbn_safe_backward_overlap(qp, rn - dn + 1, rp, dn));
+  ulbn_assert(qp == ul_nullptr || ulbn_safe_backward_overlap(qp, rn - dn + 1, dp, dn));
   ulbn_assert_overlap(rp, rn, dp, dn);
 
   i = rn - dn;
@@ -4011,7 +4018,7 @@ ULBN_INTERNAL void ulbn_divmod_inv(
       }
     }
 
-    qp[i] = q;
+    if(qp) qp[i] = q;
   } while(i-- > 0);
 
   rp[dn - 1] = a2;
@@ -4070,7 +4077,7 @@ ULBN_PRIVATE void ulbn__divmod_rec_step(
     a2 -= ulbn_add(rp, rp, dn, dp, dn);
   }
 }
-/* `tp` must be able to hold `rn - dn + 1` limbs */
+/* `tp` and `qp` must be able to hold `rn - dn + 1` limbs, and `qp` cannot be NULL */
 ULBN_INTERNAL void ulbn_divmod_rec(
   const ulbn_alloc_t* alloc, ulbn_limb_t* ul_restrict tp, ulbn_limb_t* ul_restrict qp, /**/
   ulbn_limb_t* ul_restrict rp, ulbn_usize_t rn, ulbn_limb_t a2,                        /* */
@@ -4079,6 +4086,8 @@ ULBN_INTERNAL void ulbn_divmod_rec(
   const ulbn_usize_t dn_m1 = dn - 1;
   ulbn_usize_t m = rn - dn;
   ulbn_limb_t q_tmp;
+
+  ulbn_assert(qp != ul_nullptr);
 
   if(m <= ULBN_DIVMOD_REC_THRESHOLD || dn <= ULBN_DIVMOD_REC_THRESHOLD) {
     ulbn_divmod_inv(qp, rp, rn, a2, dp, dn, di);
@@ -4103,6 +4112,10 @@ ULBN_INTERNAL void ulbn_divmod_rec(
   }
 }
 
+/* `tp` must be able to hold `rn - dn + 1` limbs.
+  `qp` can be NULL, in which case a temporary buffer is allocated for the
+  quotient digits required by the recursive algorithm (the non-recursive
+  algorithm is used if the allocation fails) */
 ULBN_INTERNAL void ulbn_divmod_rec_guard(
   const ulbn_alloc_t* alloc, ulbn_limb_t* ul_restrict qp,            /**/
   ulbn_limb_t* ul_restrict rp, ulbn_usize_t rn, ulbn_limb_t a2,      /* */
@@ -4110,6 +4123,7 @@ ULBN_INTERNAL void ulbn_divmod_rec_guard(
 ) {
   const ulbn_usize_t m = rn - dn;
   ulbn_limb_t* tp;
+  ulbn_limb_t* tqp = ul_nullptr;
 
   if(m <= ULBN_DIVMOD_REC_THRESHOLD || dn <= ULBN_DIVMOD_REC_THRESHOLD) {
   ULBN__CLEANUP_LABEL(fallback)
@@ -4119,7 +4133,16 @@ ULBN_INTERNAL void ulbn_divmod_rec_guard(
 
   tp = ulbn_allocT(ulbn_limb_t, alloc, m + 1);
   ULBN_DO_IF_ALLOC_FAILED(tp, goto fallback;);
+  if(qp == ul_nullptr) {
+    tqp = ulbn_allocT(ulbn_limb_t, alloc, m + 1);
+    ULBN_DO_IF_ALLOC_FAILED(tqp, {
+      ulbn_deallocT(ulbn_limb_t, alloc, tp, m + 1);
+      goto fallback;
+    });
+    qp = tqp;
+  }
   ulbn_divmod_rec(alloc, tp, qp, rp, rn, a2, dp, dn, di);
+  if(tqp) ulbn_deallocT(ulbn_limb_t, alloc, tqp, m + 1);
   ulbn_deallocT(ulbn_limb_t, alloc, tp, m + 1);
 }
 #else /* ULBN_DIVMOD_REC_THRESHOLD > ULBN_USIZE_MAX */
@@ -4133,12 +4156,13 @@ ULBN_INTERNAL void ulbn_divmod_rec_guard(
 }
 #endif
 
-/* `rp` is not NULL, won't return `ULBN_ERR_INEXACT` */
-ULBN_INTERNAL int ulbn_divmod1(
-  const ulbn_alloc_t* alloc, ulbn_limb_t* qp, ulbn_limb_t* rp, /* */
-  const ulbn_limb_t* ap, ulbn_usize_t an, ulbn_limb_t d        /* */
+/* `rp` is not NULL, won't return `ULBN_ERR_INEXACT`.
+  `qp` can be NULL, in which case the quotient is not stored */
+ULBN_INTERNAL void ulbn_divmod1(
+  ulbn_limb_t* qp, ulbn_limb_t* rp,       /* */
+  const ulbn_limb_t* ap, ulbn_usize_t an, /* */
+  ulbn_limb_t d                           /* */
 ) {
-  ulbn_limb_t* nqp = qp;
   int shift;
 
   ulbn_assert(rp != ul_nullptr);
@@ -4146,13 +4170,7 @@ ULBN_INTERNAL int ulbn_divmod1(
   shift = ulbn__clz_(d);
   d <<= shift;
 
-  if(qp == ul_nullptr) {
-    nqp = ulbn_allocT(ulbn_limb_t, alloc, an);
-    ULBN_RETURN_IF_ALLOC_FAILED(nqp, ULBN_ERR_NOMEM);
-  }
-  ulbn_divmod_inv1(nqp, rp, ap, an, d, ulbn_divinv1(d), shift);
-  if(ul_unlikely(nqp != qp)) ulbn_deallocT(ulbn_limb_t, alloc, nqp, an);
-  return 0;
+  ulbn_divmod_inv1(qp, rp, ap, an, d, ulbn_divinv1(d), shift);
 }
 
 ULBN_PRIVATE int ulbn__divmod_large(
@@ -4161,7 +4179,7 @@ ULBN_PRIVATE int ulbn__divmod_large(
   const ulbn_limb_t* dp, ulbn_usize_t dn, int shift            /* */
 ) {
   ulbn_limb_t a2 = 0;
-  ulbn_limb_t *nrp = rp, *nqp = qp;
+  ulbn_limb_t* nrp = rp;
   ulbn_limb_t* tdp = ul_nullptr;
   int err;
 
@@ -4198,15 +4216,7 @@ ULBN_PRIVATE int ulbn__divmod_large(
   if(shift) a2 = ulbn_shl(nrp, ap, an, shift);
   else if(ap != rp) ulbn_copy(nrp, ap, an);
 
-  if(qp == ul_nullptr) {
-    nqp = ulbn_allocT(ulbn_limb_t, alloc, an - dn + 1);
-    ULBN_DO_IF_ALLOC_FAILED(nqp, {
-      err = ULBN_ERR_NOMEM;
-      goto cleanup;
-    });
-  }
-
-  ulbn_divmod_rec_guard(alloc, nqp, nrp, an, a2, dp, dn, ulbn_divinv2(dp[dn - 1], dp[dn - 2]));
+  ulbn_divmod_rec_guard(alloc, qp, nrp, an, a2, dp, dn, ulbn_divinv2(dp[dn - 1], dp[dn - 2]));
 
   if(rp != ul_nullptr) {
     if(shift != 0) ulbn_shr(rp, nrp, dn, shift);
@@ -4217,14 +4227,13 @@ ULBN_PRIVATE int ulbn__divmod_large(
 ULBN__CLEANUP_LABEL(cleanup)
   if(nrp != rp) ulbn_deallocT(ulbn_limb_t, alloc, nrp, an);
   if(tdp) ulbn_deallocT(ulbn_limb_t, alloc, tdp, dn);
-  if(nqp != qp) ulbn_deallocT(ulbn_limb_t, alloc, nqp, an - dn + 1);
   return err;
 }
 /**
  * qp[0:an-dn+1] = ap[0:an] // dp[0:dn], rp[0:dn] = ap[0:an] % dp[0:dn].
  *
  * @note `qp` and `rp` can be NULL.
- * @note This function will use buffer in `alloc` to normalize `dp` and compute `qp` and `rp`.
+ * @note This function will use buffer in `alloc` to normalize `dp` and compute `rp`.
  *
  * @return `ULBN_ERR_NOMEM` if memory is insufficient;
  * @return `ULBN_ERR_INEXACT` if `rp` is NULL and remainder is not 0;
@@ -4253,25 +4262,19 @@ ULBN_INTERNAL int ulbn_divmod_guard(
 
   if(ul_likely(dn <= 2)) {
     const ulbn_limb_t d0 = ulbn_cast_limb(dp[0] << shift);
-    ulbn_limb_t* nqp = qp;
 
-    /* `qp` can be equal to `ap`, but `qp` cannot be NULL */
-    if(qp == ul_nullptr) {
-      nqp = ulbn_allocT(ulbn_limb_t, alloc, an);
-      ULBN_RETURN_IF_ALLOC_FAILED(nqp, ULBN_ERR_NOMEM);
-    }
-    if(dn == 1) ulbn_divmod_inv1(nqp, rp_buf, ap, an, d0, ulbn_divinv1(d0), shift);
+    /* `qp` can be equal to `ap`, or NULL */
+    if(dn == 1) ulbn_divmod_inv1(qp, rp_buf, ap, an, d0, ulbn_divinv1(d0), shift);
     else {
       const ulbn_limb_t d1 =
         ulbn_cast_limb((dp[1] << shift) | (dp[0] >> (ulbn_cast_int(ULBN_LIMB_BITS) - shift - 1) >> 1));
-      ulbn_divmod_inv2(nqp, rp_buf, ap, an, d1, d0, ulbn_divinv2(d1, d0), shift);
+      ulbn_divmod_inv2(qp, rp_buf, ap, an, d1, d0, ulbn_divinv2(d1, d0), shift);
     }
 
     if(rp) {
       rp[0] = rp_buf[0];
       if(dn == 2) rp[1] = rp_buf[1];
     } else rem = ulbn_cast_limb(rp_buf[0] | rp_buf[1]);
-    if(qp != nqp) ulbn_deallocT(ulbn_limb_t, alloc, nqp, an);
     return rem ? ULBN_ERR_INEXACT : 0;
   }
 
@@ -6812,7 +6815,6 @@ ULBN_PRIVATE int ulbi__divmod_limb(
   const ulbn_alloc_t* alloc, ulbi_t* qo, ulbn_limb_t* ro,                    /* */
   const ulbn_limb_t* ap, ulbn_usize_t an, int keep_q_positive, ulbn_limb_t b /* */
 ) {
-  int err = 0;
   ulbn_limb_t* qp = ul_nullptr;
 
   ulbn_assert(b != 0);
@@ -6829,13 +6831,13 @@ ULBN_PRIVATE int ulbi__divmod_limb(
     const ulbn_limb_t r = ulbn_cast_limb(a % b);
     if(qp) qp[0] = ulbn_cast_limb(a / b);
     *ro = r;
-  } else err = ulbn_divmod1(alloc, qp, ro, ap, an, b);
-  ULBN_RETURN_IF_ALLOC_COND(err < 0, err);
+  } else ulbn_divmod1(qp, ro, ap, an, b);
+
   if(qo) {
     qo->len = ulbn_cast_ssize(ulbn_rnorm(qp, an));
     qo->len = ulbi__make_ssize(keep_q_positive, qo->len);
   }
-  return err;
+  return 0;
 }
 ULBN_PUBLIC int ulbi_divmod_limb(
   const ulbn_alloc_t* alloc, ulbi_t* qo, ulbn_limb_t* ro, const ulbi_t* ao, ulbn_limb_t b

@@ -1353,7 +1353,7 @@ ULBN_PUBLIC int ulbi_mul(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
  * @brief `qo` = `ao` / `bo`, truncated toward zero; `ro` = `ao` - `qo` * `bo`.
  * @note The quotient is rounded toward zero, so the remainder has the same
  * sign as `ao` (it is not the floor-modulo remainder).
- * @note `qo` and `ro` is allowed to be `NULL`.
+ * @note `qo` and `ro` are allowed to be `NULL`.
  * @return `ULBN_ERR_DIV_BY_ZERO` if `bo` is zero (in this case, `qo` and `ro` are set to 0);
  * @return `ULBN_ERR_NOMEM` if out of memory;
  * @return `ULBN_ERR_INEXACT` if `ro` is NULL and the remainder is not zero;
@@ -1378,6 +1378,7 @@ ULBN_PUBLIC int ulbi_divmod_ex(
  * @brief `qo` = `ao` / `b` (truncated toward zero), `ro` = the smallest non-negative
  * number congruent to `ao` modulo `b`.
  * @note `qo` and `ro` are allowed to be `NULL`;
+ * @note If `qo` is `NULL`, the quotient is not computed and no memory is allocated;
  * @note The representation of `ro` is different from `ulbi_divmod` because `ro` cannot store negative values
  * @return `ULBN_ERR_DIV_BY_ZERO` if `b` is zero (in this case, `qo` and `ro` are set to 0);
  * @return `ULBN_ERR_NOMEM` if out of memory;
