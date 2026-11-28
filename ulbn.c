@@ -49,7 +49,7 @@ ulbn - Big Number Library
   #include <math.h>  /* (HUGE_VALF & floorf), floor, floorl */
 #endif
 
-#if defined(_MSC_VER) && !defined(UL_PEDANTIC) && _MSC_VER >= 1400
+#if defined(_MSC_VER) && !defined(UL_PEDANTIC) && _MSC_VER >= 1500
   #include <intrin.h>
   #define ULBN__MSVC_INTRIN
 #endif
@@ -447,7 +447,7 @@ ULBN_PRIVATE int ulbn__clz_(ulbn_limb_t x) {
   return ulbn_condexpr(x != 0, __builtin_clzl(x));
 #elif ul_has_builtin(__builtin_clzll) && ULBN_LIMB_MAX == ULLONG_MAX
   return ulbn_condexpr(x != 0, __builtin_clzll(x));
-#elif defined(ULBN__MSVC_INTRIN) && (ULBN_LIMB_MAX <= UINT_MAX || ULBN__IS_64BIT(ULBN_LIMB_MAX))
+#elif defined(ULBN__MSVC_INTRIN) && (ULBN_LIMB_MAX <= UINT_MAX || (ULBN__IS_64BIT(ULBN_LIMB_MAX) && defined(_WIN64)))
   unsigned long index;
   #if ULBN_LIMB_MAX <= UINT_MAX
   _BitScanReverse(&index, x);
@@ -483,7 +483,7 @@ ULBN_PRIVATE int ulbn__ctz_(ulbn_limb_t x) {
   return ulbn_condexpr(x != 0, __builtin_ctzl(x));
 #elif ul_has_builtin(__builtin_ctzll) && ULBN_LIMB_MAX <= ULLONG_MAX
   return ulbn_condexpr(x != 0, __builtin_ctzll(x));
-#elif defined(ULBN__MSVC_INTRIN) && (ULBN_LIMB_MAX <= UINT_MAX || ULBN__IS_64BIT(ULBN_LIMB_MAX))
+#elif defined(ULBN__MSVC_INTRIN) && (ULBN_LIMB_MAX <= UINT_MAX || (ULBN__IS_64BIT(ULBN_LIMB_MAX) && defined(_WIN64)))
   unsigned long index;
   #if ULBN_LIMB_MAX <= UINT_MAX
   _BitScanForward(&index, x);
@@ -514,7 +514,7 @@ ULBN_PRIVATE int ulbn__popcount_(ulbn_limb_t x) {
   return __builtin_popcountl(x);
 #elif ul_has_builtin(__builtin_popcountll) && ULBN_LIMB_MAX <= ULLONG_MAX
   return __builtin_popcountll(x);
-#elif defined(ULBN__MSVC_INTRIN) && _MSC_VER >= 1500 && (ULBN_LIMB_MAX <= UINT_MAX || ULBN__IS_64BIT(ULBN_LIMB_MAX))
+#elif defined(ULBN__MSVC_INTRIN) && (ULBN_LIMB_MAX <= UINT_MAX || (ULBN__IS_64BIT(ULBN_LIMB_MAX) && defined(_WIN64)))
   #if ULBN_LIMB_MAX <= UINT_MAX
   return __popcnt(x);
   #else
@@ -540,7 +540,7 @@ ULBN_PRIVATE int ulbn__clz_ulong(ulbn_ulong_t x) {
   return ulbn_condexpr(x != 0, __builtin_clzl(x));
   #elif ul_has_builtin(__builtin_clzll) && ULBN_ULONG_MAX == ULLONG_MAX
   return ulbn_condexpr(x != 0, __builtin_clzll(x));
-  #elif defined(ULBN__MSVC_INTRIN) && (ULBN_ULONG_MAX <= UINT_MAX || ULBN__IS_64BIT(ULBN_ULONG_MAX))
+  #elif defined(ULBN__MSVC_INTRIN) && (ULBN_ULONG_MAX <= UINT_MAX || (ULBN__IS_64BIT(ULBN_ULONG_MAX) && defined(_WIN64)))
   unsigned long index;
     #if ULBN_ULONG_MAX <= UINT_MAX
   _BitScanReverse(&index, x);
@@ -3530,7 +3530,7 @@ ULBN_PRIVATE int ulbnfft_clz_bits_(ulbn_bits_t x) {
   return ulbn_condexpr(x != 0, __builtin_clzl(x));
   #elif ul_has_builtin(__builtin_clzll) && ULBN_BITS_MAX == ULLONG_MAX
   return ulbn_condexpr(x != 0, __builtin_clzll(x));
-  #elif defined(ULBN__MSVC_INTRIN) && (ULBN_BITS_MAX <= UINT_MAX || ULBN__IS_64BIT(ULBN_BITS_MAX))
+  #elif defined(ULBN__MSVC_INTRIN) && (ULBN_BITS_MAX <= UINT_MAX || (ULBN__IS_64BIT(ULBN_BITS_MAX) && defined(_WIN64)))
   unsigned long index;
     #if ULBN_BITS_MAX <= UINT_MAX
   _BitScanReverse(&index, x);
