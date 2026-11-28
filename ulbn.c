@@ -540,7 +540,8 @@ ULBN_PRIVATE int ulbn__clz_ulong(ulbn_ulong_t x) {
   return ulbn_condexpr(x != 0, __builtin_clzl(x));
   #elif ul_has_builtin(__builtin_clzll) && ULBN_ULONG_MAX == ULLONG_MAX
   return ulbn_condexpr(x != 0, __builtin_clzll(x));
-  #elif defined(ULBN__MSVC_INTRIN) && (ULBN_ULONG_MAX <= UINT_MAX || (ULBN__IS_64BIT(ULBN_ULONG_MAX) && defined(_WIN64)))
+  #elif defined(ULBN__MSVC_INTRIN) \
+    && (ULBN_ULONG_MAX <= UINT_MAX || (ULBN__IS_64BIT(ULBN_ULONG_MAX) && defined(_WIN64)))
   unsigned long index;
     #if ULBN_ULONG_MAX <= UINT_MAX
   _BitScanReverse(&index, x);
@@ -3890,13 +3891,13 @@ ULBN_PRIVATE int ulbn__mul_fft(
   fft_len = ulbn_cast_usize(ulbn_cast_usize(1) << fft_len_log2);
   if(ul_unlikely(fft_len > ULBN__SIZET_MAX / nmods)) return ULBN_ERR_EXCEED_RANGE;
 
-  fft = ulbn_allocT(ulbn_limb_t, alloc, fft_len * ul_cast(size_t, nmods) * sizeof(ulbn_limb_t));
+  fft = ulbn_allocT(ulbn_limb_t, alloc, fft_len * ul_cast(size_t, nmods));
   ULBN_DO_IF_ALLOC_FAILED(fft, goto cleanup_fft;);
-  buf1 = ulbn_allocT(ulbn_limb_t, alloc, fft_len * sizeof(ulbn_limb_t));
+  buf1 = ulbn_allocT(ulbn_limb_t, alloc, fft_len);
   ULBN_DO_IF_ALLOC_FAILED(buf1, goto cleanup_buf1;);
-  buf2 = ulbn_allocT(ulbn_limb_t, alloc, fft_len * sizeof(ulbn_limb_t));
+  buf2 = ulbn_allocT(ulbn_limb_t, alloc, fft_len);
   ULBN_DO_IF_ALLOC_FAILED(buf2, goto cleanup_buf2;);
-  buf_temp = ulbn_allocT(ulbn_limb_t, alloc, fft_len * sizeof(ulbn_limb_t));
+  buf_temp = ulbn_allocT(ulbn_limb_t, alloc, fft_len);
   ULBN_DO_IF_ALLOC_FAILED(buf_temp, goto cleanup_buf_temp;);
 
   fft_ptr = fft;
@@ -3923,13 +3924,13 @@ ULBN_PRIVATE int ulbn__mul_fft(
   ulbnfft_ntt_to_limb(rp, rn, fft, fft_len_log2, dpl, nmods);
   err = 0;
 
-  ulbn_deallocT(ulbn_limb_t, alloc, buf_temp, fft_len * sizeof(ulbn_limb_t));
+  ulbn_deallocT(ulbn_limb_t, alloc, buf_temp, fft_len);
   ULBN__CLEANUP_LABEL(cleanup_buf_temp)
-  ulbn_deallocT(ulbn_limb_t, alloc, buf2, fft_len * sizeof(ulbn_limb_t));
+  ulbn_deallocT(ulbn_limb_t, alloc, buf2, fft_len);
   ULBN__CLEANUP_LABEL(cleanup_buf2)
-  ulbn_deallocT(ulbn_limb_t, alloc, buf1, fft_len * sizeof(ulbn_limb_t));
+  ulbn_deallocT(ulbn_limb_t, alloc, buf1, fft_len);
   ULBN__CLEANUP_LABEL(cleanup_buf1)
-  ulbn_deallocT(ulbn_limb_t, alloc, fft, fft_len * ul_cast(size_t, nmods) * sizeof(ulbn_limb_t));
+  ulbn_deallocT(ulbn_limb_t, alloc, fft, fft_len * ul_cast(size_t, nmods));
   ULBN__CLEANUP_LABEL(cleanup_fft)
   return err;
 }
