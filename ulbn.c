@@ -289,6 +289,16 @@ static ul_constexpr const ulbn_usize_t ULBN_SHORT_LIMB_SIZE = ULBN__SHORT_LIMB_S
 #define ULBN_RETURN_IF_ALLOC_FAILED(ptr, ret) ULBN_RETURN_IF_ALLOC_COND((ptr) == ul_nullptr, ret)
 #define ULBN_DO_IF_ALLOC_FAILED(ptr, expr) ULBN_DO_IF_ALLOC_COND((ptr) == ul_nullptr, expr)
 
+/* When allocation-failure checks are disabled the `goto` statements that use
+ * these labels disappear, so the label definitions would be unused.  The code
+ * after a label is the normal deallocation path and must still run; dropping
+ * only the label keeps that code and avoids `-Wunused-label`. */
+#if ULBN_CONF_CHECK_ALLOCATION_FAILURE
+  #define ULBN__CLEANUP_LABEL(name) name:
+#else
+  #define ULBN__CLEANUP_LABEL(name)
+#endif
+
 
 #define ULBN_DO_IF_PUBLIC_COND(cond, expr) \
   if(ul_unlikely(cond)) expr((void)0)
@@ -1437,11 +1447,11 @@ ULBN_PRIVATE int ulbn__mul_toom_22(
   err = 0;
 
   ulbn_deallocT(ulbn_limb_t, alloc, zp, n1 + n2);
-cleanup_zp:
+ULBN__CLEANUP_LABEL(cleanup_zp)
   ulbn_deallocT(ulbn_limb_t, alloc, p2, m + 1);
-cleanup_p2:
+ULBN__CLEANUP_LABEL(cleanup_p2)
   ulbn_deallocT(ulbn_limb_t, alloc, p1, m + 1);
-cleanup_p1:
+ULBN__CLEANUP_LABEL(cleanup_p1)
   return err;
 }
 
@@ -1586,11 +1596,11 @@ ULBN_PRIVATE int ulbn__mul_toom_32(
   err = 0;
 
   ulbn_deallocT(ulbn_limb_t, alloc, t1, m2 + 2);
-cleanup_t1:
+ULBN__CLEANUP_LABEL(cleanup_t1)
   ulbn_deallocT(ulbn_limb_t, alloc, vm1, m2 + 2);
-cleanup_vm1:
+ULBN__CLEANUP_LABEL(cleanup_vm1)
   ulbn_deallocT(ulbn_limb_t, alloc, v1, m2 + 2);
-cleanup_v1:
+ULBN__CLEANUP_LABEL(cleanup_v1)
   return err;
 }
 ULBN_PRIVATE int ulbn__mul_toom_33(
@@ -1774,15 +1784,15 @@ ULBN_PRIVATE int ulbn__mul_toom_33(
   err = 0;
 
   ulbn_deallocT(ulbn_limb_t, alloc, t2, m2 + 1);
-cleanup_t2:
+ULBN__CLEANUP_LABEL(cleanup_t2)
   ulbn_deallocT(ulbn_limb_t, alloc, t1, m2 + 2);
-cleanup_t1:
+ULBN__CLEANUP_LABEL(cleanup_t1)
   ulbn_deallocT(ulbn_limb_t, alloc, v2, m2 + 2);
-cleanup_v2:
+ULBN__CLEANUP_LABEL(cleanup_v2)
   ulbn_deallocT(ulbn_limb_t, alloc, vm1, m2 + 2);
-cleanup_vm1:
+ULBN__CLEANUP_LABEL(cleanup_vm1)
   ulbn_deallocT(ulbn_limb_t, alloc, v1, m2 + 2);
-cleanup_v1:
+ULBN__CLEANUP_LABEL(cleanup_v1)
   return err;
 }
 #endif /* ULBN__USE_TOOM_3 */
@@ -2031,17 +2041,17 @@ ULBN_PRIVATE int ulbn__mul_toom_43(
   err = 0;
 
   ulbn_deallocT(ulbn_limb_t, alloc, t3, m2 + 2);
-cleanup_t3:
+ULBN__CLEANUP_LABEL(cleanup_t3)
   ulbn_deallocT(ulbn_limb_t, alloc, t2, m2 + 2);
-cleanup_t2:
+ULBN__CLEANUP_LABEL(cleanup_t2)
   ulbn_deallocT(ulbn_limb_t, alloc, t1, m2 + 2);
-cleanup_t1:
+ULBN__CLEANUP_LABEL(cleanup_t1)
   ulbn_deallocT(ulbn_limb_t, alloc, vm2, m2 + 2);
-cleanup_vm2:
+ULBN__CLEANUP_LABEL(cleanup_vm2)
   ulbn_deallocT(ulbn_limb_t, alloc, v2, m2 + 2);
-cleanup_v2:
+ULBN__CLEANUP_LABEL(cleanup_v2)
   ulbn_deallocT(ulbn_limb_t, alloc, vm1, m2 + 2);
-cleanup_vm1:
+ULBN__CLEANUP_LABEL(cleanup_vm1)
   return err;
 }
 ULBN_PRIVATE int ulbn__mul_toom_44(
@@ -2329,21 +2339,21 @@ ULBN_PRIVATE int ulbn__mul_toom_44(
   err = 0;
 
   ulbn_deallocT(ulbn_limb_t, alloc, t4, m2 + 2);
-cleanup_t4:
+ULBN__CLEANUP_LABEL(cleanup_t4)
   ulbn_deallocT(ulbn_limb_t, alloc, t3, m2 + 2);
-cleanup_t3:
+ULBN__CLEANUP_LABEL(cleanup_t3)
   ulbn_deallocT(ulbn_limb_t, alloc, t2, m2 + 2);
-cleanup_t2:
+ULBN__CLEANUP_LABEL(cleanup_t2)
   ulbn_deallocT(ulbn_limb_t, alloc, t1, m2 + 2);
-cleanup_t1:
+ULBN__CLEANUP_LABEL(cleanup_t1)
   ulbn_deallocT(ulbn_limb_t, alloc, vh, m2 + 2);
-cleanup_vh:
+ULBN__CLEANUP_LABEL(cleanup_vh)
   ulbn_deallocT(ulbn_limb_t, alloc, vm2, m2 + 2);
-cleanup_vm2:
+ULBN__CLEANUP_LABEL(cleanup_vm2)
   ulbn_deallocT(ulbn_limb_t, alloc, vm1, m2 + 2);
-cleanup_vm1:
+ULBN__CLEANUP_LABEL(cleanup_vm1)
   ulbn_deallocT(ulbn_limb_t, alloc, v2, m2 + 2);
-cleanup_v2:
+ULBN__CLEANUP_LABEL(cleanup_v2)
   return err;
   #undef ULBN__FLEN
 }
@@ -2390,7 +2400,7 @@ ULBN_INTERNAL void ulbn_mul(
     ulbn__swap_(ulbn_usize_t, an, bn);
   }
   if(an <= ULBN__TOOM_1_THRESHOLD) {
-  fallback_school:
+  ULBN__CLEANUP_LABEL(fallback_school)
     ulbn_mul_school(rp, ap, an, bp, bn);
     return;
   }
@@ -2410,7 +2420,7 @@ ULBN_INTERNAL void ulbn_mul(
 
 #if ULBN__USE_TOOM_3 && ULBN__USE_TOOM_4
   if(an <= ULBN__TOOM_3_THRESHOLD) {
-  fallback_toom3:
+  ULBN__CLEANUP_LABEL(fallback_toom3)
     m = (an + 2) / 3;
     if(bn > m + m) {
       ULBN__DO_IF_MUL_FAILED(ulbn__mul_toom_33(alloc, rp, m, ap, an, bp, bn), goto fallback_toom2;);
@@ -2490,7 +2500,7 @@ ULBN_INTERNAL int ulbn_mul_guard(
   ulbn_mul(alloc, rp, ap, an, bp, bn);
   err = 0;
 
-cleanup:
+ULBN__CLEANUP_LABEL(cleanup)
   if(ul_unlikely(tap != ul_nullptr)) ulbn_deallocT(ulbn_limb_t, alloc, tap, an);
   if(ul_unlikely(tbp != ul_nullptr)) ulbn_deallocT(ulbn_limb_t, alloc, tbp, bn);
   return err;
@@ -3870,13 +3880,13 @@ ULBN_PRIVATE int ulbn__mul_fft(
   err = 0;
 
   ulbn_deallocT(ulbn_limb_t, alloc, buf_temp, fft_len * sizeof(ulbn_limb_t));
-cleanup_buf_temp:
+ULBN__CLEANUP_LABEL(cleanup_buf_temp)
   ulbn_deallocT(ulbn_limb_t, alloc, buf2, fft_len * sizeof(ulbn_limb_t));
-cleanup_buf2:
+ULBN__CLEANUP_LABEL(cleanup_buf2)
   ulbn_deallocT(ulbn_limb_t, alloc, buf1, fft_len * sizeof(ulbn_limb_t));
-cleanup_buf1:
+ULBN__CLEANUP_LABEL(cleanup_buf1)
   ulbn_deallocT(ulbn_limb_t, alloc, fft, fft_len * ul_cast(size_t, nmods) * sizeof(ulbn_limb_t));
-cleanup_fft:
+ULBN__CLEANUP_LABEL(cleanup_fft)
   return err;
 }
 #endif /* ULBN_CONF_FFT */
@@ -4102,7 +4112,7 @@ ULBN_INTERNAL void ulbn_divmod_rec_guard(
   ulbn_limb_t* tp;
 
   if(m <= ULBN_DIVMOD_REC_THRESHOLD || dn <= ULBN_DIVMOD_REC_THRESHOLD) {
-  fallback:
+  ULBN__CLEANUP_LABEL(fallback)
     ulbn_divmod_inv(qp, rp, rn, a2, dp, dn, di);
     return;
   }
@@ -4204,7 +4214,7 @@ ULBN_PRIVATE int ulbn__divmod_large(
     err = 0;
   } else err = ulbn_rnorm(nrp, dn) == 0 ? 0 : ULBN_ERR_INEXACT;
 
-cleanup:
+ULBN__CLEANUP_LABEL(cleanup)
   if(nrp != rp) ulbn_deallocT(ulbn_limb_t, alloc, nrp, an);
   if(tdp) ulbn_deallocT(ulbn_limb_t, alloc, tdp, dn);
   if(nqp != qp) ulbn_deallocT(ulbn_limb_t, alloc, nqp, an - dn + 1);
@@ -4875,7 +4885,7 @@ do_normal:
     err = ulbn_conv2print_normal(alloc, desire_len, printer, opaque, ap, an, tp, tn, char_table, base);
     tp = ul_nullptr;
   } else err = ulbn__write0(printer, opaque, desire_len);
-done:
+ULBN__CLEANUP_LABEL(done)
   if(tp) ulbn_deallocT(ulbn_limb_t, alloc, tp, tn);
   if(qp) ulbn_deallocT(ulbn_limb_t, alloc, qp, tn);
   if(dp) ulbn_deallocT(ulbn_limb_t, alloc, dp, tn);
@@ -5790,7 +5800,7 @@ ULBN_INTERNAL int ulbn_sqrtrem_guard(
   }
 
   ulbn_deallocT(ulbn_limb_t, alloc, tp, nr);
-cleanup:
+ULBN__CLEANUP_LABEL(cleanup)
   if(nrp != rp) ulbn_deallocT(ulbn_limb_t, alloc, nrp, nh << 1);
   if(nsp != sp) ulbn_deallocT(ulbn_limb_t, alloc, nsp, nh);
   return err;
@@ -6657,6 +6667,9 @@ ULBN_PUBLIC int ulbi_mul(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
   ULBN_RETURN_IF_ALLOC_FAILED(rp, ULBN_ERR_NOMEM);
   err = ulbn_mul_guard(alloc, rp, ulbi__limbs(ao), an, ulbi__limbs(bo), bn);
   ULBN_RETURN_IF_ALLOC_COND(err < 0, err);
+#if !ULBN_CONF_CHECK_ALLOCATION_FAILURE
+  (void)err;
+#endif
   rn -= (rp[rn - 1] == 0);
   ULBI_RETURN_IF_SSIZE_OVERFLOW(rn, ULBN_ERR_EXCEED_RANGE);
   ro->len = ulbi__make_ssize(positive, rn);
@@ -6787,7 +6800,7 @@ do_op:
     else err = ulbi_add(alloc, ro, &tro, bo);
   } else err = (tro.len == 0 ? 0 : ULBN_ERR_INEXACT);
 
-cleanup:
+ULBN__CLEANUP_LABEL(cleanup)
   ulbi_deinit(alloc, &tqo);
   ulbi_deinit(alloc, &tro);
   return err;
@@ -8953,6 +8966,9 @@ ULBN_PUBLIC char* ulbi_to_string_alloc(
     alloc_func(alloc_opaque, printer.data, printer.cap, 0);
     return ul_nullptr;
   });
+#if !ULBN_CONF_CHECK_ALLOCATION_FAILURE
+  (void)err;
+#endif
   if(p_alloced) *p_alloced = printer.cap;
   if(p_len) *p_len = printer.len - 1;
   return printer.data;
@@ -9157,7 +9173,7 @@ ULBN_PUBLIC int ulbi_lcm(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
   err = ulbi_mul(alloc, ro, ro, b);
   ro->len = ulbn_cast_ssize(ulbi__abs_size(ro->len));
 
-cleanup:
+ULBN__CLEANUP_LABEL(cleanup)
   ulbi_deinit(alloc, &ta);
   ulbi_deinit(alloc, &tb);
   return err;
