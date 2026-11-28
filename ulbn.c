@@ -49,6 +49,11 @@ ulbn - Big Number Library
   #include <math.h>  /* (HUGE_VALF & floorf), floor, floorl */
 #endif
 
+#if defined(_MSC_VER) && !defined(UL_PEDANTIC) && _MSC_VER >= 1400
+  #include <intrin.h>
+  #define ULBN__MSVC_INTRIN
+#endif
+
 /***********
  * Utility *
  ***********/
@@ -294,7 +299,8 @@ static ul_constexpr const ulbn_usize_t ULBN_SHORT_LIMB_SIZE = ULBN__SHORT_LIMB_S
  * after a label is the normal deallocation path and must still run; dropping
  * only the label keeps that code and avoids `-Wunused-label`. */
 #if ULBN_CONF_CHECK_ALLOCATION_FAILURE
-  #define ULBN__CLEANUP_LABEL(name) name:
+  #define ULBN__CLEANUP_LABEL(name) \
+  name:
 #else
   #define ULBN__CLEANUP_LABEL(name)
 #endif
@@ -433,7 +439,7 @@ ULBN_PUBLIC ulbn_usize_t ulbn_usize_limit(void) {
  *********************************************/
 
 ULBN_PRIVATE int ulbn__clz_(ulbn_limb_t x) {
-#if ul_has_builtin(__builtin_clz) && ULBN_LIMB_MAX <= UINT_MAX
+#if ul_has_builtin(__builtin_clz) && ULBN_LIMB_MAX < UINT_MAX
   return ulbn_condexpr(x != 0, __builtin_clz(x) - ulbn_cast_int(sizeof(int) * CHAR_BIT - ULBN_LIMB_BITS));
 #elif ul_has_builtin(__builtin_clz) && ULBN_LIMB_MAX == UINT_MAX
   return ulbn_condexpr(x != 0, __builtin_clz(x));
@@ -441,6 +447,14 @@ ULBN_PRIVATE int ulbn__clz_(ulbn_limb_t x) {
   return ulbn_condexpr(x != 0, __builtin_clzl(x));
 #elif ul_has_builtin(__builtin_clzll) && ULBN_LIMB_MAX == ULLONG_MAX
   return ulbn_condexpr(x != 0, __builtin_clzll(x));
+#elif defined(ULBN__MSVC_INTRIN) && (ULBN_LIMB_MAX <= UINT_MAX || ULBN__IS_64BIT(ULBN_LIMB_MAX))
+  unsigned long index;
+  #if ULBN_LIMB_MAX <= UINT_MAX
+  _BitScanReverse(&index, x);
+  #else
+  _BitScanReverse64(&index, x);
+  #endif
+  return ulbn_cast_int(ULBN_LIMB_BITS - 1) - ulbn_cast_int(index);
 #else
   int r = 0;
 
@@ -469,6 +483,14 @@ ULBN_PRIVATE int ulbn__ctz_(ulbn_limb_t x) {
   return ulbn_condexpr(x != 0, __builtin_ctzl(x));
 #elif ul_has_builtin(__builtin_ctzll) && ULBN_LIMB_MAX <= ULLONG_MAX
   return ulbn_condexpr(x != 0, __builtin_ctzll(x));
+#elif defined(ULBN__MSVC_INTRIN) && (ULBN_LIMB_MAX <= UINT_MAX || ULBN__IS_64BIT(ULBN_LIMB_MAX))
+  unsigned long index;
+  #if ULBN_LIMB_MAX <= UINT_MAX
+  _BitScanForward(&index, x);
+  #else
+  _BitScanForward64(&index, x);
+  #endif
+  return ulbn_cast_int(index);
 #else
   int r = 0;
   ulbn_assert(x != 0);
@@ -492,6 +514,12 @@ ULBN_PRIVATE int ulbn__popcount_(ulbn_limb_t x) {
   return __builtin_popcountl(x);
 #elif ul_has_builtin(__builtin_popcountll) && ULBN_LIMB_MAX <= ULLONG_MAX
   return __builtin_popcountll(x);
+#elif defined(ULBN__MSVC_INTRIN) && _MSC_VER >= 1500 && (ULBN_LIMB_MAX <= UINT_MAX || ULBN__IS_64BIT(ULBN_LIMB_MAX))
+  #if ULBN_LIMB_MAX <= UINT_MAX
+  return __popcnt(x);
+  #else
+  return __popcnt64(x);
+  #endif
 #else
   int r = 0;
   while(x) {
@@ -504,7 +532,7 @@ ULBN_PRIVATE int ulbn__popcount_(ulbn_limb_t x) {
 
 #if ULBN_ULONG_MAX > ULBN_LIMB_MAX
 ULBN_PRIVATE int ulbn__clz_ulong(ulbn_ulong_t x) {
-  #if ul_has_builtin(__builtin_clz) && ULBN_ULONG_MAX <= UINT_MAX
+  #if ul_has_builtin(__builtin_clz) && ULBN_ULONG_MAX < UINT_MAX
   return ulbn_condexpr(x != 0, __builtin_clz(x) - ulbn_cast_int((sizeof(int) - sizeof(ulbn_ulong_t)) * CHAR_BIT));
   #elif ul_has_builtin(__builtin_clz) && ULBN_ULONG_MAX == UINT_MAX
   return ulbn_condexpr(x != 0, __builtin_clz(x));
@@ -512,6 +540,14 @@ ULBN_PRIVATE int ulbn__clz_ulong(ulbn_ulong_t x) {
   return ulbn_condexpr(x != 0, __builtin_clzl(x));
   #elif ul_has_builtin(__builtin_clzll) && ULBN_ULONG_MAX == ULLONG_MAX
   return ulbn_condexpr(x != 0, __builtin_clzll(x));
+  #elif defined(ULBN__MSVC_INTRIN) && (ULBN_ULONG_MAX <= UINT_MAX || ULBN__IS_64BIT(ULBN_ULONG_MAX))
+  unsigned long index;
+    #if ULBN_ULONG_MAX <= UINT_MAX
+  _BitScanReverse(&index, x);
+    #else
+  _BitScanReverse64(&index, x);
+    #endif
+  return ulbn_cast_int(ULBN_ULONG_BITS - 1) - ulbn_cast_int(index);
   #else
   static ul_constexpr const ulbn_ulong_t MASK = ulbn_cast_ulong(ulbn_cast_ulong(1) << (ULBN_ULONG_BITS - 1));
   int r = 0;
@@ -1447,11 +1483,11 @@ ULBN_PRIVATE int ulbn__mul_toom_22(
   err = 0;
 
   ulbn_deallocT(ulbn_limb_t, alloc, zp, n1 + n2);
-ULBN__CLEANUP_LABEL(cleanup_zp)
+  ULBN__CLEANUP_LABEL(cleanup_zp)
   ulbn_deallocT(ulbn_limb_t, alloc, p2, m + 1);
-ULBN__CLEANUP_LABEL(cleanup_p2)
+  ULBN__CLEANUP_LABEL(cleanup_p2)
   ulbn_deallocT(ulbn_limb_t, alloc, p1, m + 1);
-ULBN__CLEANUP_LABEL(cleanup_p1)
+  ULBN__CLEANUP_LABEL(cleanup_p1)
   return err;
 }
 
@@ -1596,11 +1632,11 @@ ULBN_PRIVATE int ulbn__mul_toom_32(
   err = 0;
 
   ulbn_deallocT(ulbn_limb_t, alloc, t1, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_t1)
+  ULBN__CLEANUP_LABEL(cleanup_t1)
   ulbn_deallocT(ulbn_limb_t, alloc, vm1, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_vm1)
+  ULBN__CLEANUP_LABEL(cleanup_vm1)
   ulbn_deallocT(ulbn_limb_t, alloc, v1, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_v1)
+  ULBN__CLEANUP_LABEL(cleanup_v1)
   return err;
 }
 ULBN_PRIVATE int ulbn__mul_toom_33(
@@ -1784,15 +1820,15 @@ ULBN_PRIVATE int ulbn__mul_toom_33(
   err = 0;
 
   ulbn_deallocT(ulbn_limb_t, alloc, t2, m2 + 1);
-ULBN__CLEANUP_LABEL(cleanup_t2)
+  ULBN__CLEANUP_LABEL(cleanup_t2)
   ulbn_deallocT(ulbn_limb_t, alloc, t1, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_t1)
+  ULBN__CLEANUP_LABEL(cleanup_t1)
   ulbn_deallocT(ulbn_limb_t, alloc, v2, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_v2)
+  ULBN__CLEANUP_LABEL(cleanup_v2)
   ulbn_deallocT(ulbn_limb_t, alloc, vm1, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_vm1)
+  ULBN__CLEANUP_LABEL(cleanup_vm1)
   ulbn_deallocT(ulbn_limb_t, alloc, v1, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_v1)
+  ULBN__CLEANUP_LABEL(cleanup_v1)
   return err;
 }
 #endif /* ULBN__USE_TOOM_3 */
@@ -2041,17 +2077,17 @@ ULBN_PRIVATE int ulbn__mul_toom_43(
   err = 0;
 
   ulbn_deallocT(ulbn_limb_t, alloc, t3, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_t3)
+  ULBN__CLEANUP_LABEL(cleanup_t3)
   ulbn_deallocT(ulbn_limb_t, alloc, t2, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_t2)
+  ULBN__CLEANUP_LABEL(cleanup_t2)
   ulbn_deallocT(ulbn_limb_t, alloc, t1, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_t1)
+  ULBN__CLEANUP_LABEL(cleanup_t1)
   ulbn_deallocT(ulbn_limb_t, alloc, vm2, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_vm2)
+  ULBN__CLEANUP_LABEL(cleanup_vm2)
   ulbn_deallocT(ulbn_limb_t, alloc, v2, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_v2)
+  ULBN__CLEANUP_LABEL(cleanup_v2)
   ulbn_deallocT(ulbn_limb_t, alloc, vm1, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_vm1)
+  ULBN__CLEANUP_LABEL(cleanup_vm1)
   return err;
 }
 ULBN_PRIVATE int ulbn__mul_toom_44(
@@ -2339,21 +2375,21 @@ ULBN_PRIVATE int ulbn__mul_toom_44(
   err = 0;
 
   ulbn_deallocT(ulbn_limb_t, alloc, t4, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_t4)
+  ULBN__CLEANUP_LABEL(cleanup_t4)
   ulbn_deallocT(ulbn_limb_t, alloc, t3, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_t3)
+  ULBN__CLEANUP_LABEL(cleanup_t3)
   ulbn_deallocT(ulbn_limb_t, alloc, t2, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_t2)
+  ULBN__CLEANUP_LABEL(cleanup_t2)
   ulbn_deallocT(ulbn_limb_t, alloc, t1, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_t1)
+  ULBN__CLEANUP_LABEL(cleanup_t1)
   ulbn_deallocT(ulbn_limb_t, alloc, vh, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_vh)
+  ULBN__CLEANUP_LABEL(cleanup_vh)
   ulbn_deallocT(ulbn_limb_t, alloc, vm2, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_vm2)
+  ULBN__CLEANUP_LABEL(cleanup_vm2)
   ulbn_deallocT(ulbn_limb_t, alloc, vm1, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_vm1)
+  ULBN__CLEANUP_LABEL(cleanup_vm1)
   ulbn_deallocT(ulbn_limb_t, alloc, v2, m2 + 2);
-ULBN__CLEANUP_LABEL(cleanup_v2)
+  ULBN__CLEANUP_LABEL(cleanup_v2)
   return err;
   #undef ULBN__FLEN
 }
@@ -2400,7 +2436,7 @@ ULBN_INTERNAL void ulbn_mul(
     ulbn__swap_(ulbn_usize_t, an, bn);
   }
   if(an <= ULBN__TOOM_1_THRESHOLD) {
-  ULBN__CLEANUP_LABEL(fallback_school)
+    ULBN__CLEANUP_LABEL(fallback_school)
     ulbn_mul_school(rp, ap, an, bp, bn);
     return;
   }
@@ -2420,7 +2456,7 @@ ULBN_INTERNAL void ulbn_mul(
 
 #if ULBN__USE_TOOM_3 && ULBN__USE_TOOM_4
   if(an <= ULBN__TOOM_3_THRESHOLD) {
-  ULBN__CLEANUP_LABEL(fallback_toom3)
+    ULBN__CLEANUP_LABEL(fallback_toom3)
     m = (an + 2) / 3;
     if(bn > m + m) {
       ULBN__DO_IF_MUL_FAILED(ulbn__mul_toom_33(alloc, rp, m, ap, an, bp, bn), goto fallback_toom2;);
@@ -2500,7 +2536,7 @@ ULBN_INTERNAL int ulbn_mul_guard(
   ulbn_mul(alloc, rp, ap, an, bp, bn);
   err = 0;
 
-ULBN__CLEANUP_LABEL(cleanup)
+  ULBN__CLEANUP_LABEL(cleanup)
   if(ul_unlikely(tap != ul_nullptr)) ulbn_deallocT(ulbn_limb_t, alloc, tap, an);
   if(ul_unlikely(tbp != ul_nullptr)) ulbn_deallocT(ulbn_limb_t, alloc, tbp, bn);
   return err;
@@ -3494,6 +3530,14 @@ ULBN_PRIVATE int ulbnfft_clz_bits_(ulbn_bits_t x) {
   return ulbn_condexpr(x != 0, __builtin_clzl(x));
   #elif ul_has_builtin(__builtin_clzll) && ULBN_BITS_MAX == ULLONG_MAX
   return ulbn_condexpr(x != 0, __builtin_clzll(x));
+  #elif defined(ULBN__MSVC_INTRIN) && (ULBN_BITS_MAX <= UINT_MAX || ULBN__IS_64BIT(ULBN_BITS_MAX))
+  unsigned long index;
+    #if ULBN_BITS_MAX <= UINT_MAX
+  _BitScanReverse(&index, x);
+    #else
+  _BitScanReverse64(&index, x);
+    #endif
+  return ulbn_cast_int(sizeof(ulbn_bits_t) * CHAR_BIT - 1) - ulbn_cast_int(index);
   #else
   static const ulbn_bits_t MASK = ulbn_cast_bits(ulbn_cast_bits(1) << (sizeof(ulbn_bits_t) * CHAR_BIT - 1));
   int r = 0;
@@ -3880,13 +3924,13 @@ ULBN_PRIVATE int ulbn__mul_fft(
   err = 0;
 
   ulbn_deallocT(ulbn_limb_t, alloc, buf_temp, fft_len * sizeof(ulbn_limb_t));
-ULBN__CLEANUP_LABEL(cleanup_buf_temp)
+  ULBN__CLEANUP_LABEL(cleanup_buf_temp)
   ulbn_deallocT(ulbn_limb_t, alloc, buf2, fft_len * sizeof(ulbn_limb_t));
-ULBN__CLEANUP_LABEL(cleanup_buf2)
+  ULBN__CLEANUP_LABEL(cleanup_buf2)
   ulbn_deallocT(ulbn_limb_t, alloc, buf1, fft_len * sizeof(ulbn_limb_t));
-ULBN__CLEANUP_LABEL(cleanup_buf1)
+  ULBN__CLEANUP_LABEL(cleanup_buf1)
   ulbn_deallocT(ulbn_limb_t, alloc, fft, fft_len * ul_cast(size_t, nmods) * sizeof(ulbn_limb_t));
-ULBN__CLEANUP_LABEL(cleanup_fft)
+  ULBN__CLEANUP_LABEL(cleanup_fft)
   return err;
 }
 #endif /* ULBN_CONF_FFT */
@@ -4126,7 +4170,7 @@ ULBN_INTERNAL void ulbn_divmod_rec_guard(
   ulbn_limb_t* tqp = ul_nullptr;
 
   if(m <= ULBN_DIVMOD_REC_THRESHOLD || dn <= ULBN_DIVMOD_REC_THRESHOLD) {
-  ULBN__CLEANUP_LABEL(fallback)
+    ULBN__CLEANUP_LABEL(fallback)
     ulbn_divmod_inv(qp, rp, rn, a2, dp, dn, di);
     return;
   }
@@ -4224,7 +4268,7 @@ ULBN_PRIVATE int ulbn__divmod_large(
     err = 0;
   } else err = ulbn_rnorm(nrp, dn) == 0 ? 0 : ULBN_ERR_INEXACT;
 
-ULBN__CLEANUP_LABEL(cleanup)
+  ULBN__CLEANUP_LABEL(cleanup)
   if(nrp != rp) ulbn_deallocT(ulbn_limb_t, alloc, nrp, an);
   if(tdp) ulbn_deallocT(ulbn_limb_t, alloc, tdp, dn);
   return err;
@@ -4622,13 +4666,13 @@ ULBN_INTERNAL int ulbn_conv2print_normal(
   ulbn_limb_t short_r;
   const unsigned base_pow = ((void)ulbn_check_startup(), ulbn__baseconv_pow[base]);
   const ulbn_limb_t fastdiv_m = ulbn__baseconv_div_m[base];
-  const int fastdiv_shift = ulbn__baseconv_div_sh[base];
+  const int fastdiv_shift = ul_cast(int, ulbn__baseconv_div_sh[base]);
 
   ulbn_assert(an > 0);
   {
     const ulbn_limb_t b = ulbn__baseconv_b[base];
     const ulbn_limb_t bi = ulbn__baseconv_bi[base];
-    const int b_shift = ulbn__baseconv_shift[base];
+    const int b_shift = ul_cast(int, ulbn__baseconv_shift[base]);
     do {
       if(ul_unlikely(tn >= tcap)) {
         ulbn_limb_t* new_tp;
@@ -4888,7 +4932,7 @@ do_normal:
     err = ulbn_conv2print_normal(alloc, desire_len, printer, opaque, ap, an, tp, tn, char_table, base);
     tp = ul_nullptr;
   } else err = ulbn__write0(printer, opaque, desire_len);
-ULBN__CLEANUP_LABEL(done)
+  ULBN__CLEANUP_LABEL(done)
   if(tp) ulbn_deallocT(ulbn_limb_t, alloc, tp, tn);
   if(qp) ulbn_deallocT(ulbn_limb_t, alloc, qp, tn);
   if(dp) ulbn_deallocT(ulbn_limb_t, alloc, dp, tn);
@@ -5803,7 +5847,7 @@ ULBN_INTERNAL int ulbn_sqrtrem_guard(
   }
 
   ulbn_deallocT(ulbn_limb_t, alloc, tp, nr);
-ULBN__CLEANUP_LABEL(cleanup)
+  ULBN__CLEANUP_LABEL(cleanup)
   if(nrp != rp) ulbn_deallocT(ulbn_limb_t, alloc, nrp, nh << 1);
   if(nsp != sp) ulbn_deallocT(ulbn_limb_t, alloc, nsp, nh);
   return err;
@@ -6034,7 +6078,7 @@ ULBN_PUBLIC int ulbi_set_limbs(const ulbn_alloc_t* alloc, ulbi_t* obj, const ulb
 
 
 #define ulbi__set_zero(dst) ((dst)->len = 0)
-#define ulbi__may_set_zero(dst) ((dst) && ulbi__set_zero(dst))
+#define ulbi__may_set_zero(dst) ((dst) ? (void)((dst)->len = 0) : (void)0)
 ULBN_PUBLIC ulbi_t* ulbi_set_zero(ulbi_t* dst) {
   ulbi__set_zero(dst);
   return dst;
@@ -6803,7 +6847,7 @@ do_op:
     else err = ulbi_add(alloc, ro, &tro, bo);
   } else err = (tro.len == 0 ? 0 : ULBN_ERR_INEXACT);
 
-ULBN__CLEANUP_LABEL(cleanup)
+  ULBN__CLEANUP_LABEL(cleanup)
   ulbi_deinit(alloc, &tqo);
   ulbi_deinit(alloc, &tro);
   return err;
@@ -9175,7 +9219,7 @@ ULBN_PUBLIC int ulbi_lcm(const ulbn_alloc_t* alloc, ulbi_t* ro, const ulbi_t* ao
   err = ulbi_mul(alloc, ro, ro, b);
   ro->len = ulbn_cast_ssize(ulbi__abs_size(ro->len));
 
-ULBN__CLEANUP_LABEL(cleanup)
+  ULBN__CLEANUP_LABEL(cleanup)
   ulbi_deinit(alloc, &ta);
   ulbi_deinit(alloc, &tb);
   return err;
